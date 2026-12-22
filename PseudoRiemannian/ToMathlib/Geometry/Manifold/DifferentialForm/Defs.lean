@@ -184,10 +184,11 @@ def Manifold.chartDensity {W : Type*} [Zero W] [SMul ℝ W] [IsManifold I 1 M]
     ((extChartAt I x₀).symm y)) ∘ ⇑(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)))
 
 /-- A density is *integrable* if some chart partition of its support has pieces on which the chart
-densities are integrable, with summable norms (Bourbaki, *Variétés* 10.1). The norm of `W` need
-not be compatible with its scalars. -/
-def Manifold.DensityIntegrable {W : Type*} [NormedAddCommGroup W] [Module ℝ W] [IsManifold I 1 M]
-    [Fact (finrank ℝ E = n)] (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
+densities are integrable, with summable norms (Bourbaki, *Variétés* 10.1). `W` is a normed space,
+so that any basis of the model gives the same predicate (`Manifold.densityIntegrable_iff_of_basis`).
+-/
+def Manifold.DensityIntegrable [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
     Prop :=
   ∃ sP : Set M × (M → Set M), Manifold.IsChartPartition I sP.1 sP.2 {x | ρ x ≠ 0} ∧
     (∀ x ∈ sP.1, IntegrableOn (Manifold.chartDensity I ρ x)

@@ -31,6 +31,9 @@ the `|det|` law, does not depend on the basis whose Haar measure it is integrate
   `w ↦ p + L w` meets two distinct hyperplanes in a Haar-null set of parameters.
 * `Module.Basis.setIntegral_addHaar_eq_of_abs_det`: a density integrates to the same value against
   the Haar measure of any basis.
+* `Module.Basis.integrableOn_addHaar_iff_of_abs_det`,
+  `Module.Basis.setIntegral_norm_addHaar_eq_of_abs_det`: whether a density is integrable, and the
+  integral of its norm, do not depend on the basis either.
 
 ## Implementation notes
 
@@ -207,3 +210,36 @@ theorem Module.Basis.setIntegral_addHaar_eq_of_abs_det {E W : Type*} [NormedAddC
   simp_rw [fun x ↦ (ρ x).map_comp_continuousLinearMap]
   rw [integral_smul, smul_smul, ENNReal.toReal_ofReal (abs_nonneg _), abs_inv,
     inv_mul_cancel₀ (abs_ne_zero.2 hdet), one_smul]
+
+/-- Integrability of a density does not depend on the basis: a field of densities is integrable on
+a set against the Haar measure of one basis exactly when it is against that of any other. -/
+theorem Module.Basis.integrableOn_addHaar_iff_of_abs_det {E W : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    [NormedAddCommGroup W] [NormedSpace ℝ W] {n : ℕ}
+    {ρ : E → Module.AbsDensity ℝ E W (Fin n)}
+    (e e' : Basis (Fin n) ℝ E) (s : Set E) :
+    IntegrableOn (fun x ↦ ρ x e') s e'.addHaar ↔ IntegrableOn (fun x ↦ ρ x e) s e.addHaar := by
+  set L : E ≃L[ℝ] E := (e.equiv e' (Equiv.refl _)).toContinuousLinearEquiv
+  have he' : ⇑e' = ⇑(L : E →L[ℝ] E) ∘ ⇑e := funext fun i ↦ by simp [L]
+  have hdet : (L : E →L[ℝ] E).det ≠ 0 := by
+    rw [ContinuousLinearMap.det]
+    exact L.toLinearEquiv.isUnit_det'.ne_zero
+  have hmap : e'.addHaar = ENNReal.ofReal |((L : E →L[ℝ] E).det)⁻¹| • e.addHaar := by
+    rw [← Measure.map_linearMap_addHaar_eq_smul_addHaar e.addHaar hdet]
+    refine Eq.trans ?_ (Basis.map_addHaar e L).symm
+    congr 1
+    exact Basis.eq_of_apply_eq fun i ↦ by simp [L]
+  rw [IntegrableOn, IntegrableOn, hmap, Measure.restrict_smul,
+    integrable_smul_measure (by simpa [ENNReal.ofReal_eq_zero] using hdet) ENNReal.ofReal_ne_top,
+    he']
+  simp_rw [fun x ↦ (ρ x).map_comp_continuousLinearMap]
+  exact integrable_smul_iff (abs_ne_zero.2 hdet) _
+
+/-- The integral of the norm of a density does not depend on the basis either. -/
+theorem Module.Basis.setIntegral_norm_addHaar_eq_of_abs_det {E W : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    [NormedAddCommGroup W] [NormedSpace ℝ W] {n : ℕ}
+    {ρ : E → Module.AbsDensity ℝ E W (Fin n)}
+    (e e' : Basis (Fin n) ℝ E) (s : Set E) :
+    ∫ x in s, ‖ρ x e'‖ ∂e'.addHaar = ∫ x in s, ‖ρ x e‖ ∂e.addHaar :=
+  Module.Basis.setIntegral_addHaar_eq_of_abs_det (ρ := fun x ↦ (ρ x).normDensity) e e' s

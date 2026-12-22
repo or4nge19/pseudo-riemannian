@@ -29,12 +29,17 @@ A *density* on a real manifold `M` of dimension `n` is a density on every tangen
 `|det|` law `ρ x (L ∘ b) = |det L| • ρ x b` (`Module.Density.map_comp_continuousLinearMap`). A
 density is integrable when a countable chart partition of its support carries integrable chart
 densities with summable norms, and its integral is the sum of the chart integrals, `0` for a
-density that is not integrable. For integrable densities the integral does not depend on the
-partition, and it is additive, local and invariant under `C¹` diffeomorphisms.
+density that is not integrable. Neither integrability nor the integral depends on the partition
+or on the basis of the model, and the integral is additive, local and invariant under `C¹`
+diffeomorphisms.
 
 ## Main statements
 
 * `Manifold.densityIntegral_eq_tsum`: every chart partition of the support computes the integral.
+* `Manifold.densityIntegrable_iff_of_basis`, `Manifold.densityIntegral_eq_tsum_of_basis`: so does
+  every basis of the model, on the chart frames of that basis against its Haar measure.
+* `Manifold.densityIntegrable_modelSpace`, `Manifold.densityIntegral_modelSpace_of_basis`: on the
+  model space, integrability and the integral are those of the value on any basis.
 * `Manifold.densityIntegrable_add_and_densityIntegral_add`, `Manifold.densityIntegral_congr`,
   `Manifold.densityIntegral_eq_setIntegral`: additivity; chart-null sets do not count; a density
   supported in one chart integrates as its chart density.
@@ -51,7 +56,9 @@ partition, and it is additive, local and invariant under `C¹` diffeomorphisms.
 ## Implementation notes
 
 The integral is built from the Haar measure of the model basis in charts, with no
-`MeasureTheory.Measure` on `M`. The `|det|` law is part of the object `Module.AbsDensity`, so no
+`MeasureTheory.Measure` on `M`; the model basis is a reading, and the two `_of_basis` theorems
+remove it. They need the norm of `W` to be compatible with its scalars: otherwise a density can be
+integrable on one basis and not on another. The `|det|` law is part of the object `Module.AbsDensity`, so no
 statement carries it as a hypothesis; a twisted form is a function odd in the orientation of the
 model. Bourbaki defines the measure of a twisted top form on a
 Hausdorff manifold without boundary (10.1.6, 10.4.3); here `M` need not be Hausdorff, and it may
@@ -576,6 +583,12 @@ theorem Manifold.densityIntegral_zero [IsManifold I 1 M] [Fact (finrank ℝ E = 
       tsum_zero]
   · rfl
 
+/-- A density that is not integrable integrates to `0`. -/
+theorem Manifold.densityIntegral_of_not_densityIntegrable [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)] {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+    (h : ¬Manifold.DensityIntegrable I ρ) : Manifold.densityIntegral I ρ = 0 := by
+  simp [Manifold.densityIntegral, h]
+
 /-- Without a complete value space every density integrates to `0`: the chart integrals are
 Bochner's junk value. -/
 theorem Manifold.densityIntegral_of_not_completeSpace [IsManifold I 1 M]
@@ -587,9 +600,8 @@ theorem Manifold.densityIntegral_of_not_completeSpace [IsManifold I 1 M]
   · simp [integral_of_not_completeSpace hW]
   · rfl
 
-omit [NormedSpace ℝ W] in
 /-- On an empty manifold every density is integrable: the empty partition. -/
-theorem Manifold.densityIntegrable_of_isEmpty [Module ℝ W] [IsManifold I 1 M]
+theorem Manifold.densityIntegrable_of_isEmpty [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] [IsEmpty M]
     (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
     Manifold.DensityIntegrable I ρ :=
@@ -605,9 +617,8 @@ theorem Manifold.densityIntegral_of_isEmpty [IsManifold I 1 M] [Fact (finrank �
   · exact tsum_empty
   · rfl
 
-omit [NormedSpace ℝ W] in
 /-- The zero density is integrable: the empty partition. -/
-theorem Manifold.densityIntegrable_zero [Module ℝ W] [IsManifold I 1 M]
+theorem Manifold.densityIntegrable_zero [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] :
     Manifold.DensityIntegrable I (0 : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :=
   ⟨(∅, fun _ ↦ ∅), ⟨countable_empty, fun _ h ↦ h.elim, fun _ h ↦ h.elim,
@@ -941,9 +952,8 @@ theorem Manifold.ae_chartDensity_eq [Zero W] [SMul ℝ W] [IsManifold I 1 M]
   unfold Manifold.chartDensity
   rw [h _ fun hwN ↦ hw ⟨hwt, hwN⟩]
 
-omit [NormedSpace ℝ W] in
 /-- A density agreeing with an integrable one off a set Haar-null in every chart is integrable. -/
-theorem Manifold.DensityIntegrable.congr [Module ℝ W] [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+theorem Manifold.DensityIntegrable.congr [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     {ρ ρ' : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hi : Manifold.DensityIntegrable I ρ)
     {N : Set M}
@@ -957,9 +967,8 @@ theorem Manifold.DensityIntegrable.congr [Module ℝ W] [IsManifold I 1 M] [Fact
     hsum.congr fun x ↦ setIntegral_congr_ae (hP.2.1 x x.2)
       ((Manifold.ae_chartDensity_eq I hN h x).mono fun w hw hwQ ↦ by rw [hw hwQ.1])⟩
 
-omit [NormedSpace ℝ W] in
 /-- Integrability of densities agreeing off a chart-null set is the same. -/
-theorem Manifold.densityIntegrable_congr [Module ℝ W] [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+theorem Manifold.densityIntegrable_congr [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
     {ρ ρ' : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} {N : Set M}
     (hN : ∀ x₀, Measure.addHaar ((extChartAt I x₀).target ∩ (extChartAt I x₀).symm ⁻¹' N) = 0)
     (h : ∀ x ∉ N, ρ x = ρ' x) :
@@ -1049,6 +1058,54 @@ theorem Manifold.densityIntegrable_iff [IsManifold I 1 M] [Fact (finrank ℝ E =
     simp only [uncurry_apply_pair]
     rw [hrow x]
     exact (h3 x).tsum_eq
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- The value of a density on the chart frame of a basis `c` of the model is the value on `c` of
+its pullback by the chart transition: a field of densities on the model. -/
+theorem Manifold.apply_tangentCoordChange_comp_eq_comap [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)]
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) (x z : M) (c : Fin n → E) :
+    ρ z (⇑(tangentCoordChange I x z z) ∘ c) =
+      (ρ z).comap (tangentCoordChange I x z z).toLinearMap c := by
+  exact (Module.Density.comap_apply (h := ⟨finBasisOfFinrankEq ℝ E Fact.out⟩) _ _ _).symm
+
+/-- **Integrability does not depend on the basis**: a density is integrable exactly when, on the
+pieces of any one chart partition of its support, its values on the chart frames of any basis `b`
+of the model are integrable against `b.addHaar`, with summable norms. -/
+theorem Manifold.densityIntegrable_iff_of_basis [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} {s : Set M} {P : M → Set M}
+    (hP : Manifold.IsChartPartition I s P {x | ρ x ≠ 0}) (b : Basis (Fin n) ℝ E) :
+    Manifold.DensityIntegrable I ρ ↔
+      (∀ x ∈ s, IntegrableOn (fun y ↦ ρ ((extChartAt I x).symm y)
+          (⇑(tangentCoordChange I x ((extChartAt I x).symm y) ((extChartAt I x).symm y)) ∘ ⇑b))
+        ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' P x) b.addHaar) ∧
+      Summable fun x : s ↦ ∫ y in (extChartAt I (x : M)).target ∩
+        (extChartAt I (x : M)).symm ⁻¹' P x, ‖ρ ((extChartAt I (x : M)).symm y)
+          (⇑(tangentCoordChange I (x : M) ((extChartAt I (x : M)).symm y)
+            ((extChartAt I (x : M)).symm y)) ∘ ⇑b)‖ ∂b.addHaar := by
+  rw [Manifold.densityIntegrable_iff I hP]
+  unfold Manifold.chartDensity
+  simp only [Manifold.apply_tangentCoordChange_comp_eq_comap I ρ]
+  simp only [Module.Basis.integrableOn_addHaar_iff_of_abs_det
+      (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) b,
+    Module.Basis.setIntegral_norm_addHaar_eq_of_abs_det
+      (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) b]
+
+/-- **The integral depends on no choice**: every chart partition of the support of an integrable
+density and every basis `b` of the model compute its integral, as the sum of the chart integrals
+of its values on the chart frames of `b` against `b.addHaar`. -/
+theorem Manifold.densityIntegral_eq_tsum_of_basis [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+    (hi : Manifold.DensityIntegrable I ρ) {s : Set M} {P : M → Set M}
+    (hP : Manifold.IsChartPartition I s P {x | ρ x ≠ 0}) (b : Basis (Fin n) ℝ E) :
+    Manifold.densityIntegral I ρ = ∑' x : s, ∫ y in (extChartAt I (x : M)).target ∩
+      (extChartAt I (x : M)).symm ⁻¹' P x, ρ ((extChartAt I (x : M)).symm y)
+        (⇑(tangentCoordChange I (x : M) ((extChartAt I (x : M)).symm y)
+          ((extChartAt I (x : M)).symm y)) ∘ ⇑b) ∂b.addHaar := by
+  rw [Manifold.densityIntegral_eq_tsum I hi hP]
+  unfold Manifold.chartDensity
+  simp only [Manifold.apply_tangentCoordChange_comp_eq_comap I ρ]
+  exact tsum_congr fun x ↦ (Module.Basis.setIntegral_addHaar_eq_of_abs_det _ b _).symm
 
 /-- The sum of two integrable densities is integrable, with the sum of the
 integrals. -/
@@ -1167,6 +1224,20 @@ theorem Manifold.densityIntegral_eq_setIntegral [IsManifold I 1 M] [Fact (finran
         Manifold.chartDensity I ρ x y
           ∂(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar, ht]
 
+/-- On the model space a density is integrable exactly when its value on any basis `b` is
+integrable against `b.addHaar`. -/
+theorem Manifold.densityIntegrable_modelSpace [Fact (finrank ℝ E = n)]
+    {ρ : Π x : E, Module.AbsDensity ℝ (TangentSpace 𝓘(ℝ, E) x) W (Fin n)} (b : Basis (Fin n) ℝ E) :
+    Manifold.DensityIntegrable 𝓘(ℝ, E) ρ ↔ Integrable (fun x ↦ ρ x b) b.addHaar := by
+  have hP : Manifold.IsChartPartition 𝓘(ℝ, E) {(0 : E)} (fun _ ↦ univ) {x | ρ x ≠ 0} :=
+    ⟨countable_singleton _, fun x _ ↦ by simp, fun x _ ↦ by simp, pairwiseDisjoint_singleton _ _,
+      fun x ↦ by simp⟩
+  rw [Manifold.densityIntegrable_iff_of_basis _ hP b, and_iff_left Summable.of_finite]
+  simp only [forall_mem_singleton, extChartAt_model_space_eq_id, PartialEquiv.refl_target,
+    preimage_univ, inter_univ, integrableOn_univ]
+  simp [chartAt_self_eq]
+  rfl
+
 /-- On the model space a density integrates as its value on the model basis
 against the Haar measure of that basis. -/
 theorem Manifold.densityIntegral_modelSpace [Fact (finrank ℝ E = n)]
@@ -1179,6 +1250,16 @@ theorem Manifold.densityIntegral_modelSpace [Fact (finrank ℝ E = n)]
   unfold Manifold.chartDensity
   simp [chartAt_self_eq]
   rfl
+
+/-- On the model space a density integrates as its value on any basis `b` against `b.addHaar`. -/
+theorem Manifold.densityIntegral_modelSpace_of_basis [Fact (finrank ℝ E = n)]
+    {ρ : Π x : E, Module.AbsDensity ℝ (TangentSpace 𝓘(ℝ, E) x) W (Fin n)} (b : Basis (Fin n) ℝ E) :
+    Manifold.densityIntegral 𝓘(ℝ, E) ρ = ∫ x, ρ x b ∂b.addHaar := by
+  rw [Manifold.densityIntegral_modelSpace]
+  have h := (Module.Basis.setIntegral_addHaar_eq_of_abs_det (ρ := ρ)
+    (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) b univ).symm
+  rw [setIntegral_univ, setIntegral_univ] at h
+  convert h using 0
 
 open Filter in
 open scoped Topology in

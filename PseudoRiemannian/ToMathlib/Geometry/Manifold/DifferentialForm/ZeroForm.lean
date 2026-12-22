@@ -35,7 +35,10 @@ the directional derivative and the pullback is composition; a closed `0`-form is
   `DifferentialForm.apply_eq_apply_of_extDerivₗ_apply_eq_zero`: a `0`-form is constant along a
   curve where its differential vanishes, on the whole tangent space or on the velocity of a real
   curve.
-* `DifferentialForm.zeroFormEquiv_pullbackₗ_apply`: pullback at degree `0` is composition.
+* `DifferentialForm.apply_eq_apply_of_extDeriv_apply_eq_zero`: it is enough that the differential
+  vanishes on the velocity of the curve.
+* `DifferentialForm.zeroFormEquiv_pullbackₗ_apply`, `DifferentialForm.extDerivₗ_pullbackₗ_zeroForm`:
+  pullback at degree `0` is composition, and commutes with `d` by the chain rule.
 * `DifferentialForm.contMDiff_apply`: a `C^n` form evaluated on `C^n` vector fields is a `C^n`
   function.
 -/
@@ -238,8 +241,27 @@ theorem DifferentialForm.eq_zero_of_extDerivₗ_eq_zero_of_hasCompactSupport [Is
         hf).apply_eq_of_preconnectedSpace y x)
 
 /-- A `0`-form is constant along a differentiable map `γ` from a normed space at whose points it
-is differentiable and closed: `σ (γ b) = σ (γ a)`, by the mean value theorem on `σ ∘ γ`
-(`is_const_of_fderiv_eq_zero`). No completeness of `F` and no regularity off `γ` is asked. -/
+is differentiable and whose differential vanishes on the velocity of `γ`: `σ (γ b) = σ (γ a)`, by
+the mean value theorem on `σ ∘ γ` (`is_const_of_fderiv_eq_zero`). No completeness of `F` and no
+regularity off `γ` is asked. -/
+theorem DifferentialForm.apply_eq_apply_of_extDeriv_apply_eq_zero [IsRCLikeNormedField 𝕜]
+    {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+    {σ : Π x : M, TangentSpace I x [⋀^Fin 0]→L[𝕜] Trivial M F x} {γ : E' → M}
+    (hσ : ∀ t, MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ σ y ![]) (γ t))
+    (h : ∀ t v, DifferentialForm.extDeriv I σ (γ t) ![mfderiv 𝓘(𝕜, E') I γ t v] = 0)
+    (hγ : MDifferentiable 𝓘(𝕜, E') I γ) (a b : E') :
+    (σ (γ b) ![] : F) = σ (γ a) ![] :=
+  is_const_of_fderiv_eq_zero (f := (fun y ↦ σ y ![]) ∘ γ)
+    (fun t ↦ mdifferentiableAt_iff_differentiableAt.1 ((hσ t).comp t (hγ t))) (fun t ↦ by
+      refine mfderiv_eq_fderiv.symm.trans ?_
+      rw [mfderiv_comp t (hσ t) (hγ t)]
+      exact ContinuousLinearMap.ext fun v ↦ by
+        rw [ContinuousLinearMap.comp_apply, ← DifferentialForm.extDeriv_zeroForm_apply I F (hσ t),
+          h t v]
+        rfl) b a
+
+/-- A `0`-form is constant along a differentiable map `γ` from a normed space at whose points it
+is differentiable and closed (`DifferentialForm.apply_eq_apply_of_extDeriv_apply_eq_zero`). -/
 theorem DifferentialForm.apply_eq_apply_of_extDeriv_eq_zero [IsRCLikeNormedField 𝕜]
     {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
     {σ : Π x : M, TangentSpace I x [⋀^Fin 0]→L[𝕜] Trivial M F x} {γ : E' → M}
@@ -247,16 +269,8 @@ theorem DifferentialForm.apply_eq_apply_of_extDeriv_eq_zero [IsRCLikeNormedField
     (hdσ : ∀ t, DifferentialForm.extDeriv I σ (γ t) = 0)
     (hγ : MDifferentiable 𝓘(𝕜, E') I γ) (a b : E') :
     (σ (γ b) ![] : F) = σ (γ a) ![] :=
-  is_const_of_fderiv_eq_zero (f := (fun y ↦ σ y ![]) ∘ γ)
-    (fun t ↦ mdifferentiableAt_iff_differentiableAt.1 ((hσ t).comp t (hγ t))) (fun t ↦ by
-      have h : mfderiv 𝓘(𝕜, E') 𝓘(𝕜, F) ((fun y ↦ σ y ![]) ∘ γ) t = 0 := by
-        rw [mfderiv_comp t (hσ t) (hγ t)]
-        exact ContinuousLinearMap.ext fun v ↦ by
-          rw [ContinuousLinearMap.comp_apply,
-            ← DifferentialForm.extDeriv_zeroForm_apply I F (hσ t), hdσ t]
-          rfl
-      rw [mfderiv_eq_fderiv] at h
-      exact ContinuousLinearMap.ext fun v ↦ DFunLike.congr_fun h v) b a
+  DifferentialForm.apply_eq_apply_of_extDeriv_apply_eq_zero I F hσ
+    (fun t _ ↦ by rw [hdσ t]; rfl) hγ a b
 
 section Pullback
 
@@ -270,6 +284,26 @@ theorem DifferentialForm.zeroFormEquiv_pullbackₗ_apply {m p : ℕ∞ω} (hm : 
     DifferentialForm.zeroFormEquiv I F (DifferentialForm.pullbackₗ hm hmp f g) x =
       DifferentialForm.zeroFormEquiv I' F g (f x) :=
   congrArg (g (f x)) (Subsingleton.elim _ _)
+
+/-- `d` commutes with pullback at degree `0`, by the chain rule, without the bound
+`minSmoothness 𝕜 2 ≤ p` of `DifferentialForm.extDerivₗ_comp_pullbackₗ` in other degrees. -/
+theorem DifferentialForm.extDerivₗ_pullbackₗ_zeroForm [IsManifold I (minSmoothness 𝕜 2) M]
+    [IsManifold I' (minSmoothness 𝕜 2) M'] {m p : ℕ∞ω} (hmn : m + 1 ≤ n) (hn : n ≤ ∞)
+    (hnp : n + 1 ≤ p) (f : C^p⟮I, M; I', M'⟯) (α : DifferentialForm (M := M') I' F 0 n) :
+    DifferentialForm.extDerivₗ I hmn (DifferentialForm.pullbackₗ hn hnp f α) =
+      DifferentialForm.pullbackₗ (le_self_add.trans (hmn.trans hn))
+        (hmn.trans (le_self_add.trans hnp)) f (DifferentialForm.extDerivₗ I' hmn α) := by
+  refine ContMDiffSection.ext fun x ↦ ContinuousAlternatingMap.ext fun v ↦ ?_
+  rw [(funext fun i ↦ by rw [Fin.fin_one_eq_zero i]; rfl : v = ![v 0]),
+    DifferentialForm.extDerivₗ_zeroForm_apply,
+    (funext (DifferentialForm.zeroFormEquiv_pullbackₗ_apply hn hnp f α) : _ = _ ∘ f),
+    mfderiv_comp_apply x ((DifferentialForm.zeroFormEquiv I' F α).contMDiff.mdifferentiableAt
+      (zero_lt_one.trans_le (le_add_self.trans hmn)).ne')
+      (f.contMDiff.mdifferentiableAt (zero_lt_one.trans_le (le_add_self.trans hnp)).ne'),
+    ← DifferentialForm.extDerivₗ_zeroForm_apply I' F hmn α, DifferentialForm.pullbackₗ_apply,
+    ContinuousAlternatingMap.compContinuousLinearMap_apply]
+  exact congrArg (DifferentialForm.extDerivₗ I' hmn α (f x))
+    (funext fun i ↦ by rw [Fin.fin_one_eq_zero i]; rfl)
 
 end Pullback
 

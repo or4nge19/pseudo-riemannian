@@ -199,10 +199,9 @@ theorem Manifold.densityIntegrable_mul_volumeDensity [T2Space M] {f : M → ℝ}
 
 /-! ### Integrability under domination -/
 
-omit [NormedSpace ℝ W] in
 /-- A density measurable in every chart and dominated by an integrable one is integrable, on the
 chart partition of the dominating density. -/
-theorem Manifold.DensityIntegrable.of_norm_le [Module ℝ W]
+theorem Manifold.DensityIntegrable.of_norm_le
     {ρ ρ₀ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hρ₀ : Manifold.DensityIntegrable I ρ₀)
     (hm : ∀ x₀, AEStronglyMeasurable (Manifold.chartDensity I ρ x₀)

@@ -593,6 +593,7 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.TraceInequal
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.CliffordAlgebra.Contraction
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.CliffordAlgebra.InvoluteContraction
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Contraction
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Defs
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Dual.Lemmas
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.Basis

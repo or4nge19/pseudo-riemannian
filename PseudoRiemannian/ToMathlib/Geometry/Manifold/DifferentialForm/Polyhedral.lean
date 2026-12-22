@@ -1169,12 +1169,11 @@ theorem Manifold.ite_mem_eq_ite_mem_of_interior_subset {Y : M → Type*} [∀ x,
     · rw [ite_eq_right fun hxB ↦ hxA (hBA hxB), ite_eq_right hxA]
   · simp [hρK x hxK]
 
-omit [NormedSpace ℝ W] in
 open Classical in
 /-- Every `B` between the interior of `A` and `A` restricts a density vanishing off `K` to an
 integrable density exactly when `A` does, when `A` is polyhedral at the points of `A ∩ K` off a
 set `Z` whose chart readings are Haar-null. -/
-theorem Manifold.densityIntegrable_ite_mem_iff_of_interior_subset [Module ℝ W] [IsManifold I 1 M]
+theorem Manifold.densityIntegrable_ite_mem_iff_of_interior_subset [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     {A B K Z : Set M}
     (hρK : ∀ x ∉ K, ρ x = 0) (hA : ∀ x ∈ A ∩ K, x ∉ Z → Manifold.IsLocallyPolyhedralAt I 1 A x)

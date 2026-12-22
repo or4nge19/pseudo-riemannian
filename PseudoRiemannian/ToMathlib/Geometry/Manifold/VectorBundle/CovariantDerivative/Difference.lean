@@ -186,13 +186,17 @@ theorem torsion_addOneForm_of_comm
   rw [difference_addOneForm, hA, sub_self] at h
   exact sub_eq_zero.mp h
 
+omit [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I] in
 /-- The torsion of `∇ + A` is `T(u, v) + A(v, u) - A(u, v)`, with `A(σ, X)` in the slot order
 of `CovariantDerivative.addOneForm` (section first, direction second). -/
 theorem torsion_addOneForm
     (A : Π x : M, TangentSpace I x →L[𝕜] TangentSpace I x →L[𝕜] TangentSpace I x) (x : M)
     (u v : TangentSpace I x) :
     (cov.addOneForm A).torsion x u v = cov.torsion x u v + (A x v u - A x u v) := by
-  rw [← sub_eq_iff_eq_add', torsion_sub_torsion, difference_addOneForm]
+  have h : ∀ (σ : Π x : M, TangentSpace I x) x, cov.addOneForm A σ x = cov σ x + A x (σ x) :=
+    fun _ _ ↦ rfl
+  simp only [torsion_apply_eq_extend, h, add_apply, extend_apply_self]
+  abel
 
 end Torsion
 

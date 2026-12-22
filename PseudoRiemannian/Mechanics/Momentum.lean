@@ -34,8 +34,8 @@ to no divergence.
 
 ## Main definitions
 
-* `tangentLiftFun ξ`, `tangentLift ξ`: the complete lift `ξ^T`, pointwise and as a smooth vector
-  field on `TQ`.
+* `tangentLiftFun ξ`, `tangentLift ξ`: the complete lift `ξ^T`, pointwise on a `C¹` base and as a
+  smooth vector field on `TQ`.
 * `IsInfinitesimalSymmetry L ξ f`: `ξ` is a symmetry of `L` up to the divergence of `f`.
 * `ContMDiffSection.flatSpray`: the free-particle field `(q, w) ↦ (w, 0)` on the model.
 * `planeKinetic`: the kinetic Lagrangian `|w|² / 2` on `T ℝ²`.
@@ -44,7 +44,7 @@ to no divergence.
 
 * `contMDiff_tangentLiftFun`: the complete lift is `C^∞`.
 * `hasMFDerivAt_tangentMap_flow`, `isMIntegralCurve_tangentMap_flow`: tangent-lifted flow curves
-  are integral curves of `ξ^T`.
+  are integral curves of `ξ^T`, on a base of class `minSmoothness 𝕜 2` (`C²` over `ℝ`).
 * `isInfinitesimalSymmetry_of_tangentMap_flow`: invariance of `L` under the lifted flow is a
   strict symmetry.
 * `snd_mfderiv_fiberDerivMap_tangentLiftFun`: under a symmetry, the fibre block of
@@ -198,8 +198,11 @@ end FiberDerivChart
 
 section General
 
-variable (I : ModelWithCorners 𝕜 E H)
-  (Q : Type*) [TopologicalSpace Q] [ChartedSpace H Q] [IsManifold I (minSmoothness 𝕜 ∞) Q]
+variable (I : ModelWithCorners 𝕜 E H) (Q : Type*) [TopologicalSpace Q] [ChartedSpace H Q]
+
+section One
+
+variable [IsManifold I 1 Q]
 
 /-- The _complete lift_ `ξ^T = κ ∘ Tξ` of a vector field on `Q`, pointwise: in the chart at
 `π v`, the base block is `ξ` and the fibre block is that of `Tξ` at `v`. -/
@@ -212,6 +215,12 @@ def tangentLiftFun (ξ : Π q : Q, TangentSpace I q) (v : TangentBundle I Q) :
 theorem mfderiv_proj_tangentLiftFun (ξ : Π q : Q, TangentSpace I q) (v : TangentBundle I Q) :
     mfderiv (I.prod 𝓘(𝕜, E)) I (π E (TangentSpace I)) v (tangentLiftFun I Q ξ v) = ξ v.proj :=
   DFunLike.congr_fun (Bundle.mfderiv_proj (IB := I) v) (tangentLiftFun I Q ξ v)
+
+end One
+
+section Two
+
+variable [IsManifold I (minSmoothness 𝕜 2) Q]
 
 variable {I Q} in
 /-- The complete lift in the chart at `v₀`: its base block is `ξ` read at `q₀`, its fibre block
@@ -254,6 +263,10 @@ theorem tangentCoordChange_tangentLiftFun {ξ : Π q : Q, TangentSpace I q} {v�
       (fun v : TangentBundle I Q ↦ (⟨v.proj, ξ v.proj⟩ : TangentBundle I Q))
       (fun v ↦ mfderiv I (I.prod 𝓘(𝕜, E)) (fun q ↦ (⟨q, ξ q⟩ : TangentBundle I Q)) v.proj)
       (x₀ := v₀) (x := v) hv ((TangentBundle.mem_chart_source_iff _ _).2 hv)) :).symm
+
+end Two
+
+variable [IsManifold I (minSmoothness 𝕜 ∞) Q]
 
 /-- The complete lift is `C^∞`, over any nontrivially normed field and with corners: near
 `v₀` its readout is `tangentCoordChange_tangentLiftFun`, whose blocks are `ξ` and `Tξ` read at
@@ -674,7 +687,6 @@ end General
 section Flow
 
 variable {I : ModelWithCorners 𝕜 E H} {Q : Type*} [TopologicalSpace Q] [ChartedSpace H Q]
-  [IsManifold I (minSmoothness 𝕜 ∞) Q]
 
 /-- The flow relation at one time: for a `C^{minSmoothness 𝕜 2}` family `φ` (`C²` over `ℝ`
 or `ℂ`, analytic otherwise) whose curves `t ↦ φ t x` are tangent to `ξ` at `t₀` for every `x`
@@ -683,8 +695,8 @@ near `π v`, the curve `t ↦ T φ_t v` has velocity
 `φ_{t₀} (π v)` the fibre block is `∂_y φ̃ (t, y₀) w`, and `∂_t ∂_y φ̃ = ∂_y ∂_t φ̃ = ∂_y (ξ̃ ∘ φ̃)`
 (`hasDerivAt_fderivWithin_apply_of_hasDerivAt`, Schwarz within `univ ×ˢ range I`, corners
 included). -/
-theorem hasMFDerivAt_tangentMap_flow {φ : 𝕜 → Q → Q} {ξ : Π x : Q, TangentSpace I x} {t₀ : 𝕜}
-    {v : TangentBundle I Q}
+theorem hasMFDerivAt_tangentMap_flow [IsManifold I (minSmoothness 𝕜 2) Q] {φ : 𝕜 → Q → Q}
+    {ξ : Π x : Q, TangentSpace I x} {t₀ : 𝕜} {v : TangentBundle I Q}
     (hφ : ContMDiffAt (𝓘(𝕜, 𝕜).prod I) I (minSmoothness 𝕜 2) (Function.uncurry φ)
       (t₀, v.proj))
     (hflow : ∀ᶠ x in 𝓝 v.proj, HasMFDerivAt 𝓘(𝕜, 𝕜) I (fun t ↦ φ t x) t₀
@@ -753,7 +765,8 @@ theorem hasMFDerivAt_tangentMap_flow {φ : 𝕜 → Q → Q} {ξ : Π x : Q, Tan
 `ξ`, with `φ₀ = id`, preserves `L` near `s = 0`, then `ξ^T L = 0`, so `lieDeriv_momentum_eq_zero` is
 Arnold's form of Noether's theorem. `L` is arbitrary: where it is not differentiable both sides read
 `0`. -/
-theorem isInfinitesimalSymmetry_of_tangentMap_flow {L : TangentBundle I Q → 𝕜}
+theorem isInfinitesimalSymmetry_of_tangentMap_flow [IsManifold I (minSmoothness 𝕜 ∞) Q]
+    {L : TangentBundle I Q → 𝕜}
     (ξ : Cₛ^∞⟮I; E, (TangentSpace I : Q → Type _)⟯) {φ : 𝕜 → Q → Q}
     (hφ : ∀ x, ContMDiffAt (𝓘(𝕜, 𝕜).prod I) I (minSmoothness 𝕜 2) (Function.uncurry φ)
       (0, x))
@@ -779,7 +792,7 @@ end Flow
 section FlowReal
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {I : ModelWithCorners ℝ F H}
-  {Q : Type*} [TopologicalSpace Q] [ChartedSpace H Q] [IsManifold I ∞ Q]
+  {Q : Type*} [TopologicalSpace Q] [ChartedSpace H Q] [IsManifold I 2 Q]
 
 /-- The flow relation (Arnold's `d h^s / ds`, §20 A): the tangent-lifted curves `t ↦ T φ_t v` of a
 `C²` flow family of `ξ` are integral curves of the complete lift `ξ^T`. Over `ℝ` because

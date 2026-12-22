@@ -159,18 +159,33 @@ theorem contractLeft_ιMulti (d : Module.Dual R M) {n : ℕ} (v : Fin (n + 1) �
       simp only [Matrix.vecTail, Function.comp_apply]
       ring
 
+/-- The interior product lowers the degree by one in every degree, and kills the scalars. -/
+theorem contractLeft_mem_exteriorPower_pred (d : Module.Dual R M) {n : ℕ}
+    {x : ExteriorAlgebra R M} (hx : x ∈ ⋀[R]^n M) :
+    CliffordAlgebra.contractLeft d x ∈ ⋀[R]^(n - 1) M ∧
+      (n = 0 → CliffordAlgebra.contractLeft d x = 0) := by
+  induction hx using Submodule.pow_induction_on_left' with
+  | algebraMap s =>
+    exact ⟨(CliffordAlgebra.contractLeft_algebraMap 0 d s).symm ▸ zero_mem _,
+      fun _ ↦ CliffordAlgebra.contractLeft_algebraMap 0 d s⟩
+  | add x y i _ _ hx hy =>
+    exact ⟨(map_add (CliffordAlgebra.contractLeft d) x y).symm ▸ add_mem hx.1 hy.1, fun h ↦ by
+      rw [map_add, hx.2 h, hy.2 h, add_zero]⟩
+  | mem_mul m hm i x hx ih =>
+    refine ⟨?_, fun h ↦ absurd h i.succ_ne_zero⟩
+    obtain ⟨m, rfl⟩ := hm
+    rw [CliffordAlgebra.contractLeft_ι_mul, Nat.succ_sub_one]
+    refine sub_mem (Submodule.smul_mem _ _ hx) ?_
+    rcases i with _ | i
+    · rw [ih.2 rfl, mul_zero]
+      exact zero_mem _
+    · rw [ExteriorAlgebra.exteriorPower, pow_succ']
+      exact Submodule.mul_mem_mul (LinearMap.mem_range_self _ m) ih.1
+
 /-- The interior product lowers the degree by one. -/
 theorem contractLeft_mem_exteriorPower (d : Module.Dual R M) {n : ℕ} {x : ExteriorAlgebra R M}
-    (hx : x ∈ ⋀[R]^(n + 1) M) : CliffordAlgebra.contractLeft d x ∈ ⋀[R]^n M := by
-  rw [← ιMulti_span_fixedDegree] at hx
-  induction hx using Submodule.span_induction with
-  | mem _ h =>
-    obtain ⟨v, rfl⟩ := h
-    rw [contractLeft_ιMulti]
-    exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (ιMulti_range R n ⟨_, rfl⟩)
-  | zero => simp
-  | add _ _ _ _ hx hy => rw [map_add]; exact add_mem hx hy
-  | smul a _ _ hx => rw [map_smul]; exact Submodule.smul_mem _ a hx
+    (hx : x ∈ ⋀[R]^(n + 1) M) : CliffordAlgebra.contractLeft d x ∈ ⋀[R]^n M :=
+  (contractLeft_mem_exteriorPower_pred d hx).1
 
 /-- **The graded Leibniz rule**: `ι_d (x ∧ y) = ι_d x ∧ y + (-1)^k x ∧ ι_d y` for `x` of
 degree `k`. -/

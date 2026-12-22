@@ -33,7 +33,8 @@ Normalizing the sum of the bumps costs the derivatives of `t ↦ t⁻¹` on the 
 
 * `exists_finset_dyadic_index`: the dyadic indices at bounded scale near a point form a finite set
   of bounded size.
-* `norm_iteratedFDeriv_comp_smul_sub_le`: derivatives of a rescaled map.
+* `norm_iteratedFDeriv_comp_smul_sub_const_eq`, `norm_iteratedFDeriv_comp_smul_sub_eq`:
+  derivatives of a rescaled map.
 * `exists_whitney_partitionOfUnity`: the partition of unity.
 
 ## References
@@ -89,25 +90,38 @@ theorem exists_finset_dyadic_index (y : ι → ℝ) (j₁ j₂ : ℤ) (R : ℕ) 
       exact Int.lt_add_one_iff.1 (by exact_mod_cast h2)
 
 /-- The derivatives of `x ↦ θ (c • x - v)` are those of `θ`, scaled by `|c| ^ m`. -/
+theorem norm_iteratedFDeriv_comp_smul_sub_const_eq {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {θ : E → F} {N : ℕ∞ω}
+    (hθ : ContDiff ℝ N θ) {m : ℕ} (hm : m ≤ N) (c : ℝ) (v x : E) :
+    ‖iteratedFDeriv ℝ m (fun x ↦ θ (c • x - v)) x‖ =
+      ‖iteratedFDeriv ℝ m θ (c • x - v)‖ * |c| ^ m := by
+  have h := iteratedFDeriv_comp_const_smul (f := fun z ↦ θ (z - v)) c
+    ((hθ.of_le hm).comp (contDiff_id.sub contDiff_const)) (i := m)
+  rw [congrFun h x, norm_smul, norm_pow, iteratedFDeriv_comp_sub, Real.norm_eq_abs, mul_comm]
+
 theorem norm_iteratedFDeriv_comp_smul_sub_le {E F : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {θ : E → F}
     (hθ : ContDiff ℝ ∞ θ) (c : ℝ) (v : E) (m : ℕ) (x : E) :
     ‖iteratedFDeriv ℝ m (fun x ↦ θ (c • x - v)) x‖ ≤
-      ‖iteratedFDeriv ℝ m θ (c • x - v)‖ * |c| ^ m := by
-  let L : E →L[ℝ] E := c • ContinuousLinearMap.id ℝ E
-  have hL : ‖L‖ ≤ |c| := (norm_smul_le c (ContinuousLinearMap.id ℝ E)).trans (by
-    rw [Real.norm_eq_abs]
-    exact mul_le_of_le_one_right (abs_nonneg c) ContinuousLinearMap.norm_id_le)
-  have hfun : (fun x ↦ θ (c • x - v)) = (fun z ↦ θ (z - v)) ∘ L := funext fun x ↦ by simp [L]
-  rw [hfun, L.iteratedFDeriv_comp_right (f := fun z ↦ θ (z - v))
-    (hθ.comp (contDiff_id.sub contDiff_const)) x (mod_cast le_top)]
-  calc ‖(iteratedFDeriv ℝ m (fun z ↦ θ (z - v)) (L x)).compContinuousLinearMap fun _ ↦ L‖
-      ≤ ‖iteratedFDeriv ℝ m (fun z ↦ θ (z - v)) (L x)‖ * ∏ _i : Fin m, ‖L‖ :=
-        ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _
-    _ ≤ ‖iteratedFDeriv ℝ m θ (c • x - v)‖ * |c| ^ m := by
-        rw [iteratedFDeriv_comp_sub, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-        gcongr
-        simp [L]
+      ‖iteratedFDeriv ℝ m θ (c • x - v)‖ * |c| ^ m :=
+  (norm_iteratedFDeriv_comp_smul_sub_const_eq hθ (mod_cast le_top) c v x).le
+
+/-- The derivatives of `z ↦ G (c • (z - a))` up to the order of smoothness of `G`: the `k`-th one
+is `‖c‖ ^ k` times that of `G` at `c • (y - a)`. -/
+theorem norm_iteratedFDeriv_comp_smul_sub_eq {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {G : E → F} {N : ℕ∞ω}
+    (hG : ContDiff ℝ N G) {k : ℕ} (hk : k ≤ N) (c : ℝ) (a y : E) :
+    ‖iteratedFDeriv ℝ k (fun z ↦ G (c • (z - a))) y‖ =
+      ‖c‖ ^ k * ‖iteratedFDeriv ℝ k G (c • (y - a))‖ := by
+  simp only [iteratedFDeriv_comp_sub (f := fun z ↦ G (c • z)),
+    iteratedFDeriv_comp_const_smul c (hG.of_le hk), norm_smul, norm_pow]
+
+theorem norm_iteratedFDeriv_comp_smul_sub_le_of_le {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {G : E → F} {N : ℕ∞ω}
+    (hG : ContDiff ℝ N G) {k : ℕ} (hk : k ≤ N) (c : ℝ) (a y : E) :
+    ‖iteratedFDeriv ℝ k (fun z ↦ G (c • (z - a))) y‖ ≤
+      ‖c‖ ^ k * ‖iteratedFDeriv ℝ k G (c • (y - a))‖ :=
+  (norm_iteratedFDeriv_comp_smul_sub_eq hG hk c a y).le
 
 /-- **Whitney's partition of unity.** The complement of a nonempty closed set `K ⊆ ι → ℝ` carries a
 locally finite smooth partition of unity, at most `N` of whose functions are nonzero near a point,
