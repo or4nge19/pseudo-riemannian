@@ -286,6 +286,11 @@ removed fails here, so a change of this file is a change of what the library pro
 #guard_msgs (drop info) in
 #check @Manifold.ConeStructure.IsSteep.isCauchyHypersurface
 
+/-! ### `ToMathlib.Geometry.Manifold.ContMDiffTransitions` -/
+
+#guard_msgs (drop info) in
+#check @IsLocalHomeomorph.isManifold
+
 /-! ### `ToMathlib.Geometry.Manifold.CotangentBundle` -/
 
 #guard_msgs (drop info) in

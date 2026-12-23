@@ -225,6 +225,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.FiniteDimen
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.NormedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffMap
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffTransitions
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.CotangentBundle
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Diffeomorph.Group
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm
@@ -253,6 +254,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Volu
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.ZeroForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.HasGroupoid
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Pseudosphere
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Quotient
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Real
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Bounded
