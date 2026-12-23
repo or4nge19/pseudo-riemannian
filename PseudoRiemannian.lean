@@ -163,6 +163,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PseudoAdjoin
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PseudoFinrankOne
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.PseudoSum
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.SphericalHarmonics.Laplacian
+public import PseudoRiemannian.ToMathlib.Analysis.Normed.Affine.Isometry
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Alternating.Basic
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Alternating.Curry
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Alternating.DomCoprod
@@ -221,11 +222,13 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimeBounds
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimeFunction
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Causality.TimelikeField
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ChartedSpace
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Algebra.SMul
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.FiniteDimension
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiff.NormedSpace
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffMap
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffTransitions
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.ContMDiffTransitions.LocalDiffeomorph
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.CotangentBundle
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Diffeomorph.Group
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm
@@ -253,6 +256,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Volu
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.VolumeForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.ZeroForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.HasGroupoid
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.HasGroupoid.MaximalAtlas
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Pseudosphere
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Quotient
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Real

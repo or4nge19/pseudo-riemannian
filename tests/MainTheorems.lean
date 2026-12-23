@@ -291,6 +291,41 @@ removed fails here, so a change of this file is a change of what the library pro
 #guard_msgs (drop info) in
 #check @IsLocalHomeomorph.isManifold
 
+/-! ### `ToMathlib.Geometry.Manifold.ContMDiffTransitions.LocalDiffeomorph` -/
+
+#guard_msgs (drop info) in
+#check @contMDiff_comp_iff_of_forall_section
+
+#guard_msgs (drop info) in
+#check @existsUnique_comp_eq_of_forall_section
+
+#guard_msgs (drop info) in
+#check @IsLocalDiffeomorph.contMDiff_comp_iff
+
+#guard_msgs (drop info) in
+#check @IsLocalDiffeomorph.existsUnique_comp_eq
+
+#guard_msgs (drop info) in
+#check @IsLocalDiffeomorph.contMDiffTransitions
+
+#guard_msgs (drop info) in
+#check @IsLocalHomeomorph.isLocalDiffeomorph
+
+#guard_msgs (drop info) in
+#check @IsLocalHomeomorph.maximalAtlas_chartedSpaceOfRightInverse_eq
+
+#guard_msgs (drop info) in
+#check @IsLocalDiffeomorph.maximalAtlas_chartedSpaceOfRightInverse_eq
+
+#guard_msgs (drop info) in
+#check @IsQuotientCoveringMap.contMDiffTransitions
+
+#guard_msgs (drop info) in
+#check @MulAction.isLocalDiffeomorph_quotientMk
+
+#guard_msgs (drop info) in
+#check @AddSubgroup.isManifold_quotient
+
 /-! ### `ToMathlib.Geometry.Manifold.CotangentBundle` -/
 
 #guard_msgs (drop info) in
