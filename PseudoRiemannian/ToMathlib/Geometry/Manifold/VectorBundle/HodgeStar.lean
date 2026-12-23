@@ -9,7 +9,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 public import Mathlib.Topology.VectorBundle.FiniteDimensional
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.ContDiff
-public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.Naturality
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.Wedge
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Induced
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian
@@ -30,6 +30,11 @@ there. So the star of a twisted form, odd in the orientation, is `C^n` (Bourbaki
 orientation of `E` gives a `C^n` star everywhere (`Bundle.contMDiff_hodgeStar`) and the section
 `Bundle.ContMDiffPseudoRiemannianMetric.hodgeStar`. At `k = 0` the star of `1` is the metric volume
 form (`Bundle.contMDiffWithinAt_volumeForm`).
+
+For a `C^n` pairing `b : 𝒱 ×_B 𝒲 → 𝒰` the metric pairing `x ↦ ⟪α x, β x⟫_{b x}` of `C^n` forms is a
+`C^n` section of `𝒰`, with no orientation (`Bundle.contMDiffWithinAt_metricPairing`,
+`Bundle.ContMDiffPseudoRiemannianMetric.metricPairing`), and `α ∧ ⋆β = ⟪α, β⟫ vol` holds on sections
+(`Bundle.ContMDiffPseudoRiemannianMetric.wedge_hodgeStar_apply`).
 
 In coordinates the star is the star of the metric carried to the model fibre, for the orientation
 carried there (`ContinuousLinearMap.inCoordinates_hodgeStar`); the theorem is then the smoothness
@@ -303,3 +308,146 @@ theorem Bundle.ContMDiffPseudoRiemannianMetric.hodgeStar_apply
         (Orientation.reindex ℝ (E y) (finCongr (VectorBundle.finrank_eq ℝ F E y).symm) (o y))
         (hkl.trans (VectorBundle.finrank_eq ℝ F E y).symm) :=
   rfl
+
+/-! ### The metric pairing of forms with values in vector bundles -/
+
+section Pairing
+
+variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+  {𝒲 : B → Type*} [TopologicalSpace (TotalSpace W 𝒲)] [∀ x, TopologicalSpace (𝒲 x)]
+  [∀ x, AddCommGroup (𝒲 x)] [∀ x, Module ℝ (𝒲 x)] [∀ x, IsTopologicalAddGroup (𝒲 x)]
+  [∀ x, ContinuousSMul ℝ (𝒲 x)] [FiberBundle W 𝒲] [VectorBundle ℝ W 𝒲]
+  {U : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
+  {𝒰 : B → Type*} [TopologicalSpace (TotalSpace U 𝒰)] [∀ x, TopologicalSpace (𝒰 x)]
+  [∀ x, AddCommGroup (𝒰 x)] [∀ x, Module ℝ (𝒰 x)] [∀ x, IsTopologicalAddGroup (𝒰 x)]
+  [∀ x, ContinuousSMul ℝ (𝒰 x)] [FiberBundle U 𝒰] [VectorBundle ℝ U 𝒰]
+
+omit [∀ x, IsTopologicalAddGroup (E x)] in
+/-- **The metric pairing in coordinates**: in the trivializations at `x₀`, the pairing of forms over
+`y` reads as the pairing for the metric carried to the model fibre and the pairing `b` read in
+coordinates. -/
+theorem ContinuousAlternatingMap.inCoordinates_metricPairing [∀ x, PseudoInnerProductSpace ℝ (E x)]
+    {x₀ y : B}
+    (hy : y ∈ (trivializationAt F E x₀).baseSet) (hV : y ∈ (trivializationAt V 𝒱 x₀).baseSet)
+    (hW : y ∈ (trivializationAt W 𝒲 x₀).baseSet) (hU : y ∈ (trivializationAt U 𝒰 x₀).baseSet)
+    (b : 𝒱 y →L[ℝ] 𝒲 y →L[ℝ] 𝒰 y) (α : E y [⋀^Fin k]→L[ℝ] 𝒱 y)
+    (β : E y [⋀^Fin k]→L[ℝ] 𝒲 y) :
+    (trivializationAt U 𝒰 x₀ ⟨y, metricPairing b k α β⟩).2 =
+      letI := inducedEquiv ((trivializationAt F E x₀).continuousLinearEquivAt ℝ y hy).symm
+      metricPairing (ContinuousLinearMap.inCoordinates V 𝒱 (W →L[ℝ] U)
+        (fun x ↦ 𝒲 x →L[ℝ] 𝒰 x) x₀ y x₀ y b) k (inCoordinates F V x₀ y x₀ y α)
+          (inCoordinates F W x₀ y x₀ y β) := by
+  set τ := (trivializationAt F E x₀).continuousLinearEquivAt ℝ y hy
+  have h (u : 𝒱 y) (v : 𝒲 y) : ContinuousLinearMap.inCoordinates V 𝒱 (W →L[ℝ] U)
+      (fun x ↦ 𝒲 x →L[ℝ] 𝒰 x) x₀ y x₀ y b
+        (((trivializationAt V 𝒱 x₀).continuousLinearEquivAt ℝ y hV : 𝒱 y →L[ℝ] V) u)
+        (((trivializationAt W 𝒲 x₀).continuousLinearEquivAt ℝ y hW : 𝒲 y →L[ℝ] W) v) =
+      ((trivializationAt U 𝒰 x₀).continuousLinearEquivAt ℝ y hU : 𝒰 y →L[ℝ] U) (b u v) := by
+    rw [inCoordinates_apply_eq₂ hV hW hU]
+    simp [hV, hW, hU, Trivialization.coe_linearMapAt_of_mem]
+  rw [ContinuousAlternatingMap.inCoordinates_eq (F₁ := F) (F₂ := V) hy hV,
+    ContinuousAlternatingMap.inCoordinates_eq (F₁ := F) (F₂ := W) hy hW,
+    (letI := inducedEquiv τ.symm; metricPairing_map _ τ.symm (fun _ _ ↦ rfl) k _ _),
+    metricPairing_compContinuousAlternatingMap _ b _ _
+      ((trivializationAt U 𝒰 x₀).continuousLinearEquivAt ℝ y hU : 𝒰 y →L[ℝ] U) h]
+  rfl
+
+omit [∀ x, IsTopologicalAddGroup (E x)] in
+open Classical in
+/-- **The metric pairing of `C^n` forms with values in vector bundles is `C^n`** within `s` at
+`x₀`: for a `C^n` metric and a `C^n` pairing `b : 𝒱 ×_B 𝒲 → 𝒰` of the values,
+`x ↦ ⟪α x, β x⟫_{b x}` is a `C^n` section of `𝒰`. No orientation is asked. -/
+theorem Bundle.contMDiffWithinAt_metricPairing [∀ x, PseudoInnerProductSpace ℝ (E x)]
+    [IsContMDiffPseudoRiemannianBundle IB n F E]
+    {b : Π x, 𝒱 x →L[ℝ] 𝒲 x →L[ℝ] 𝒰 x} {α : Π x, E x [⋀^Fin k]→L[ℝ] 𝒱 x}
+    {β : Π x, E x [⋀^Fin k]→L[ℝ] 𝒲 x} {s : Set B} {x₀ : B}
+    (hb : ContMDiffWithinAt IB (IB.prod 𝓘(ℝ, V →L[ℝ] W →L[ℝ] U)) n (fun x ↦ TotalSpace.mk'
+      (V →L[ℝ] W →L[ℝ] U) (E := fun x ↦ 𝒱 x →L[ℝ] 𝒲 x →L[ℝ] 𝒰 x) x (b x)) s x₀)
+    (hα : ContMDiffWithinAt IB (IB.prod 𝓘(ℝ, F [⋀^Fin k]→L[ℝ] V)) n (fun x ↦ TotalSpace.mk'
+      (F [⋀^Fin k]→L[ℝ] V) (E := fun x ↦ E x [⋀^Fin k]→L[ℝ] 𝒱 x) x (α x)) s x₀)
+    (hβ : ContMDiffWithinAt IB (IB.prod 𝓘(ℝ, F [⋀^Fin k]→L[ℝ] W)) n (fun x ↦ TotalSpace.mk'
+      (F [⋀^Fin k]→L[ℝ] W) (E := fun x ↦ E x [⋀^Fin k]→L[ℝ] 𝒲 x) x (β x)) s x₀) :
+    ContMDiffWithinAt IB (IB.prod 𝓘(ℝ, U)) n
+      (fun x ↦ TotalSpace.mk' U x (metricPairing (b x) k (α x) (β x))) s x₀ := by
+  obtain ⟨g, hg, hgE⟩ := (‹_› : IsContMDiffPseudoRiemannianBundle IB n F E).exists_contMDiff
+  have hx₀ : x₀ ∈ (trivializationAt F E x₀).baseSet := FiberBundle.mem_baseSet_trivializationAt' x₀
+  let G : B → PseudoInnerProductSpace ℝ F := fun y ↦
+    if hy : y ∈ (trivializationAt F E x₀).baseSet then
+      inducedEquiv ((trivializationAt F E x₀).continuousLinearEquivAt ℝ y hy).symm
+    else inducedEquiv ((trivializationAt F E x₀).continuousLinearEquivAt ℝ x₀ hx₀).symm
+  have hGy (y : B) (hy : y ∈ (trivializationAt F E x₀).baseSet) :
+      G y = inducedEquiv ((trivializationAt F E x₀).continuousLinearEquivAt ℝ y hy).symm :=
+    dite_eq_left_of_eq_true (eq_true hy)
+  have hG : ContMDiffAt IB 𝓘(ℝ, F →L[ℝ] F →L[ℝ] ℝ) n
+      (fun y ↦ (id (letI := G y; pseudoInnerSL) : F →L[ℝ] F →L[ℝ] ℝ)) x₀ := by
+    refine (contMDiffAt_totalSpace_iff.1 (hg x₀)).2.congr_of_eventuallyEq ?_
+    filter_upwards [(trivializationAt F E x₀).open_baseSet.mem_nhds hx₀] with y hy
+    rw [hGy y hy]
+    exact ContinuousLinearMap.ext fun u ↦ ContinuousLinearMap.ext fun u' ↦
+      (hgE y _ _).trans (trivializationAt_bilinearForm_apply hy (g y) u u').symm
+  rw [contMDiffWithinAt_totalSpace_iff] at hα hβ ⊢
+  rw [contMDiffWithinAt_hom_bundle] at hb
+  simp only [FiberBundle.trivializationAt_continuousAlternatingMap_apply] at hα hβ
+  have hP : ContMDiffWithinAt IB 𝓘(ℝ, U) n (fun y ↦ letI := G y; metricPairing
+      (ContinuousLinearMap.inCoordinates V 𝒱 (W →L[ℝ] U) (fun x ↦ 𝒲 x →L[ℝ] 𝒰 x) x₀ y x₀ y (b y))
+        k (inCoordinates F V x₀ y x₀ y (α y)) (inCoordinates F W x₀ y x₀ y (β y))) s x₀ :=
+    contMDiffWithinAt_iff_source.2 (contMDiffWithinAt_iff_contDiffWithinAt.2
+      (contDiffWithinAt_metricPairing (g := fun q ↦ G ((extChartAt IB x₀).symm q))
+        (contMDiffWithinAt_iff_contDiffWithinAt.1
+          (contMDiffWithinAt_iff_source.1 hG.contMDiffWithinAt))
+        (contMDiffWithinAt_iff_contDiffWithinAt.1 (contMDiffWithinAt_iff_source.1 hb.2))
+        (contMDiffWithinAt_iff_contDiffWithinAt.1 (contMDiffWithinAt_iff_source.1 hα.2))
+        (contMDiffWithinAt_iff_contDiffWithinAt.1 (contMDiffWithinAt_iff_source.1 hβ.2))))
+  have hV₀ := FiberBundle.mem_baseSet_trivializationAt' (F := V) (E := 𝒱) x₀
+  have hW₀ := FiberBundle.mem_baseSet_trivializationAt' (F := W) (E := 𝒲) x₀
+  have hU₀ := FiberBundle.mem_baseSet_trivializationAt' (F := U) (E := 𝒰) x₀
+  refine ⟨hα.1, hP.congr_of_eventuallyEq ?_ ?_⟩
+  · filter_upwards [mem_nhdsWithin_of_mem_nhds
+      ((trivializationAt F E x₀).open_baseSet.mem_nhds hx₀), mem_nhdsWithin_of_mem_nhds
+      ((trivializationAt V 𝒱 x₀).open_baseSet.mem_nhds hV₀), mem_nhdsWithin_of_mem_nhds
+      ((trivializationAt W 𝒲 x₀).open_baseSet.mem_nhds hW₀), mem_nhdsWithin_of_mem_nhds
+      ((trivializationAt U 𝒰 x₀).open_baseSet.mem_nhds hU₀)] with y hy hyV hyW hyU
+    rw [ContinuousAlternatingMap.inCoordinates_metricPairing hy hyV hyW hyU, hGy y hy]
+  · rw [ContinuousAlternatingMap.inCoordinates_metricPairing hx₀ hV₀ hW₀ hU₀, hGy x₀ hx₀]
+
+/-- **The metric pairing of two `C^n` sections of `Λ^k E^* ⊗ 𝒱` and `Λ^k E^* ⊗ 𝒲`** along a
+pairing `b : 𝒱 ×_B 𝒲 → 𝒰`, a `C^n` section of `𝒰`: `x ↦ ⟪α x, β x⟫_{b x}`. -/
+def Bundle.ContMDiffPseudoRiemannianMetric.metricPairing
+    (g : ContMDiffPseudoRiemannianMetric IB n F E) (b : Pairing IB V W U 𝒱 𝒲 𝒰 n)
+    (α : Cₛ^n⟮IB; F [⋀^Fin k]→L[ℝ] V, fun x ↦ E x [⋀^Fin k]→L[ℝ] 𝒱 x⟯)
+    (β : Cₛ^n⟮IB; F [⋀^Fin k]→L[ℝ] W, fun x ↦ E x [⋀^Fin k]→L[ℝ] 𝒲 x⟯) : Cₛ^n⟮IB; U, 𝒰⟯ where
+  toFun x := letI := g.toPseudoInnerProductSpace x; ContinuousAlternatingMap.metricPairing (b x) k
+    (α x) (β x)
+  contMDiff_toFun x₀ := letI := g.toPseudoInnerProductSpace
+    contMDiffWithinAt_univ.1 (contMDiffWithinAt_metricPairing (b.contMDiff x₀).contMDiffWithinAt
+      (α.contMDiff x₀).contMDiffWithinAt (β.contMDiff x₀).contMDiffWithinAt)
+
+omit [∀ x, IsTopologicalAddGroup (E x)] in
+@[simp]
+theorem Bundle.ContMDiffPseudoRiemannianMetric.metricPairing_apply
+    (g : ContMDiffPseudoRiemannianMetric IB n F E) (b : Pairing IB V W U 𝒱 𝒲 𝒰 n)
+    (α : Cₛ^n⟮IB; F [⋀^Fin k]→L[ℝ] V, fun x ↦ E x [⋀^Fin k]→L[ℝ] 𝒱 x⟯)
+    (β : Cₛ^n⟮IB; F [⋀^Fin k]→L[ℝ] W, fun x ↦ E x [⋀^Fin k]→L[ℝ] 𝒲 x⟯) (x : B) :
+    g.metricPairing b α β x = letI := g.toPseudoInnerProductSpace x
+      ContinuousAlternatingMap.metricPairing (b x) k (α x) (β x) :=
+  rfl
+
+/-- **`α ∧ ⋆β = ⟪α, β⟫ vol` on sections**, for a metric and an orientation of the bundle: at each
+point the wedge of `α` with the star of `β` is the metric volume form of the fibre times the
+pairing section `g.metricPairing b α β`. -/
+theorem Bundle.ContMDiffPseudoRiemannianMetric.wedge_hodgeStar_apply
+    (g : ContMDiffPseudoRiemannianMetric IB n F E) (b : Pairing IB V W U 𝒱 𝒲 𝒰 n)
+    (o : VectorBundleOrientation F E (Fin (finrank ℝ F))) (hkl : l + k = finrank ℝ F)
+    (α : Cₛ^n⟮IB; F [⋀^Fin k]→L[ℝ] V, fun x ↦ E x [⋀^Fin k]→L[ℝ] 𝒱 x⟯)
+    (β : Cₛ^n⟮IB; F [⋀^Fin k]→L[ℝ] W, fun x ↦ E x [⋀^Fin k]→L[ℝ] 𝒲 x⟯) (y : B) :
+    (wedge (b y).toLinearMap₁₂ (VectorBundle.continuous_toLinearMap₁₂ V W U (b y)) (α y)
+        (g.hodgeStar (V := W) (𝒱 := 𝒲) o hkl y (β y))).domDomCongr
+          (finCongr (by rw [VectorBundle.finrank_eq ℝ F E y]; omega)) =
+      (letI := g.toPseudoInnerProductSpace y; volumeForm (Orientation.reindex ℝ (E y)
+        (finCongr (VectorBundle.finrank_eq ℝ F E y).symm) (o y))).smulRight
+          (g.metricPairing b α β y) :=
+  letI := g.toPseudoInnerProductSpace y
+  wedge_hodgeStar (b y) (VectorBundle.continuous_toLinearMap₁₂ V W U (b y)) _
+    (hkl.trans (VectorBundle.finrank_eq ℝ F E y).symm) (α y) (β y)
+
+end Pairing

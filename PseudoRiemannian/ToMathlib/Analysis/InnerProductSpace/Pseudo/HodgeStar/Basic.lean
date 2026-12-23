@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Orientation
 public import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
 public import Mathlib.LinearAlgebra.QuadraticForm.IsometryEquiv
-public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricTrace
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricPairing
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Separation
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.Basis
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.HodgeStar
@@ -187,21 +187,7 @@ namespace PseudoInnerProductSpace
 section Volume
 
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] [FiniteDimensional ℝ E]
-  [PseudoInnerProductSpace ℝ E]
-
-/-- The metric is a bijective bilinear form: Mathlib's `exteriorPower.hodgeStar` applies to it. -/
-theorem bijective_metricForm : Function.Bijective (metricForm (V := E)) := by
-  have h : ⇑(metricForm.toDual (toBilinForm_nondegenerate (E := E))) = ⇑(metricForm (V := E)) :=
-    funext fun _ ↦ LinearMap.ext fun _ ↦ LinearMap.BilinForm.toDual_def _
-  exact h ▸ (metricForm.toDual toBilinForm_nondegenerate).bijective
-
-/-- The bilinear form the metric induces on `⋀ⁿ E` is nondegenerate. -/
-theorem nondegenerate_exteriorPower_metricForm (n : ℕ) :
-    ((metricForm (V := E)).exteriorPower n).Nondegenerate :=
-  LinearMap.BilinForm.nondegenerate_iff_ker_eq_bot.2 <| LinearMap.ker_eq_bot.2
-    (LinearMap.BilinForm.bijective_exteriorPower _ n bijective_metricForm).injective
-
-variable [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
+  [PseudoInnerProductSpace ℝ E] [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
 
 /-- The metric volume form of an oriented pseudo-inner product space, in every signature: the top
 form whose density against `o` is the metric volume density `b ↦ √|det ⟪bᵢ, bⱼ⟫|`

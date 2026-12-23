@@ -191,6 +191,11 @@ removed fails here, so a change of this file is a change of what the library pro
 #guard_msgs (drop info) in
 #check @pseudoInner_eq_inner
 
+/-! ### `ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.ContDiff` -/
+
+#guard_msgs (drop info) in
+#check @ContinuousAlternatingMap.contDiffWithinAt_metricPairing
+
 /-! ### `ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.Naturality` -/
 
 #guard_msgs (drop info) in
@@ -207,10 +212,27 @@ removed fails here, so a change of this file is a change of what the library pro
 #guard_msgs (drop info) in
 #check @ContinuousAlternatingMap.hodgeStar_eq_sqrt_abs_det_smul_comp
 
+#guard_msgs (drop info) in
+#check @ContinuousAlternatingMap.metricPairing_rescale
+
 /-! ### `ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.Wedge` -/
 
 #guard_msgs (drop info) in
 #check @ContinuousAlternatingMap.wedgeCLM_hodgeStar
+
+#guard_msgs (drop info) in
+#check @ContinuousAlternatingMap.wedge_hodgeStar
+
+/-! ### `ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricPairing` -/
+
+#guard_msgs (drop info) in
+#check @ContinuousAlternatingMap.metricPairing_eq_sum_of_isOrthoᵢ
+
+#guard_msgs (drop info) in
+#check @ContinuousAlternatingMap.metricPairing_map
+
+#guard_msgs (drop info) in
+#check @ContinuousAlternatingMap.metricPairing_swap
 
 /-! ### `ToMathlib.Analysis.Normed.Module.Alternating.TriangularTruncation` -/
 
@@ -512,6 +534,18 @@ removed fails here, so a change of this file is a change of what the library pro
 #guard_msgs (drop info) in
 #check @PseudoRiemannian.contMDiff_hodgeStar
 
+#guard_msgs (drop info) in
+#check @PseudoRiemannian.wedge_twistedHodgeStar
+
+#guard_msgs (drop info) in
+#check @PseudoRiemannian.wedge_hodgeStar_apply
+
+#guard_msgs (drop info) in
+#check @PseudoRiemannian.orientedDensity_wedge_twistedHodgeStar
+
+#guard_msgs (drop info) in
+#check @PseudoRiemannian.orientedDensity_wedge_twistedHodgeStar_rescale
+
 /-! ### `ToMathlib.Geometry.Manifold.PseudoRiemannian.IsometryRegularity` -/
 
 #guard_msgs (drop info) in
@@ -614,6 +648,12 @@ removed fails here, so a change of this file is a change of what the library pro
 
 #guard_msgs (drop info) in
 #check @Bundle.contMDiff_hodgeStar
+
+#guard_msgs (drop info) in
+#check @Bundle.contMDiffWithinAt_metricPairing
+
+#guard_msgs (drop info) in
+#check @Bundle.ContMDiffPseudoRiemannianMetric.wedge_hodgeStar_apply
 
 /-! ### `ToMathlib.Geometry.Manifold.VectorBundle.Hom` -/
 
