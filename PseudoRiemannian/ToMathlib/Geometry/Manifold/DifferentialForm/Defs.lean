@@ -58,7 +58,9 @@ Every definition here imports Mathlib and the two definition files above only, a
 inside definition values cite Mathlib lemmas or lemmas of these files, by `rw` and term mode. The
 comparator copies the three files into one challenge file in dependency order
 (`LinearAlgebra.Density.Defs`, `Topology.VectorBundle.Orientation.Defs`, this file), which
-reproduces every constant; no lower-layer file imports this one.
+reproduces every constant; no lower-layer file imports this one. Forms and
+densities are defined in one file: Lean shares auxiliary proofs between the definitions of a file, so
+two files would not reproduce the constants of the single challenge file.
 
 ## References
 

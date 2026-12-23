@@ -5,6 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.VectorBundle.Constructions
 
 /-!
@@ -21,7 +22,8 @@ at `f b`.
 
 * `Bundle.Pullback.instAddCommGroup`, `Bundle.Pullback.instIsTopologicalAddGroup`,
   `Bundle.Pullback.instContinuousSMul`: the fibres of `f *ᵖ E` are topological modules when those
-  of `E` are.
+  of `E` are; `Bundle.Pullback.instT2Space`, `Bundle.Pullback.instFiniteDimensional`: Hausdorff and
+  finite-dimensional when those of `E` are.
 * `Bundle.Trivialization.pullback_memTrivializationAtlas`: a pulled-back atlas trivialization
   belongs to the atlas of the pullback bundle.
 
@@ -53,6 +55,15 @@ instance Pullback.instAddCommGroup [∀ x : B, AddCommGroup (E x)] (x : B') :
     [∀ x : B, ContinuousSMul R (E x)] (x : B') :
     ContinuousSMul R ((f *ᵖ E) x) :=
   inferInstanceAs <| ContinuousSMul R (E (f x))
+
+@[expose] instance Pullback.instT2Space [∀ x : B, TopologicalSpace (E x)] [∀ x : B, T2Space (E x)]
+    (x : B') : T2Space ((f *ᵖ E) x) :=
+  inferInstanceAs <| T2Space (E (f x))
+
+@[expose] instance Pullback.instFiniteDimensional {R : Type*} [DivisionRing R]
+    [∀ x : B, AddCommGroup (E x)] [∀ x : B, Module R (E x)] [∀ x : B, FiniteDimensional R (E x)]
+    (x : B') : FiniteDimensional R ((f *ᵖ E) x) :=
+  inferInstanceAs <| FiniteDimensional R (E (f x))
 
 section
 

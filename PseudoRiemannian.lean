@@ -604,6 +604,7 @@ public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.Basis
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.BilinForm
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.Contraction
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.HodgeStar
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.Map
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.WedgePairing
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.LinearIndependent.Lemmas
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Matrix.IndefiniteOrthogonal
