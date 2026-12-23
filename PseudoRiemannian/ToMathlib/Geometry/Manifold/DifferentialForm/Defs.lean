@@ -29,8 +29,10 @@ import them.
 
 ## Main definitions
 
-* `DifferentialForm I F k n`: the `C^n` `F`-valued `k`-forms, sections of the bundle of continuous
-  alternating maps `TangentSpace I x [⋀^Fin k]→L[𝕜] F`.
+* `DifferentialForm.Valued I V 𝒱 k n`: the `C^n` `k`-forms with values in a vector bundle `𝒱`,
+  sections of the bundle of continuous alternating maps `TangentSpace I x [⋀^Fin k]→L[𝕜] 𝒱 x`.
+* `DifferentialForm I F k n`: the `C^n` `F`-valued `k`-forms, `DifferentialForm.Valued` at the
+  trivial bundle `Bundle.Trivial M F`.
 * `DifferentialForm.coord`, `DifferentialForm.chartRepr`, `DifferentialForm.extDerivChart`: a form
   field read in the trivializations at a point, as a map on the model space, and Mathlib's
   `extDerivWithin` of that map along `Set.range I`.
@@ -79,16 +81,30 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
 
+/-- A `C^n` differential `k`-form on `M` with values in a vector bundle `𝒱` with model fibre `V`
+(Bourbaki, *Variétés* 8.3.1) is a `C^n` section of the bundle of continuous alternating maps
+`TangentSpace I x [⋀^Fin k]→L[𝕜] 𝒱 x`. -/
+abbrev DifferentialForm.Valued {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+    (V : Type*) [NormedAddCommGroup V] [NormedSpace 𝕜 V] (𝒱 : M → Type*)
+    [TopologicalSpace (TotalSpace V 𝒱)] [∀ x, AddCommGroup (𝒱 x)] [∀ x, Module 𝕜 (𝒱 x)]
+    [∀ x, TopologicalSpace (𝒱 x)] [∀ x, IsTopologicalAddGroup (𝒱 x)]
+    [∀ x, ContinuousSMul 𝕜 (𝒱 x)] [FiberBundle V 𝒱] [VectorBundle 𝕜 V 𝒱] (k : ℕ) (n : ℕ∞ω) :
+    Type _ :=
+  ContMDiffSection I (E [⋀^Fin k]→L[𝕜] V) n (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[𝕜] 𝒱 x)
+
 /-- A `C^n` differential `k`-form on `M` with values in `F` is a `C^n` section of the bundle of
-continuous alternating maps `TangentSpace I x [⋀^Fin k]→L[𝕜] F`. -/
+continuous alternating maps `TangentSpace I x [⋀^Fin k]→L[𝕜] F`: a form with values in the
+trivial bundle with fibre `F` (Bourbaki, *Variétés* 8.3.1). -/
 abbrev DifferentialForm {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
     (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F] (k : ℕ) (n : ℕ∞ω) :
     Type _ :=
-  ContMDiffSection I (E [⋀^Fin k]→L[𝕜] F) n
-    (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[𝕜] (Trivial M F x))
+  DifferentialForm.Valued I F (Trivial M F) k n
 
 /-- Chart readout of a `k`-form field at base point `x₀`: the fibre at `x` written in the preferred
 trivializations of `TM` and of the trivial value bundle at `x₀`. -/

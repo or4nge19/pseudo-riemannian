@@ -240,9 +240,11 @@ positive or negative according to the orientation, recovering the oriented formu
 * `CovariantDerivative.pseudoLeviCivitaConnection I M`: the connection given by the Koszul formula
   (`leviCivitaAuxInner`) and index raising on fields differentiable at the point, and `0` elsewhere.
 * `PseudoRiemannian.SatisfiesEinstein I M Λ κ T`: `∀ x, G x + Λ g_x = κ T x` for that connection.
-* `DifferentialForm I F k n`: the `C^n` sections of the bundle of continuous alternating `k`-linear
-  maps on the tangent spaces (Bourbaki 8.3.1), with `DifferentialForm.extDeriv` (Mathlib's
-  `extDerivWithin` in the chart at each point, along `range I`) and `DifferentialForm.pullback`.
+* `DifferentialForm.Valued I V 𝒱 k n`: the `C^n` sections of the bundle of continuous alternating
+  `k`-linear maps from the tangent spaces to the fibres of a vector bundle `𝒱` (Bourbaki 8.3.1).
+  `DifferentialForm I F k n` is its case at the trivial bundle with fibre `F`, with
+  `DifferentialForm.extDeriv` (Mathlib's `extDerivWithin` in the chart at each point, along
+  `range I`) and `DifferentialForm.pullback`.
 * `Module.AbsDensity ℝ V W ι` specializes `Module.Density` to the absolute value character. A
   density vanishes on frames that are not bases, and applying a linear endomorphism `L` to a
   frame scales its value by `|det L|`. Its value on any one basis therefore determines it.
@@ -751,16 +753,30 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
 
+/-- A `C^n` differential `k`-form on `M` with values in a vector bundle `𝒱` with model fibre `V`
+(Bourbaki, *Variétés* 8.3.1) is a `C^n` section of the bundle of continuous alternating maps
+`TangentSpace I x [⋀^Fin k]→L[𝕜] 𝒱 x`. -/
+abbrev DifferentialForm.Valued {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+    (V : Type*) [NormedAddCommGroup V] [NormedSpace 𝕜 V] (𝒱 : M → Type*)
+    [TopologicalSpace (TotalSpace V 𝒱)] [∀ x, AddCommGroup (𝒱 x)] [∀ x, Module 𝕜 (𝒱 x)]
+    [∀ x, TopologicalSpace (𝒱 x)] [∀ x, IsTopologicalAddGroup (𝒱 x)]
+    [∀ x, ContinuousSMul 𝕜 (𝒱 x)] [FiberBundle V 𝒱] [VectorBundle 𝕜 V 𝒱] (k : ℕ) (n : ℕ∞ω) :
+    Type _ :=
+  ContMDiffSection I (E [⋀^Fin k]→L[𝕜] V) n (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[𝕜] 𝒱 x)
+
 /-- A `C^n` differential `k`-form on `M` with values in `F` is a `C^n` section of the bundle of
-continuous alternating maps `TangentSpace I x [⋀^Fin k]→L[𝕜] F`. -/
+continuous alternating maps `TangentSpace I x [⋀^Fin k]→L[𝕜] F`: a form with values in the
+trivial bundle with fibre `F` (Bourbaki, *Variétés* 8.3.1). -/
 abbrev DifferentialForm {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
     (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F] (k : ℕ) (n : ℕ∞ω) :
     Type _ :=
-  ContMDiffSection I (E [⋀^Fin k]→L[𝕜] F) n
-    (fun x : M ↦ TangentSpace I x [⋀^Fin k]→L[𝕜] (Trivial M F x))
+  DifferentialForm.Valued I F (Trivial M F) k n
 
 /-- Chart readout of a `k`-form field at base point `x₀`: the fibre at `x` written in the preferred
 trivializations of `TM` and of the trivial value bundle at `x₀`. -/

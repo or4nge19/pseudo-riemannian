@@ -21,6 +21,8 @@ it is a sum over the shuffles of the two blocks.
 ## Main definitions
 
 * `ContinuousAlternatingMap.domCoprod`: the exterior product with a jointly continuous pairing.
+* `ContinuousAlternatingMap.wedge`: the exterior product of maps on `Fin a` and `Fin b`, reindexed
+  by `finSumFinEquiv` (Bourbaki, *Variétés* 7.8.2); its underlying map is `AlternatingMap.wedgeₗ`.
 
 ## Main statements
 
@@ -28,6 +30,8 @@ it is a sum over the shuffles of the two blocks.
   modulo permutations inside each block.
 * `ContinuousAlternatingMap.domCoprod_compContinuousLinearMap`: pullback commutes with the
   exterior product.
+* `ContinuousAlternatingMap.domCoprod_compContinuousAlternatingMap`: the exterior product is
+  natural in the values, for maps of values that intertwine the pairings.
 * `ContinuousAlternatingMap.domCoprod_apply_of_isEmpty_left`,
   `ContinuousAlternatingMap.domCoprod_apply_of_isEmpty_right`: with an empty block the exterior
   product is the pairing.
@@ -172,5 +176,130 @@ theorem domCoprod_apply_of_isEmpty_left [IsEmpty ι] (B : F →ₗ[R] G →ₗ[R
     domCoprod B hB f g v = B (f (v ∘ Sum.inl)) (g (v ∘ Sum.inr)) :=
   (congrArg (TensorProduct.lift B) (AlternatingMap.domCoprod_apply_of_isEmpty_left _ _ v)).trans
     (TensorProduct.lift.tmul _ _)
+
+/-- The exterior product is natural in the values: post-composing the factors with `φF` and `φG`
+and pairing by `B'` is post-composing the product with `φW`, when
+`B' (φF u) (φG v) = φW (B u v)`. -/
+theorem domCoprod_compContinuousAlternatingMap {F' G' W' : Type*}
+    [AddCommGroup F'] [Module R F'] [TopologicalSpace F']
+    [AddCommGroup G'] [Module R G'] [TopologicalSpace G']
+    [AddCommGroup W'] [Module R W'] [TopologicalSpace W'] [IsTopologicalAddGroup W']
+    (B : F →ₗ[R] G →ₗ[R] W) (hB : Continuous fun p : F × G => B p.1 p.2)
+    (B' : F' →ₗ[R] G' →ₗ[R] W') (hB' : Continuous fun p : F' × G' => B' p.1 p.2)
+    {φF : F →L[R] F'} {φG : G →L[R] G'} {φW : W →L[R] W'}
+    (h : ∀ u v, B' (φF u) (φG v) = φW (B u v)) (f : M [⋀^ι]→L[R] F) (g : M [⋀^κ]→L[R] G) :
+    domCoprod B' hB' (φF.compContinuousAlternatingMap f) (φG.compContinuousAlternatingMap g) =
+      φW.compContinuousAlternatingMap (domCoprod B hB f g) := by
+  ext v
+  rw [ContinuousLinearMap.compContinuousAlternatingMap_coe, Function.comp_apply, domCoprod_apply,
+    domCoprod_apply, _root_.map_sum]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  induction σ using Quotient.inductionOn' with | h σ =>
+  rw [AlternatingMap.domCoprod.summand_mk'', AlternatingMap.domCoprod.summand_mk'',
+    _root_.smul_apply, _root_.smul_apply, MultilinearMap.domDomCongr_apply,
+    MultilinearMap.domDomCongr_apply, MultilinearMap.domCoprod_apply,
+    MultilinearMap.domCoprod_apply, Units.smul_def, Units.smul_def, _root_.map_zsmul,
+    _root_.map_zsmul, _root_.map_zsmul, TensorProduct.lift.tmul, TensorProduct.lift.tmul]
+  exact congrArg (((Perm.sign σ : ℤˣ) : ℤ) • ·) (h _ _)
+
+section Wedge
+
+variable {a b : ℕ}
+
+/-- The *exterior product* of continuous alternating maps of degrees `a` and `b` through a jointly
+continuous pairing `B` (Bourbaki, *Variétés* 7.8.2 (1)): `domCoprod`, reindexed by
+`finSumFinEquiv`. -/
+noncomputable def wedge {R M F G W : Type*} [CommSemiring R]
+    [AddCommMonoid M] [Module R M] [TopologicalSpace M]
+    [AddCommGroup F] [Module R F] [TopologicalSpace F]
+    [AddCommGroup G] [Module R G] [TopologicalSpace G]
+    [AddCommGroup W] [Module R W] [TopologicalSpace W] [IsTopologicalAddGroup W] {a b : ℕ}
+    (B : F →ₗ[R] G →ₗ[R] W) (hB : Continuous fun p : F × G => B p.1 p.2)
+    (f : M [⋀^Fin a]→L[R] F) (g : M [⋀^Fin b]→L[R] G) : M [⋀^Fin (a + b)]→L[R] W :=
+  (domCoprod B hB f g).domDomCongr finSumFinEquiv
+
+theorem wedge_apply (B : F →ₗ[R] G →ₗ[R] W) (hB : Continuous fun p : F × G => B p.1 p.2)
+    (f : M [⋀^Fin a]→L[R] F) (g : M [⋀^Fin b]→L[R] G) (v : Fin (a + b) → M) :
+    wedge B hB f g v = domCoprod B hB f g (v ∘ finSumFinEquiv) :=
+  rfl
+
+/-- Forgetting continuity, the exterior product is `AlternatingMap.wedgeₗ`. -/
+@[simp] theorem toAlternatingMap_wedge (B : F →ₗ[R] G →ₗ[R] W)
+    (hB : Continuous fun p : F × G => B p.1 p.2) (f : M [⋀^Fin a]→L[R] F)
+    (g : M [⋀^Fin b]→L[R] G) :
+    (wedge B hB f g).toAlternatingMap =
+      AlternatingMap.wedgeₗ B f.toAlternatingMap g.toAlternatingMap :=
+  rfl
+
+@[simp] theorem wedge_add_left [ContinuousAdd F] (B : F →ₗ[R] G →ₗ[R] W)
+    (hB : Continuous fun p : F × G => B p.1 p.2) (f₁ f₂ : M [⋀^Fin a]→L[R] F)
+    (g : M [⋀^Fin b]→L[R] G) :
+    wedge B hB (f₁ + f₂) g = wedge B hB f₁ g + wedge B hB f₂ g := by
+  ext v
+  simp [wedge_apply]
+
+@[simp] theorem wedge_add_right [ContinuousAdd G] (B : F →ₗ[R] G →ₗ[R] W)
+    (hB : Continuous fun p : F × G => B p.1 p.2) (f : M [⋀^Fin a]→L[R] F)
+    (g₁ g₂ : M [⋀^Fin b]→L[R] G) :
+    wedge B hB f (g₁ + g₂) = wedge B hB f g₁ + wedge B hB f g₂ := by
+  ext v
+  simp [wedge_apply]
+
+@[simp] theorem wedge_smul_left [ContinuousConstSMul R F] [ContinuousConstSMul R W]
+    (B : F →ₗ[R] G →ₗ[R] W) (hB : Continuous fun p : F × G => B p.1 p.2) (c : R)
+    (f : M [⋀^Fin a]→L[R] F) (g : M [⋀^Fin b]→L[R] G) :
+    wedge B hB (c • f) g = c • wedge B hB f g := by
+  ext v
+  simp [wedge_apply]
+
+@[simp] theorem wedge_smul_right [ContinuousConstSMul R G] [ContinuousConstSMul R W]
+    (B : F →ₗ[R] G →ₗ[R] W) (hB : Continuous fun p : F × G => B p.1 p.2) (c : R)
+    (f : M [⋀^Fin a]→L[R] F) (g : M [⋀^Fin b]→L[R] G) :
+    wedge B hB f (c • g) = c • wedge B hB f g := by
+  ext v
+  simp [wedge_apply]
+
+theorem wedge_pairing_add (B C : F →ₗ[R] G →ₗ[R] W)
+    (hB : Continuous fun p : F × G => B p.1 p.2) (hC : Continuous fun p : F × G => C p.1 p.2)
+    (f : M [⋀^Fin a]→L[R] F) (g : M [⋀^Fin b]→L[R] G) :
+    wedge (B + C) (hB.add hC) f g = wedge B hB f g + wedge C hC f g := by
+  ext v
+  rw [wedge_apply, domCoprod_pairing_add B C hB hC]
+  rfl
+
+theorem wedge_pairing_smul [ContinuousConstSMul R W] (c : R) (B : F →ₗ[R] G →ₗ[R] W)
+    (hB : Continuous fun p : F × G => B p.1 p.2) (f : M [⋀^Fin a]→L[R] F)
+    (g : M [⋀^Fin b]→L[R] G) :
+    wedge (c • B) ((continuous_const_smul c).comp hB) f g = c • wedge B hB f g := by
+  ext v
+  rw [wedge_apply, domCoprod_pairing_smul c B hB]
+  rfl
+
+/-- Pullback commutes with the exterior product. -/
+theorem wedge_compContinuousLinearMap {M' : Type*} [AddCommMonoid M'] [Module R M']
+    [TopologicalSpace M'] (B : F →ₗ[R] G →ₗ[R] W) (hB : Continuous fun p : F × G => B p.1 p.2)
+    (f : M [⋀^Fin a]→L[R] F) (g : M [⋀^Fin b]→L[R] G) (A : M' →L[R] M) :
+    wedge B hB (f.compContinuousLinearMap A) (g.compContinuousLinearMap A) =
+      (wedge B hB f g).compContinuousLinearMap A := by
+  rw [wedge, wedge, domCoprod_compContinuousLinearMap, domDomCongr_compContinuousLinearMap]
+
+/-- The exterior product is natural in the values, for maps of values that intertwine the
+pairings. -/
+theorem wedge_compContinuousAlternatingMap {F' G' W' : Type*}
+    [AddCommGroup F'] [Module R F'] [TopologicalSpace F']
+    [AddCommGroup G'] [Module R G'] [TopologicalSpace G']
+    [AddCommGroup W'] [Module R W'] [TopologicalSpace W'] [IsTopologicalAddGroup W']
+    (B : F →ₗ[R] G →ₗ[R] W) (hB : Continuous fun p : F × G => B p.1 p.2)
+    (B' : F' →ₗ[R] G' →ₗ[R] W') (hB' : Continuous fun p : F' × G' => B' p.1 p.2)
+    {φF : F →L[R] F'} {φG : G →L[R] G'} {φW : W →L[R] W'}
+    (h : ∀ u v, B' (φF u) (φG v) = φW (B u v)) (f : M [⋀^Fin a]→L[R] F)
+    (g : M [⋀^Fin b]→L[R] G) :
+    wedge B' hB' (φF.compContinuousAlternatingMap f) (φG.compContinuousAlternatingMap g) =
+      φW.compContinuousAlternatingMap (wedge B hB f g) := by
+  ext v
+  rw [wedge_apply, domCoprod_compContinuousAlternatingMap B hB B' hB' h]
+  rfl
+
+end Wedge
 
 end ContinuousAlternatingMap

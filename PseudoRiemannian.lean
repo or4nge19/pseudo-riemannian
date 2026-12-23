@@ -239,6 +239,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Poly
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Pullback
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Stokes
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.StokesHausdorff
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Valued
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.VolumeDensity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.VolumeForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.ZeroForm
@@ -452,6 +453,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContMDiffSection.OfLE
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap.Wedge
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Acceleration
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Parallel
@@ -549,6 +551,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.HomInver
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.HomSection
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.InteriorBoundary
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.MDifferentiable
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Pairing
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Add
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Flat
@@ -660,6 +663,7 @@ public import PseudoRiemannian.ToMathlib.Topology.MetricSpace.Ultra.Completion
 public import PseudoRiemannian.ToMathlib.Topology.Order.CompactSlice
 public import PseudoRiemannian.ToMathlib.Topology.Separation.HausdorffSubspace
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Basic
+public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Bilinear
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Conjugate
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Constructions
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.CoordChange

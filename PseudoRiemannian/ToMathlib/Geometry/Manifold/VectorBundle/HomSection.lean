@@ -11,8 +11,9 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 /-!
 # Operations on sections of homomorphism bundles
 
-Evaluation, identities and composition of smooth bundle morphisms are smooth.
-Evaluation also acts on the total space of the source bundle.
+Evaluation, identities and composition of smooth bundle morphisms are smooth, and evaluation on
+sections takes the identity to the identity and composites to composites. Evaluation also acts on
+the total space of the source bundle.
 -/
 
 @[expose] public section
@@ -78,6 +79,10 @@ noncomputable def clmId : Cₛ^n⟮I; F →L[𝕜] F, fun x => V x →L[𝕜] V 
     (clmId (I := I) (F := F) (V := V) (n := n)) x = ContinuousLinearMap.id 𝕜 (V x) :=
   rfl
 
+/-- The identity section acts by the identity on sections. -/
+@[simp] theorem clmApply_clmId (σ : Cₛ^n⟮I; F, V⟯) : clmApply clmId σ = σ :=
+  ContMDiffSection.ext fun _ => rfl
+
 end Id
 
 /-- Composition of `C^n` bundle morphisms over `id_M`: `x ↦ A x ∘L B x`. -/
@@ -100,6 +105,12 @@ noncomputable def clmComp (A : Cₛ^n⟮I; F' →L[𝕜] F'', fun x => W x →L[
     (B : Cₛ^n⟮I; F →L[𝕜] F', fun x => V x →L[𝕜] W x⟯) (x : M) :
     clmComp A B x = (A x).comp (B x) :=
   rfl
+
+/-- A composite of bundle morphisms acts on sections as the composite of the actions. -/
+@[simp] theorem clmApply_clmComp (A : Cₛ^n⟮I; F' →L[𝕜] F'', fun x => W x →L[𝕜] U x⟯)
+    (B : Cₛ^n⟮I; F →L[𝕜] F', fun x => V x →L[𝕜] W x⟯) (σ : Cₛ^n⟮I; F, V⟯) :
+    clmApply (clmComp A B) σ = clmApply A (clmApply B σ) :=
+  ContMDiffSection.ext fun _ => rfl
 
 end Hom
 

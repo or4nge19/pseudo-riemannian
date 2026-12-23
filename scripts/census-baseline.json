@@ -2,7 +2,7 @@
   "counts": {
     "duplicates": 5,
     "host_duplicates": 0,
-    "wrappers": 56,
+    "wrappers": 55,
     "layering": 0,
     "deprecated": 0,
     "private": 0
@@ -74,10 +74,6 @@
     [
       "CovariantDerivative.localConnectionForm",
       "IsCovariantDerivativeOn.difference"
-    ],
-    [
-      "DifferentialForm",
-      "ContMDiffSection"
     ],
     [
       "IsFutureInextendibleOn",

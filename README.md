@@ -230,8 +230,8 @@ scripts/check_comparator.sh
 | Path | Contents |
 | --- | --- |
 | `PseudoRiemannian/ToMathlib/Geometry/Manifold/PseudoRiemannian/` | Metrics, curvature in charts, isometries, submanifolds, warped products, Einstein tensor, variational formulas, the Gauss lemma, causal plainness, energy conditions |
-| `PseudoRiemannian/ToMathlib/Geometry/Manifold/VectorBundle/` | Covariant derivatives, Levi-Civita, curvature, pullbacks, parallel transport, geodesics and the exponential map |
-| `PseudoRiemannian/ToMathlib/Geometry/Manifold/DifferentialForm/` | Differential forms, densities and their integrals, Stokes |
+| `PseudoRiemannian/ToMathlib/Geometry/Manifold/VectorBundle/` | Covariant derivatives, Levi-Civita, curvature, pullbacks, parallel transport, geodesics and the exponential map; pairings of bundles and the exterior product in bundles of alternating maps |
+| `PseudoRiemannian/ToMathlib/Geometry/Manifold/DifferentialForm/` | Differential forms, with values in a normed space or in a vector bundle (`DifferentialForm.Valued`, the exterior product through a pairing); densities and their integrals, Stokes |
 | `PseudoRiemannian/ToMathlib/Geometry/Manifold/Causality/` | Cone structures, causal and timelike curves, the relations `J`, `I`, `E` and the causal order; strong causality, the limit-curve theorems, the causal ladder, global hyperbolicity, Cauchy hypersurfaces, the projection onto them along a timelike flow and Penrose's compactness step |
 | `PseudoRiemannian/ToMathlib/Analysis/InnerProductSpace/Pseudo*` | Indefinite inner products |
 | `PseudoRiemannian/FLRW/` | Closed Friedmann–Lemaître–Robertson–Walker data and causal structure |
