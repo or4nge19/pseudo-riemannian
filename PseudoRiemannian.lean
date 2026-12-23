@@ -61,6 +61,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.Calculus.BumpFunction.Whitney
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.CodRestrict
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Convolution
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Extension
+public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.FiniteDimension
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Gluing
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.MultilinearPrecomp
 public import PseudoRiemannian.ToMathlib.Analysis.Calculus.ContDiff.Multipliers
@@ -131,10 +132,12 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Doubl
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.FutureCone
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.Basic
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.ContDiff
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.Naturality
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.TwoMetrics
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.Wedge
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.IndefiniteDiagonal
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Induced
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Lemmas
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MassShell
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MassShellChart
@@ -333,6 +336,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Fund
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Gradient
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hawking
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hessian
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.HodgeStar
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hypersurface
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.Hypersurface.Constraints
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.HypersurfaceSeparation
@@ -551,6 +555,7 @@ public import
   PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Variation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.FiberDerivative
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Fiberwise
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.HodgeStar
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Hom
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.HomInverse
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.HomSection
