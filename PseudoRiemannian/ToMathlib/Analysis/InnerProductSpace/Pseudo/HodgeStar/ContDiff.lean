@@ -20,7 +20,9 @@ metric volume form of a fixed orientation and the Hodge star of forms with value
 space are `C^n` in `q`, `ω` included (`PseudoInnerProductSpace.contDiffWithinAt_sharpL`,
 `PseudoInnerProductSpace.contDiffWithinAt_volumeForm`,
 `ContinuousAlternatingMap.contDiffWithinAt_hodgeStar`, with their variants at a point, on a set and
-everywhere). Near `p`, `vol_q = √|det R_q| vol_p` and `⋆_q β = √|det R_q| ⋆_p (β ∘ S_q)` for
+everywhere), and so is the metric pairing of forms for a `C^n` pairing of the values
+(`ContinuousAlternatingMap.contDiffWithinAt_metricPairing`). Near `p`, `vol_q = √|det R_q| vol_p`
+and `⋆_q β = √|det R_q| ⋆_p (β ∘ S_q)` for
 `R_q = ♯_p ∘ ♭_q` and `S_q = ♯_q ∘ ♭_p` (`volumeForm_eq_sqrt_abs_det_smul`,
 `hodgeStar_eq_sqrt_abs_det_smul_comp`); `det R_p = 1`, where `√|·|` is analytic. Every signature
 is covered. The nondegeneracy of each `g q` is used: for `t dx²` the volume `√|t| dx` is not
@@ -151,5 +153,38 @@ theorem contDiff_hodgeStar
     ContDiff ℝ n (fun q ↦ letI := g q;
       (hodgeStar o hkl : (E [⋀^Fin k]→L[ℝ] F) →L[ℝ] E [⋀^Fin l]→L[ℝ] F)) :=
   contDiff_iff_contDiffAt.2 fun _ ↦ contDiffAt_hodgeStar hg.contDiffAt o hkl
+
+/-- **The metric pairing of forms is as smooth as the metric, the pairing of the values and the
+forms**, `ω` included, in every signature: `q ↦ ⟪α q, β q⟫` for the metric `g q` and the pairing
+`B q`. Near `p` it is `⟪α, β⟫_{g q} = ⟪α, β ∘ S_q⟫_{g p}`, `S_q = ♯_q ∘ ♭_p`. -/
+theorem contDiffWithinAt_metricPairing {V W U : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedAddCommGroup U] [NormedSpace ℝ U]
+    {B : P → V →L[ℝ] W →L[ℝ] U} {α : P → E [⋀^Fin k]→L[ℝ] V} {β : P → E [⋀^Fin k]→L[ℝ] W}
+    (hg : ContDiffWithinAt ℝ n (fun q ↦ (letI := g q; (pseudoInnerSL : E →L[ℝ] E →L[ℝ] ℝ))) s p)
+    (hB : ContDiffWithinAt ℝ n B s p) (hα : ContDiffWithinAt ℝ n α s p)
+    (hβ : ContDiffWithinAt ℝ n β s p) :
+    ContDiffWithinAt ℝ n (fun q ↦ letI := g q; metricPairing (B q) k (α q) (β q)) s p := by
+  set b := Module.finBasis ℝ E
+  set S : P → E →L[ℝ] E := fun q ↦ (letI := g q; sharpL E) ∘L
+    (letI := g p; (pseudoInnerSL : E →L[ℝ] E →L[ℝ] ℝ))
+  set d := (letI := g p; metricForm.dualBasis toBilinForm_nondegenerate b)
+  have hd (q : P) (i : Fin (finrank ℝ E)) :
+      (letI := g q; metricForm.dualBasis toBilinForm_nondegenerate b i) = S q (d i) := by
+    rw [← (letI := g p; sharpL_coord_eq_dualBasis b i), ContinuousLinearMap.comp_apply,
+      (letI := g p; pseudoInnerSL_sharpL _), (letI := g q; sharpL_coord_eq_dualBasis b i)]
+  have hP (q : P) : (letI := g q; metricPairing (B q) k (α q) (β q)) =
+      ((k.factorial : ℕ) : ℝ)⁻¹ • ∑ I : Fin k → Fin (finrank ℝ E), B q (apply ℝ E V (b ∘ I) (α q))
+        (apply ℝ E W (d ∘ I) (compContinuousLinearMapCLM (S q) (β q))) := by
+    rw [(letI := g q; metricPairing_eq_sum (B q) b k (α q) (β q))]
+    exact congrArg _ (Finset.sum_congr rfl fun I _ ↦ congrArg (B q (α q (b ∘ I)))
+      (congrArg (β q) (funext fun j ↦ hd q (I j))))
+  have hS : ContDiffWithinAt ℝ n (fun q ↦ (compContinuousLinearMapCLM (S q) :
+      (E [⋀^Fin k]→L[ℝ] W) →L[ℝ] (E [⋀^Fin k]→L[ℝ] W))) s p :=
+    contDiff_compContinuousLinearMapCLM_of_finiteDimensional.comp_contDiffWithinAt
+      ((contDiffWithinAt_sharpL hg).clm_comp contDiffWithinAt_const)
+  exact (ContDiffWithinAt.const_smul _ (ContDiffWithinAt.sum fun I _ ↦
+    (hB.clm_apply ((contDiffWithinAt_const (c := apply ℝ E V (b ∘ I))).clm_apply hα)).clm_apply
+      ((contDiffWithinAt_const (c := apply ℝ E W (d ∘ I))).clm_apply (hS.clm_apply hβ)))).congr
+    (fun q _ ↦ hP q) (hP p)
 
 end ContinuousAlternatingMap

@@ -5,8 +5,8 @@ Authors: Matteo Cipollina
 -/
 module
 
-public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.Basic
-public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MetricPairing
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.Naturality
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Induced
 public import PseudoRiemannian.ToMathlib.Analysis.Normed.Module.Alternating.DomCoprod
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.BilinearForm.DualBasis
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.Contraction
@@ -22,19 +22,19 @@ the wedge: `⟪⋆α, ⋆β⟫ = (-1)^s ⟪α, β⟫`
 (`curryLeft_hodgeStar`), from the interior product on exterior powers
 (`exteriorPower.contractLeft_hodgeStar`); and `α ∧ ⋆β = ⟪α, β⟫ vol` for values paired by any
 continuous bilinear map (`wedgeCLM_hodgeStar`), with `⟪vol, vol⟫ = (-1)^s`
-(`metricPairing_volumeForm`). The norms are those of the pairing and of the
-wedge, `ContinuousAlternatingMap.metricPairing` and `ContinuousAlternatingMap.wedgeCLM`.
+(`metricPairing_volumeForm`). The norms are those of the wedge `ContinuousAlternatingMap.wedgeCLM`.
+On a finite-dimensional topological vector space, with values in topological vector spaces paired by
+a jointly continuous map, the identity is `wedge_hodgeStar`, the normed one its case.
 
 ## Main statements
 
-* `ContinuousAlternatingMap.metricPairing_eq_sum_dualBasis`: the pairing of `n`-forms is the
-  contraction against the bilinear form the metric induces on `⋀ⁿ E`, in any basis.
 * `ContinuousAlternatingMap.metricPairing_hodgeStar`: `⟪⋆α, ⋆β⟫ = (-1)^s ⟪α, β⟫`.
 * `ContinuousAlternatingMap.alternatingMapLinearEquiv_alternatizeUncurryFin_smulRight`: the wedge
   `θ ∧ α` of a linear form with a form is the transpose of the interior product `ι_θ`.
 * `ContinuousAlternatingMap.curryLeft_hodgeStar`: `ι_v ⋆α = (-1)^k ⋆(v♭ ∧ α)`.
 * `ContinuousAlternatingMap.wedgeCLM_hodgeStar`, `metricPairing_volumeForm`:
   `α ∧ ⋆β = ⟪α, β⟫ vol` and `⟪vol, vol⟫ = (-1)^s`.
+* `ContinuousAlternatingMap.wedge_hodgeStar`: `α ∧ ⋆β = ⟪α, β⟫ vol` on topological vector spaces.
 -/
 
 @[expose] public section
@@ -56,52 +56,6 @@ section Pairing
 
 variable {G H : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup H]
   [NormedSpace ℝ H] (B : F →L[ℝ] G →L[ℝ] H)
-
-open Set.powersetCard in
-/-- The pairing of forms over increasing tuples of a basis `bᵢ` with metric dual basis `bⁱ`:
-`⟪α, β⟫ₙ = ∑_{i₁ < ⋯ < iₙ} B(α(b_{i₁}, …, b_{iₙ}), β(b^{i₁}, …, b^{iₙ}))`. -/
-theorem metricPairing_eq_sum_powersetCard {ι : Type*} [LinearOrder ι] [Fintype ι]
-    (b : Basis ι ℝ E) (n : ℕ) (α : E [⋀^Fin n]→L[ℝ] F) (β : E [⋀^Fin n]→L[ℝ] G) :
-    metricPairing B n α β = ∑ s : Set.powersetCard ι n, B (α (b ∘ ofFinEmbEquiv.symm s))
-      (β (metricForm.dualBasis toBilinForm_nondegenerate b ∘ ofFinEmbEquiv.symm s)) := by
-  have h : ∑ I : Fin n → ι,
-      B (α (b ∘ I)) (β (metricForm.dualBasis toBilinForm_nondegenerate b ∘ I)) =
-        (n.factorial : ℝ) • ∑ s : Set.powersetCard ι n, B (α (b ∘ ofFinEmbEquiv.symm s))
-          (β (metricForm.dualBasis toBilinForm_nondegenerate b ∘ ofFinEmbEquiv.symm s)) := by
-    rw [Nat.cast_smul_eq_nsmul]
-    exact AlternatingMap.sum_apply_comp_apply_comp
-      (metricForm.dualBasis toBilinForm_nondegenerate b) (ContinuousLinearMap.toLinearMap₁₂ B)
-      α.toAlternatingMap β.toAlternatingMap b
-  rw [metricPairing_eq_sum B b, h, smul_smul,
-    inv_mul_cancel₀ (Nat.cast_ne_zero.2 n.factorial_ne_zero), one_smul]
-
-/-- **The pairing of forms in any basis `xₛ` of `⋀ⁿ E`**: `⟪α, β⟫ₙ = ∑ₛ B(α̃ xₛ, β̃ xˢ)`, with `xˢ`
-the dual basis for the bilinear form the metric induces on `⋀ⁿ E` and `α̃` the form `α` read on
-`⋀ⁿ E`. -/
-theorem metricPairing_eq_sum_dualBasis {S : Type*} [Fintype S] [DecidableEq S] (n : ℕ)
-    (x : Basis S ℝ (⋀[ℝ]^n E)) (α : E [⋀^Fin n]→L[ℝ] F) (β : E [⋀^Fin n]→L[ℝ] G) :
-    metricPairing B n α β = ∑ s, B (alternatingMapLinearEquiv α.toAlternatingMap (x s))
-      (alternatingMapLinearEquiv β.toAlternatingMap
-        ((metricForm.exteriorPower n).dualBasis (nondegenerate_exteriorPower_metricForm n) x
-          s)) := by
-  set b := Module.finBasis ℝ E
-  set c := metricForm.dualBasis toBilinForm_nondegenerate b
-  have hcb (i : Fin (finrank ℝ E)) : metricForm (c i) = b.dualBasis i := b.ext fun j ↦ by
-    rw [LinearMap.BilinForm.apply_dualBasis_left, Basis.dualBasis_apply_self]
-  have hc : (metricForm.exteriorPower n).dualBasis (nondegenerate_exteriorPower_metricForm n)
-      (b.exteriorPower n) = c.exteriorPower n := by
-    refine DFunLike.coe_injective ((LinearMap.BilinForm.dualBasis_eq_iff _ _ _).2 fun s t ↦ ?_)
-    rw [LinearMap.BilinForm.exteriorPower_apply_basis_exteriorPower _ n b c hcb,
-      Basis.dualBasis_apply_self]
-  refine Eq.trans ?_ (LinearMap.BilinForm.sum_apply_dualBasis_eq
-    (nondegenerate_exteriorPower_metricForm n) ((ContinuousLinearMap.toLinearMap₁₂ B).compl₁₂
-      (alternatingMapLinearEquiv α.toAlternatingMap)
-      (alternatingMapLinearEquiv β.toAlternatingMap)) (b.exteriorPower n) x)
-  rw [hc, metricPairing_eq_sum_powersetCard B b]
-  refine Finset.sum_congr rfl fun s _ ↦ ?_
-  rw [LinearMap.compl₁₂_apply, basis_apply, basis_apply, ιMulti_family, ιMulti_family,
-    alternatingMapLinearEquiv_apply_ιMulti, alternatingMapLinearEquiv_apply_ιMulti]
-  rfl
 
 /-- **The Hodge star is an isometry up to the sign `(-1)^s`** of the metric, `s` its index:
 `⟪⋆α, ⋆β⟫ = (-1)^s ⟪α, β⟫`, from Mathlib's `B.discr vol * B(★x, ★y) = B(x, y)` on multivectors. -/
@@ -204,13 +158,6 @@ theorem alternatizeUncurryFin_smulRight_hodgeStar (o : Orientation ℝ E (Fin (f
   rw [← hs, mul_smul, h2, smul_smul, smul_smul, ← pow_add, ← pow_add,
     (by ring : l + ((l + 1) * k + index E) + l + ((l + 1) * k + index E) =
       2 * (l + ((l + 1) * k + index E))), pow_mul, neg_one_sq, one_pow, one_smul]
-
-/-- A symmetric pairing of the values pairs forms symmetrically. -/
-theorem metricPairing_comm {B : F →L[ℝ] F →L[ℝ] H} (hB : ∀ x y, B x y = B y x) (n : ℕ)
-    (α β : E [⋀^Fin n]→L[ℝ] F) : metricPairing B n α β = metricPairing B n β α := by
-  have h : B.flip = B := ContinuousLinearMap.ext fun x ↦ ContinuousLinearMap.ext fun y ↦ hB y x
-  calc metricPairing B n α β = metricPairing B.flip n α β := by rw [h]
-    _ = metricPairing B n β α := metricPairing_flip B n β α
 
 /-- Pairing with the covector `u♭` evaluates at `u`: `⟪u♭, θ⟫ = θ u`. -/
 theorem metricPairing_ofSubsingleton_flatEquiv (u : E) (θ : E →L[ℝ] ℝ) :
@@ -340,5 +287,113 @@ theorem metricPairing_volumeForm (o : Orientation ℝ E (Fin (finrank ℝ E))) :
     ContinuousLinearMap.mul_apply', mul_one, smul_eq_mul, mul_one]
 
 end Wedge
+
+/-! ### `α ∧ ⋆β = ⟪α, β⟫ vol` on topological vector spaces -/
+
+section Topological
+
+variable {E F G H : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
+  [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] [FiniteDimensional ℝ E]
+  [PseudoInnerProductSpace ℝ E] [AddCommGroup F] [Module ℝ F] [TopologicalSpace F]
+  [IsTopologicalAddGroup F] [ContinuousSMul ℝ F] [AddCommGroup G] [Module ℝ G]
+  [TopologicalSpace G] [IsTopologicalAddGroup G] [ContinuousSMul ℝ G] [AddCommGroup H]
+  [Module ℝ H] [TopologicalSpace H] [IsTopologicalAddGroup H] [ContinuousSMul ℝ H] {k l : ℕ}
+
+omit [PseudoInnerProductSpace ℝ E] in
+open Set.powersetCard in
+/-- A form on a finite-dimensional space factors through the coordinate forms of a basis `b`:
+`γ = ∑ₛ eˢ γ(b_s)`, `eˢ` the coordinates of `ιMulti` in the basis `b.exteriorPower k`. -/
+theorem eq_compContinuousAlternatingMap_pi_coord [T2Space E] {ι : Type*} [LinearOrder ι]
+    [Fintype ι] (b : Basis ι ℝ E) (γ : E [⋀^Fin k]→L[ℝ] F) :
+    γ = (∑ s : Set.powersetCard ι k,
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Set.powersetCard ι k ↦ ℝ) s).smulRight
+        (γ (b ∘ ofFinEmbEquiv.symm s))).compContinuousAlternatingMap (pi fun s ↦
+          (((b.exteriorPower k).coord s).compAlternatingMap
+            (ιMulti ℝ k)).toContinuousAlternatingMap) := by
+  ext w
+  conv_lhs => rw [← coe_toAlternatingMap, ← alternatingMapLinearEquiv_apply_ιMulti,
+    ← (b.exteriorPower k).sum_repr (ιMulti ℝ k w), _root_.map_sum]
+  rw [ContinuousLinearMap.compContinuousAlternatingMap_coe, Function.comp_apply, _root_.sum_apply]
+  refine Finset.sum_congr rfl fun s _ ↦ ?_
+  simp only [_root_.map_smul, basis_apply, ιMulti_family, alternatingMapLinearEquiv_apply_ιMulti,
+    ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.proj_apply, pi_apply,
+    AlternatingMap.coe_toContinuousAlternatingMap, LinearMap.compAlternatingMap_apply,
+    Basis.coord_apply, coe_toAlternatingMap]
+
+open Set.powersetCard in
+/-- **`α ∧ ⋆β = ⟪α, β⟫ vol`** for `k`-forms on a finite-dimensional real topological vector space
+with a pseudo-inner product, in every signature, with values in topological vector spaces paired by
+a jointly continuous `B`. The normed case is `wedgeCLM_hodgeStar`, through which it is proved: a
+form factors through coordinate forms with values in `ℝ^S`, and `E` is isometric to `ℝ^m`. -/
+theorem wedge_hodgeStar (B : F →L[ℝ] G →L[ℝ] H) (hB : Continuous fun p : F × G ↦ B p.1 p.2)
+    (o : Orientation ℝ E (Fin (finrank ℝ E))) (hkl : l + k = finrank ℝ E)
+    (α : E [⋀^Fin k]→L[ℝ] F) (β : E [⋀^Fin k]→L[ℝ] G) :
+    (wedge B.toLinearMap₁₂ hB α (hodgeStar o hkl β)).domDomCongr (finCongr (by omega)) =
+      (volumeForm o).smulRight (metricPairing B k α β) := by
+  classical
+  have := t2Space_of_pseudoInner ℝ E
+  set b := Module.finBasis ℝ E
+  set S := Set.powersetCard (Fin (finrank ℝ E)) k
+  set U : E [⋀^Fin k]→L[ℝ] (S → ℝ) := pi fun s ↦
+    (((b.exteriorPower k).coord s).compAlternatingMap (ιMulti ℝ k)).toContinuousAlternatingMap
+  set φα : (S → ℝ) →L[ℝ] F := ∑ s, (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : S ↦ ℝ)
+    s).smulRight (α (b ∘ ofFinEmbEquiv.symm s)) with hφα
+  set φβ : (S → ℝ) →L[ℝ] G := ∑ s, (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : S ↦ ℝ)
+    s).smulRight (β (b ∘ ofFinEmbEquiv.symm s)) with hφβ
+  set B₀ : (S → ℝ) →L[ℝ] (S → ℝ) →L[ℝ] (S → S → ℝ) := ∑ s, (ContinuousLinearMap.proj (R := ℝ)
+    (φ := fun _ : S ↦ ℝ) s).smulRight (ContinuousLinearMap.single ℝ (fun _ : S ↦ S → ℝ) s)
+    with hB₀
+  set φH : (S → S → ℝ) →L[ℝ] H := ∑ s, ((B (α (b ∘ ofFinEmbEquiv.symm s))).comp φβ).comp
+    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : S ↦ S → ℝ) s) with hφH
+  have hφ (x y : S → ℝ) : B (φα x) (φβ y) = φH (B₀ x y) := by
+    simp only [hφα, hφH, hB₀, _root_.sum_apply, ContinuousLinearMap.smulRight_apply,
+      ContinuousLinearMap.proj_apply, ContinuousLinearMap.comp_apply, _root_.map_sum,
+      _root_.map_smul, _root_.smul_apply, ContinuousLinearMap.single_apply, Pi.single_apply,
+      apply_ite]
+    refine Finset.sum_congr rfl fun t _ ↦ congrArg (x t • ·) ?_
+    rw [Finset.sum_eq_single t (fun i _ hi ↦ ?_) (fun h ↦ absurd (Finset.mem_univ t) h),
+      ite_eq_left_of_eq_true _ _ (eq_self t)]
+    rw [ite_eq_right_of_eq_false _ _ (eq_false hi)]
+    exact (congrArg _ (_root_.map_zero φβ)).trans (_root_.map_zero _)
+  have hB₀c : Continuous fun p : (S → ℝ) × (S → ℝ) ↦ B₀ p.1 p.2 :=
+    B₀.isBoundedBilinearMap.continuous
+  -- the coordinate forms `U` on the normed model `ℝ^m`, isometric to `E`
+  let L : E ≃L[ℝ] (Fin (finrank ℝ E) → ℝ) := b.equivFun.toContinuousLinearEquiv
+  let inst : PseudoInnerProductSpace ℝ (Fin (finrank ℝ E) → ℝ) := inducedEquiv L.symm
+  have hL (v w : E) : pseudoInner ℝ (L v) (L w) = pseudoInner ℝ v w := by
+    simp only [inst, pseudoInner_induced, ContinuousLinearEquiv.coe_coe,
+      ContinuousLinearEquiv.symm_apply_apply]
+  have hU : (U.compContinuousLinearMap (L.symm : (Fin (finrank ℝ E) → ℝ) →L[ℝ] E)
+      ).compContinuousLinearMap (L : E →L[ℝ] (Fin (finrank ℝ E) → ℝ)) = U := by
+    ext v
+    simp [Function.comp_def]
+  have hstar := hodgeStar_map L hL o hkl (U.compContinuousLinearMap L.symm)
+  rw [hU] at hstar
+  have hN := wedgeCLM_hodgeStar B₀ (Orientation.reindex ℝ _ (finCongr L.toLinearEquiv.finrank_eq)
+    (Orientation.map _ L.toLinearEquiv o)) (hkl.trans L.toLinearEquiv.finrank_eq)
+      (U.compContinuousLinearMap L.symm) (U.compContinuousLinearMap L.symm)
+  rw [hstar, wedgeCLM_apply_eq_wedge, wedge_compContinuousLinearMap,
+    ← metricPairing_map B₀ L hL k, hU] at hN
+  have h3 : finrank ℝ (Fin (finrank ℝ E) → ℝ) = finrank ℝ E := L.toLinearEquiv.finrank_eq.symm
+  have hcore : (wedge B₀.toLinearMap₁₂ hB₀c U (hodgeStar o hkl U)).domDomCongr
+      (finCongr (by omega)) = (volumeForm o).smulRight (metricPairing B₀ k U U) := by
+    refine ContinuousAlternatingMap.ext fun v ↦ ?_
+    have hv := DFunLike.congr_fun hN (L ∘ v ∘ finCongr h3)
+    simp only [domDomCongr_apply, compContinuousLinearMap_apply, smulRight_apply,
+      volumeForm_map L hL o, Function.comp_def, ContinuousLinearEquiv.coe_coe,
+      ContinuousLinearEquiv.symm_apply_apply, finCongr_apply] at hv ⊢
+    exact hv
+  have hα : α = φα.compContinuousAlternatingMap U := eq_compContinuousAlternatingMap_pi_coord b α
+  have hβ : β = φβ.compContinuousAlternatingMap U := eq_compContinuousAlternatingMap_pi_coord b β
+  rw [hα, hβ, hodgeStar_compContinuousAlternatingMap, wedge_compContinuousAlternatingMap
+    B₀.toLinearMap₁₂ hB₀c B.toLinearMap₁₂ hB hφ, metricPairing_compContinuousAlternatingMap B B₀
+      _ _ φH hφ]
+  refine ContinuousAlternatingMap.ext fun v ↦ ?_
+  have hv := DFunLike.congr_fun hcore v
+  rw [domDomCongr_apply, smulRight_apply] at hv
+  rw [domDomCongr_apply, ContinuousLinearMap.compContinuousAlternatingMap_coe, Function.comp_apply,
+    hv, smulRight_apply, _root_.map_smul]
+
+end Topological
 
 end ContinuousAlternatingMap

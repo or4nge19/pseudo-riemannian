@@ -23,7 +23,11 @@ below keeps all hypotheses but one.
   `√|t|` is not differentiable at the degenerate parameter `t = 0`
   (`not_differentiableAt_ofBilin_smul`).
 * **The class of the metric.** The metric `(1 + |x|) dx²` on `ℝ` is continuous in `x`, but its
-  volume form `√(1 + |x|) dx` is not `C^1` at `0` (`not_contDiffAt_volumeForm_kink`).
+  volume form `√(1 + |x|) dx` is not `C^1` at `0` (`not_contDiffAt_volumeForm_kink`), and neither is
+  the pairing `⟪dx, dx⟫ = (1 + |x|)⁻¹` (`not_contDiffAt_metricPairing_kink`).
+* **The class of the pairing of the values and of the forms.** For `B x = |x| ·` the pairing of
+  the constant `0`-forms `1` is `|x|` (`not_contDiffAt_metricPairing_abs`), and so is the pairing
+  of the `0`-form `|x|` with `1` by the product (`not_contDiffAt_metricPairing_abs_form`).
 -/
 
 open Module Bundle Filter Set ContinuousAlternatingMap PseudoInnerProductSpace
@@ -176,5 +180,47 @@ theorem not_contDiffAt_volumeForm_kink :
     1).congr_of_eventuallyEq (Eventually.of_forall fun x ↦ ?_))
   simp only [Pi.pow_apply]
   rw [mul_div_cancel_right₀ _ hv, Real.sq_sqrt (by positivity), add_sub_cancel_left]
+
+/-- The covector `dx = ⟪1, ·⟫` of the Euclidean line. -/
+abbrev dx : ℝ [⋀^Fin 1]→L[ℝ] ℝ :=
+  ofSubsingleton ℝ ℝ ℝ (0 : Fin 1) (pseudoInnerSL (𝕜 := ℝ) (1 : ℝ))
+
+/-- **The class of the metric is forced for the pairing**: for the continuous metric
+`(1 + |x|) dx²`, the pairing `⟪dx, dx⟫ = (1 + |x|)⁻¹` is not `C^1` at `0`. -/
+theorem not_contDiffAt_metricPairing_kink :
+    ¬ ContDiffAt ℝ 1
+      (fun x : ℝ ↦ letI := kink x; metricPairing (ContinuousLinearMap.mul ℝ ℝ) 1 dx dx) 0 := by
+  intro h
+  have hf : (fun x : ℝ ↦ letI := kink x; metricPairing (ContinuousLinearMap.mul ℝ ℝ) 1 dx dx) =
+      fun x ↦ (1 + |x|)⁻¹ := funext fun x ↦ by
+    rw [metricPairing_rescale, metricPairing_ofSubsingleton_pseudoInnerSL, pow_one, smul_eq_mul,
+      pseudoInner_eq_inner, real_inner_self_eq_norm_sq, norm_one, one_pow, mul_one]
+  rw [hf] at h
+  have h1 : DifferentiableAt ℝ (fun x : ℝ ↦ ((1 + |x|)⁻¹)⁻¹) 0 :=
+    (h.differentiableAt one_ne_zero).inv (by norm_num)
+  have h2 : DifferentiableAt ℝ (fun x : ℝ ↦ 1 + |x|) 0 :=
+    h1.congr_of_eventuallyEq (Eventually.of_forall fun x ↦ (inv_inv _).symm)
+  exact not_differentiableAt_abs_zero ((h2.sub_const 1).congr_of_eventuallyEq
+    (Eventually.of_forall fun x ↦ (add_sub_cancel_left 1 |x|).symm))
+
+/-- **The class of the pairing of the values is forced**: for `B x = |x| ·` on `ℝ`, the pairing of
+the constant `0`-forms `1` is `|x|`, not `C^1` at `0`. -/
+theorem not_contDiffAt_metricPairing_abs :
+    ¬ ContDiffAt ℝ 1 (fun x : ℝ ↦ metricPairing (|x| • ContinuousLinearMap.mul ℝ ℝ) 0
+      (constOfIsEmpty ℝ ℝ (Fin 0) (1 : ℝ)) (constOfIsEmpty ℝ ℝ (Fin 0) (1 : ℝ))) 0 := by
+  intro h
+  refine not_differentiableAt_abs_zero ((h.differentiableAt one_ne_zero).congr_of_eventuallyEq
+    (Eventually.of_forall fun x ↦ ?_))
+  simp
+
+/-- **The class of the forms is forced**: the pairing of the `0`-form `|x|` with the constant
+`0`-form `1` by the product is `|x|`, not `C^1` at `0`. -/
+theorem not_contDiffAt_metricPairing_abs_form :
+    ¬ ContDiffAt ℝ 1 (fun x : ℝ ↦ metricPairing (ContinuousLinearMap.mul ℝ ℝ) 0
+      (constOfIsEmpty ℝ ℝ (Fin 0) |x|) (constOfIsEmpty ℝ ℝ (Fin 0) (1 : ℝ))) 0 := by
+  intro h
+  refine not_differentiableAt_abs_zero ((h.differentiableAt one_ne_zero).congr_of_eventuallyEq
+    (Eventually.of_forall fun x ↦ ?_))
+  simp
 
 end Counterexample.HodgeStarSmooth

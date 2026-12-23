@@ -18,7 +18,9 @@ If `g(v, w) = g₀(R v, w)` and `g(S v, w) = g₀(v, w)`, that is `R = ♯₀ �
 is that of `(-1)^(s - s₀)` and does not enter. The rescaled metric `c g` is the case `R = c`,
 `S = c⁻¹` (`volumeForm_rescale`, `hodgeStar_rescale`), and in dimension `2 k` the star of
 `k`-forms is conformally invariant (`hodgeStar_rescale_middle`), for every `c ≠ 0` when `k` is
-even. The space is a finite-dimensional real topological vector space and the values any real
+even. For `g = c g₀` the pairing of `n`-forms is `⟪α, β⟫_g = c⁻ⁿ ⟪α, β⟫_{g₀}`
+(`metricPairing_eq_inv_pow_smul`, `metricPairing_rescale`). The space is a finite-dimensional real
+topological vector space and the values any real
 topological vector space.
 
 ## References
@@ -146,6 +148,28 @@ theorem hodgeStar_eq_sqrt_abs_det_smul_comp (g g₀ : PseudoInnerProductSpace �
   congr 2
   exact (alternatingMapLinearEquiv_compLinearMap β.toAlternatingMap (S : E →ₗ[ℝ] E) _).symm
 
+omit [IsTopologicalAddGroup E] in
+/-- **The pairing of `g` against `g₀`** for proportional metrics: if `g = c g₀`, then
+`⟪α, β⟫_g = c⁻ⁿ ⟪α, β⟫_{g₀}` on `n`-forms, for every `c` and values paired by any `B`. -/
+theorem metricPairing_eq_inv_pow_smul {G H : Type*} [AddCommGroup G] [Module ℝ G]
+    [TopologicalSpace G] [IsTopologicalAddGroup G] [ContinuousSMul ℝ G] [AddCommGroup H]
+    [Module ℝ H] [TopologicalSpace H] [IsTopologicalAddGroup H] [ContinuousSMul ℝ H]
+    (g g₀ : PseudoInnerProductSpace ℝ E) {c : ℝ}
+    (hc : ∀ v w : E, (letI := g; pseudoInner ℝ v w) = c * (letI := g₀; pseudoInner ℝ v w))
+    (B : F →L[ℝ] G →L[ℝ] H) (n : ℕ) (α : E [⋀^Fin n]→L[ℝ] F) (β : E [⋀^Fin n]→L[ℝ] G) :
+    (letI := g; metricPairing B n α β) = (c ^ n)⁻¹ • (letI := g₀; metricPairing B n α β) := by
+  obtain ⟨b, hb⟩ := (letI := g₀; exists_basis_inner_eq_zero (V := E))
+  rw [(letI := g; metricPairing_eq_sum_of_isOrthoᵢ B (b := b) (LinearMap.isOrthoᵢ_def.2
+      fun i j hij ↦ (metricForm_apply _ _).trans ((hc _ _).trans (by rw [hb i j hij, mul_zero])))
+      n α β),
+    (letI := g₀; metricPairing_eq_sum_of_isOrthoᵢ B (b := b) (LinearMap.isOrthoᵢ_def.2
+      fun i j hij ↦ (metricForm_apply _ _).trans (hb i j hij)) n α β), Finset.smul_sum]
+  refine Finset.sum_congr rfl fun s _ ↦ ?_
+  rw [smul_smul]
+  congr 1
+  simp only [hc, mul_inv, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
+    Fintype.card_fin, inv_pow]
+
 end ContinuousAlternatingMap
 
 /-! ### The rescaled metric: the case `R = c`, `S = c⁻¹` -/
@@ -255,6 +279,15 @@ theorem hodgeStar_rescale_two (c : ℝ) [NeZero c] (o : Orientation ℝ E (Fin (
     (letI := rescale (V := E) c;
       (hodgeStar o hkl : (E [⋀^Fin 2]→L[ℝ] F) →L[ℝ] E [⋀^Fin 2]→L[ℝ] F)) = hodgeStar o hkl :=
   hodgeStar_rescale_middle c o hkl (Or.inr even_two)
+
+omit [IsTopologicalAddGroup E] in
+/-- **The pairing of `c g`** is `c⁻ⁿ` times that of `g` on `n`-forms, for every `c ≠ 0`. -/
+theorem metricPairing_rescale {G H : Type*} [AddCommGroup G] [Module ℝ G] [TopologicalSpace G]
+    [IsTopologicalAddGroup G] [ContinuousSMul ℝ G] [AddCommGroup H] [Module ℝ H]
+    [TopologicalSpace H] [IsTopologicalAddGroup H] [ContinuousSMul ℝ H] (c : ℝ) [NeZero c]
+    (B : F →L[ℝ] G →L[ℝ] H) (n : ℕ) (α : E [⋀^Fin n]→L[ℝ] F) (β : E [⋀^Fin n]→L[ℝ] G) :
+    (letI := rescale (V := E) c; metricPairing B n α β) = (c ^ n)⁻¹ • metricPairing B n α β :=
+  metricPairing_eq_inv_pow_smul (rescale c) inferInstance (fun _ _ ↦ rfl) B n α β
 
 end ContinuousAlternatingMap
 
