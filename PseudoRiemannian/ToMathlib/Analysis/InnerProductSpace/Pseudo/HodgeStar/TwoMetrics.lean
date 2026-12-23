@@ -16,9 +16,10 @@ If `g(v, w) = g₀(R v, w)` and `g(S v, w) = g₀(v, w)`, that is `R = ♯₀ �
 `vol_g = √|det R| vol_{g₀}` and `⋆_g β = √|det R| ⋆_{g₀}(β ∘ S)` for one orientation
 (`volumeForm_eq_sqrt_abs_det_smul`, `hodgeStar_eq_sqrt_abs_det_smul_comp`). The sign of `det R`
 is that of `(-1)^(s - s₀)` and does not enter. The rescaled metric `c g` is the case `R = c`,
-`S = c⁻¹` (`volumeForm_rescale`, `hodgeStar_rescale`), and in dimension four the star of two-forms
-is conformally invariant (`hodgeStar_rescale_two`). The space is a finite-dimensional real
-topological vector space and the values any real topological vector space.
+`S = c⁻¹` (`volumeForm_rescale`, `hodgeStar_rescale`), and in dimension `2 k` the star of
+`k`-forms is conformally invariant (`hodgeStar_rescale_middle`), for every `c ≠ 0` when `k` is
+even. The space is a finite-dimensional real topological vector space and the values any real
+topological vector space.
 
 ## References
 
@@ -231,17 +232,29 @@ theorem hodgeStar_rescale (c : ℝ) [NeZero c] (o : Orientation ℝ E (Fin (finr
   rw [compContinuousLinearMap_apply, smul_apply]
   exact (β.map_smul_univ (fun _ ↦ c⁻¹) v).trans (by simp)
 
-/-- **Conformal invariance of the star on two-forms in dimension four**: `⋆_{c g} = ⋆_g` on
-two-forms for every `c ≠ 0`; the dimension is forced by `hodgeStar_rescale`, whose factor
-`√|c| ^ m / c ^ k` is `1` for every `c > 0` only when `m = 2 k`. -/
+/-- **Conformal invariance of the star in the middle degree**: `⋆_{c g} = ⋆_g` on `k`-forms in
+dimension `2 k`, for `c > 0`, or for every `c ≠ 0` when `k` is even: the factor
+`√|c| ^ (2 k) / c ^ k = |c| ^ k / c ^ k` of `hodgeStar_rescale` is then `1`; for `c < 0` and `k`
+odd it is `-1`. -/
+theorem hodgeStar_rescale_middle (c : ℝ) [NeZero c] (o : Orientation ℝ E (Fin (finrank ℝ E)))
+    {k : ℕ} (hkk : k + k = finrank ℝ E) (hc : 0 < c ∨ Even k) :
+    (letI := rescale (V := E) c;
+      (hodgeStar o hkk : (E [⋀^Fin k]→L[ℝ] F) →L[ℝ] E [⋀^Fin k]→L[ℝ] F)) = hodgeStar o hkk := by
+  have hck : |c| ^ k = c ^ k := by
+    rcases hc with hc | hc
+    · rw [abs_of_pos hc]
+    · exact hc.pow_abs c
+  have hs : √|c| ^ finrank ℝ E * (c ^ k)⁻¹ = 1 := by
+    rw [← hkk, ← two_mul, pow_mul, Real.sq_sqrt (abs_nonneg c), hck,
+      mul_inv_cancel₀ (pow_ne_zero k (NeZero.ne c))]
+  rw [hodgeStar_rescale, hs, one_smul]
+
+/-- **Conformal invariance of the star on two-forms in dimension four**, for every `c ≠ 0`. -/
 theorem hodgeStar_rescale_two (c : ℝ) [NeZero c] (o : Orientation ℝ E (Fin (finrank ℝ E)))
     (hkl : 2 + 2 = finrank ℝ E) :
     (letI := rescale (V := E) c;
-      (hodgeStar o hkl : (E [⋀^Fin 2]→L[ℝ] F) →L[ℝ] E [⋀^Fin 2]→L[ℝ] F)) = hodgeStar o hkl := by
-  have hs : √|c| ^ finrank ℝ E * (c ^ 2)⁻¹ = 1 := by
-    rw [← hkl, (by ring : √|c| ^ (2 + 2) = (√|c| ^ 2) ^ 2), Real.sq_sqrt (abs_nonneg c), sq_abs,
-      mul_inv_cancel₀ (pow_ne_zero 2 (NeZero.ne c))]
-  rw [hodgeStar_rescale, hs, one_smul]
+      (hodgeStar o hkl : (E [⋀^Fin 2]→L[ℝ] F) →L[ℝ] E [⋀^Fin 2]→L[ℝ] F)) = hodgeStar o hkl :=
+  hodgeStar_rescale_middle c o hkl (Or.inr even_two)
 
 end ContinuousAlternatingMap
 

@@ -59,7 +59,7 @@ theorem mem_baseSet (y : ℝ) : y ∈ (trivializationAt ℝ (Trivial ℝ ℝ) (0
 /-- The star of functions of the Euclidean line, read in the trivialization at `0` with the
 orientation `o₁`. -/
 def starRead (y : ℝ) : (ℝ [⋀^Fin 0]→L[ℝ] ℝ) →L[ℝ] ℝ [⋀^Fin (finrank ℝ ℝ)]→L[ℝ] ℝ :=
-  letI := induced ((trivializationAt ℝ (Trivial ℝ ℝ) (0 : ℝ)).continuousLinearEquivAt ℝ y
+  letI := inducedEquiv ((trivializationAt ℝ (Trivial ℝ ℝ) (0 : ℝ)).continuousLinearEquivAt ℝ y
     (mem_baseSet y)).symm
   hodgeStar ((trivializationAt ℝ (Trivial ℝ ℝ) (0 : ℝ)).mapOrientation (Fin (finrank ℝ ℝ))
     (mem_baseSet y) o₁) (Nat.add_zero (finrank ℝ ℝ))
@@ -77,7 +77,7 @@ theorem not_contMDiffAt_hodgeStar_flip :
             (finCongr (VectorBundle.finrank_eq ℝ ℝ (Trivial ℝ ℝ) y).symm) (flipOrientation y))
           ((Nat.add_zero _).trans (VectorBundle.finrank_eq ℝ ℝ (Trivial ℝ ℝ) y).symm))) 0 := by
   intro h
-  have hflip (y : ℝ) : (letI := induced ((trivializationAt ℝ (Trivial ℝ ℝ)
+  have hflip (y : ℝ) : (letI := inducedEquiv ((trivializationAt ℝ (Trivial ℝ ℝ)
       (0 : ℝ)).continuousLinearEquivAt ℝ y (mem_baseSet y)).symm
       (hodgeStar ((trivializationAt ℝ (Trivial ℝ ℝ) (0 : ℝ)).mapOrientation (Fin (finrank ℝ ℝ))
         (mem_baseSet y) (flipOrientation y)) (Nat.add_zero (finrank ℝ ℝ)) :
@@ -87,12 +87,13 @@ theorem not_contMDiffAt_hodgeStar_flip :
     · rw [flipOrientation, ite_eq_left hy, ite_eq_left hy]
       rfl
     · rw [flipOrientation, ite_eq_right hy, ite_eq_right hy, Trivialization.mapOrientation_neg]
-      exact (letI := induced ((trivializationAt ℝ (Trivial ℝ ℝ) (0 : ℝ)).continuousLinearEquivAt ℝ
-        y (mem_baseSet y)).symm; hodgeStar_neg_orientation _ _)
+      exact (letI := inducedEquiv ((trivializationAt ℝ (Trivial ℝ ℝ)
+        (0 : ℝ)).continuousLinearEquivAt ℝ y (mem_baseSet y)).symm; hodgeStar_neg_orientation _ _)
   obtain ⟨v, hv⟩ : ∃ v, starRead 0 (constOfIsEmpty ℝ ℝ (Fin 0) 1) v ≠ 0 := by
     by_contra! hv
-    exact (letI := induced ((trivializationAt ℝ (Trivial ℝ ℝ) (0 : ℝ)).continuousLinearEquivAt ℝ 0
-      (mem_baseSet 0)).symm; hodgeStar_constOfIsEmpty_one_ne_zero _ _)
+    exact (letI := inducedEquiv ((trivializationAt ℝ (Trivial ℝ ℝ)
+      (0 : ℝ)).continuousLinearEquivAt ℝ 0 (mem_baseSet 0)).symm;
+        hodgeStar_constOfIsEmpty_one_ne_zero _ _)
         (ContinuousAlternatingMap.ext hv)
   have hev : Continuous fun T : (ℝ [⋀^Fin 0]→L[ℝ] ℝ) →L[ℝ] ℝ [⋀^Fin (finrank ℝ ℝ)]→L[ℝ] ℝ ↦
       T (constOfIsEmpty ℝ ℝ (Fin 0) 1) v :=

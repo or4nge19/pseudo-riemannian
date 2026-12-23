@@ -36,8 +36,9 @@ orientation of `E` and a transverse vector induce an orientation of a hyperplane
   `E₁`.
 * `AlternatingMap.apply_comp_eq_det_mul`: a top-degree scalar alternating map scales by `det L`.
 * `Orientation.map_trans`, `Orientation.map_reindex`, `Orientation.reindex_trans`: transport and
-  reindexing of orientations compose; `Orientation.map_eq_ite`: transport along an automorphism
-  is by the sign of its determinant.
+  reindexing of orientations compose; `Orientation.reindex_finCongr_self` removes a reindexing
+  along `finCongr` of `d = d`; `Orientation.map_eq_ite`: transport along an automorphism is by
+  the sign of its determinant.
 * `Orientation.reindex_finCongr_map_refl`, `Orientation.reindex_finCongr_map_trans`: transporting
   an orientation of index `Fin (finrank R M)` along linear equivalences is functorial.
 
@@ -248,6 +249,12 @@ theorem Orientation.reindex_trans {ι' ι'' : Type*} (f : ι ≃ ι') (f' : ι' 
   induction x using Module.Ray.ind with
   | h v hv =>
     rw [Orientation.reindex_apply, Orientation.reindex_apply, Orientation.reindex_apply]; rfl
+
+/-- Reindexing an orientation along `finCongr` of an equation between two spellings of one number
+is the identity; on a tangent space it removes `VectorBundle.finrank_eq`. -/
+theorem Orientation.reindex_finCongr_self {d : ℕ} (h : d = d) (o : Orientation R M (Fin d)) :
+    Orientation.reindex R M (finCongr h) o = o := by
+  rw [finCongr_refl, Orientation.reindex_refl, Equiv.refl_apply]
 
 end Semiring
 

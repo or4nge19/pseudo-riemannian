@@ -45,18 +45,6 @@ variable {E F P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 
 namespace PseudoInnerProductSpace
 
-/-- Lowering an index is the inverse of `sharpEquiv`. -/
-theorem coe_sharpEquiv_symm [PseudoInnerProductSpace ℝ E] :
-    ((sharpEquiv E).symm : E →L[ℝ] E →L[ℝ] ℝ) = pseudoInnerSL :=
-  ContinuousLinearMap.ext fun v ↦ ContinuousLinearMap.ext fun w ↦
-    (sharpEquiv_symm_apply v w).trans (real_pseudoInnerSL_apply v w).symm
-
-/-- Raising an index is the inverse of lowering it. -/
-theorem sharpL_eq_inverse [PseudoInnerProductSpace ℝ E] :
-    sharpL E = ContinuousLinearMap.inverse (pseudoInnerSL : E →L[ℝ] E →L[ℝ] ℝ) := by
-  rw [← coe_sharpEquiv_symm, ContinuousLinearMap.inverse_equiv, ContinuousLinearEquiv.symm_symm]
-  rfl
-
 /-- **The inverse metric is as smooth as the metric**, `ω` included. -/
 theorem contDiffWithinAt_sharpL
     (hg : ContDiffWithinAt ℝ n (fun q ↦ (letI := g q; (pseudoInnerSL : E →L[ℝ] E →L[ℝ] ℝ))) s p) :

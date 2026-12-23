@@ -5,6 +5,7 @@ Authors: Matteo Cipollina
 -/
 module
 
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Induced
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Musical
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Rescale
@@ -309,14 +310,11 @@ theorem mem_orthogonal_span_singleton {x v : E} :
 variable (K) in
 /-- The restricted pseudo-inner product on a subspace `K` on which the form is nondegenerate,
 `(B.restrict K).Nondegenerate` for the bilinear form `B = ⟪·, ·⟫`: the pullback of the form along
-the inclusion. Deliberately a `def`, used through `letI`. -/
+the inclusion (`PseudoInnerProductSpace.induced`). Deliberately a `def`, used through `letI`. -/
 @[reducible] noncomputable def restrict
     (hK : ((pseudoInnerSL (𝕜 := ℝ) (E := E)).toBilinForm.restrict K).Nondegenerate) :
-    PseudoInnerProductSpace ℝ K where
-  pseudoInnerSL := ContinuousLinearMap.precomp ℝ K.subtypeL ∘L
-    ((pseudoInnerSL (𝕜 := ℝ) (E := E) : E →L[ℝ] E →L[ℝ] ℝ) ∘L K.subtypeL)
-  pseudoInner_conj_symm w v := PseudoInnerProductSpace.pseudoInner_conj_symm (w : E) (v : E)
-  pseudoInner_nondegenerate v hv := hK.1 v hv
+    PseudoInnerProductSpace ℝ K :=
+  induced K.subtypeL hK.1
 
 /-- The orthogonal complement of a non-null vector is nondegenerate. -/
 theorem restrict_nondegenerate_orthogonal_span_singleton {x : E} (hx : pseudoInner ℝ x x ≠ 0) :

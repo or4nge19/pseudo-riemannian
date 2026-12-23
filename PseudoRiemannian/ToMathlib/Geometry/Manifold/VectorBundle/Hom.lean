@@ -16,8 +16,9 @@ Over a complete field, a family `ϕ` of continuous linear maps `V₁ x →L[𝕜
 finite-rank bundle `V₁` is a `C^n` section of the hom bundle as soon as its values on the local
 frame of a trivialization are `C^n` sections of `V₂`. Hence such a family is `C^n` as soon as it
 sends `C^m` sections to `C^n` sections on open sets, for any `m`. The file also shows that the
-identity endomorphism, the tensor product `α ⊗ σ` of a covector field and a section, and the
-composition of hom sections are differentiable, or `C^n`, when their inputs are.
+identity endomorphism, the tensor product `α ⊗ σ` of a covector field and a section, the
+composition of hom sections and the flip of a bilinear one are differentiable, or `C^n`, when
+their inputs are.
 
 ## Main statements
 
@@ -30,6 +31,10 @@ composition of hom sections are differentiable, or `C^n`, when their inputs are.
 * `Bundle.contMDiffAt_id_section`: the identity endomorphism is `C^n`, with no finite rank.
 * `MDifferentiableAt.smulRight_bundle`, `ContMDiffAt.smulRight_bundle`,
   `MDifferentiableAt.clm_comp_bundle`: tensor products and compositions of hom sections.
+* `ContMDiffWithinAt.clm_comp_bundle` (with `At`, `On` and global forms): the composite of two
+  `C^n` families of bundle maps over any base map is `C^n`.
+* `ContMDiffWithinAt.clm_flip_bundle`, `ContMDiffAt.clm_flip_bundle`: the flip of a `C^n` family
+  of bilinear bundle maps is `C^n`.
 
 ## Implementation notes
 
@@ -376,6 +381,151 @@ theorem MDifferentiableAt.clm_comp_bundle
   exact inCoordinates_comp x x x hy (ϕ y) (ψ y)
 
 end Comp
+
+section ContMDiffComp
+
+variable {𝕜 B F₁ F₂ F₃ M : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
+  {E₁ : B → Type*} [∀ x, AddCommGroup (E₁ x)] [∀ x, Module 𝕜 (E₁ x)]
+  [NormedAddCommGroup F₁] [NormedSpace 𝕜 F₁]
+  [TopologicalSpace (TotalSpace F₁ E₁)] [∀ x, TopologicalSpace (E₁ x)]
+  {E₂ : B → Type*} [∀ x, AddCommGroup (E₂ x)] [∀ x, Module 𝕜 (E₂ x)]
+  [NormedAddCommGroup F₂] [NormedSpace 𝕜 F₂]
+  [TopologicalSpace (TotalSpace F₂ E₂)] [∀ x, TopologicalSpace (E₂ x)]
+  [∀ x, IsTopologicalAddGroup (E₂ x)] [∀ x, ContinuousSMul 𝕜 (E₂ x)]
+  {E₃ : B → Type*} [∀ x, AddCommGroup (E₃ x)] [∀ x, Module 𝕜 (E₃ x)]
+  [NormedAddCommGroup F₃] [NormedSpace 𝕜 F₃]
+  [TopologicalSpace (TotalSpace F₃ E₃)] [∀ x, TopologicalSpace (E₃ x)]
+  [∀ x, IsTopologicalAddGroup (E₃ x)] [∀ x, ContinuousSMul 𝕜 (E₃ x)]
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*} [TopologicalSpace HB]
+  {IB : ModelWithCorners 𝕜 EB HB} [TopologicalSpace B] [ChartedSpace HB B]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace 𝕜 EM] {HM : Type*} [TopologicalSpace HM]
+  {IM : ModelWithCorners 𝕜 EM HM} [TopologicalSpace M] [ChartedSpace HM M]
+  [FiberBundle F₁ E₁] [VectorBundle 𝕜 F₁ E₁] [FiberBundle F₂ E₂] [VectorBundle 𝕜 F₂ E₂]
+  [FiberBundle F₃ E₃] [VectorBundle 𝕜 F₃ E₃]
+  {b : M → B} {s : Set M} {x : M}
+  {ϕ : ∀ m, E₁ (b m) →L[𝕜] E₂ (b m)} {ψ : ∀ m, E₂ (b m) →L[𝕜] E₃ (b m)}
+
+/-- The composition `ψ ∘ ϕ` of two `C^n` families of bundle maps over a base map `b` is `C^n`
+within `s` at `x`: in coordinates it is the composition of the coordinates
+(`ContinuousLinearMap.inCoordinates_comp`). The sibling of `ContMDiffWithinAt.clm_bundle_apply`. -/
+theorem ContMDiffWithinAt.clm_comp_bundle
+    (hψ : ContMDiffWithinAt IM (IB.prod 𝓘(𝕜, F₂ →L[𝕜] F₃)) n
+      (fun m ↦ TotalSpace.mk' (F₂ →L[𝕜] F₃) (E := fun x ↦ E₂ x →L[𝕜] E₃ x) (b m) (ψ m)) s x)
+    (hϕ : ContMDiffWithinAt IM (IB.prod 𝓘(𝕜, F₁ →L[𝕜] F₂)) n
+      (fun m ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂) (E := fun x ↦ E₁ x →L[𝕜] E₂ x) (b m) (ϕ m)) s x) :
+    ContMDiffWithinAt IM (IB.prod 𝓘(𝕜, F₁ →L[𝕜] F₃)) n
+      (fun m ↦ TotalSpace.mk' (F₁ →L[𝕜] F₃) (E := fun x ↦ E₁ x →L[𝕜] E₃ x) (b m)
+        ((ψ m).comp (ϕ m))) s x := by
+  rw [contMDiffWithinAt_hom_bundle] at hψ hϕ ⊢
+  refine ⟨hϕ.1, (hψ.2.clm_comp hϕ.2).congr_of_eventuallyEq ?_
+    (inCoordinates_comp _ _ _ (FiberBundle.mem_baseSet_trivializationAt' (b x)) _ _)⟩
+  filter_upwards [hϕ.1.continuousWithinAt.preimage_mem_nhdsWithin
+    ((trivializationAt F₂ E₂ (b x)).open_baseSet.mem_nhds
+      (FiberBundle.mem_baseSet_trivializationAt' (b x)))] with m hm
+  exact inCoordinates_comp _ _ _ hm _ _
+
+/-- The composition of two `C^n` families of bundle maps over a base map is `C^n` at a point. -/
+theorem ContMDiffAt.clm_comp_bundle
+    (hψ : ContMDiffAt IM (IB.prod 𝓘(𝕜, F₂ →L[𝕜] F₃)) n
+      (fun m ↦ TotalSpace.mk' (F₂ →L[𝕜] F₃) (E := fun x ↦ E₂ x →L[𝕜] E₃ x) (b m) (ψ m)) x)
+    (hϕ : ContMDiffAt IM (IB.prod 𝓘(𝕜, F₁ →L[𝕜] F₂)) n
+      (fun m ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂) (E := fun x ↦ E₁ x →L[𝕜] E₂ x) (b m) (ϕ m)) x) :
+    ContMDiffAt IM (IB.prod 𝓘(𝕜, F₁ →L[𝕜] F₃)) n
+      (fun m ↦ TotalSpace.mk' (F₁ →L[𝕜] F₃) (E := fun x ↦ E₁ x →L[𝕜] E₃ x) (b m)
+        ((ψ m).comp (ϕ m))) x :=
+  ContMDiffWithinAt.clm_comp_bundle hψ hϕ
+
+/-- The composition of two `C^n` families of bundle maps over a base map is `C^n` on a set. -/
+theorem ContMDiffOn.clm_comp_bundle
+    (hψ : ContMDiffOn IM (IB.prod 𝓘(𝕜, F₂ →L[𝕜] F₃)) n
+      (fun m ↦ TotalSpace.mk' (F₂ →L[𝕜] F₃) (E := fun x ↦ E₂ x →L[𝕜] E₃ x) (b m) (ψ m)) s)
+    (hϕ : ContMDiffOn IM (IB.prod 𝓘(𝕜, F₁ →L[𝕜] F₂)) n
+      (fun m ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂) (E := fun x ↦ E₁ x →L[𝕜] E₂ x) (b m) (ϕ m)) s) :
+    ContMDiffOn IM (IB.prod 𝓘(𝕜, F₁ →L[𝕜] F₃)) n
+      (fun m ↦ TotalSpace.mk' (F₁ →L[𝕜] F₃) (E := fun x ↦ E₁ x →L[𝕜] E₃ x) (b m)
+        ((ψ m).comp (ϕ m))) s :=
+  fun x hx ↦ (hψ x hx).clm_comp_bundle (hϕ x hx)
+
+/-- The composition of two `C^n` families of bundle maps over a base map is `C^n`. -/
+theorem ContMDiff.clm_comp_bundle
+    (hψ : ContMDiff IM (IB.prod 𝓘(𝕜, F₂ →L[𝕜] F₃)) n
+      (fun m ↦ TotalSpace.mk' (F₂ →L[𝕜] F₃) (E := fun x ↦ E₂ x →L[𝕜] E₃ x) (b m) (ψ m)))
+    (hϕ : ContMDiff IM (IB.prod 𝓘(𝕜, F₁ →L[𝕜] F₂)) n
+      (fun m ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂) (E := fun x ↦ E₁ x →L[𝕜] E₂ x) (b m) (ϕ m))) :
+    ContMDiff IM (IB.prod 𝓘(𝕜, F₁ →L[𝕜] F₃)) n
+      (fun m ↦ TotalSpace.mk' (F₁ →L[𝕜] F₃) (E := fun x ↦ E₁ x →L[𝕜] E₃ x) (b m)
+        ((ψ m).comp (ϕ m))) :=
+  fun x ↦ (hψ x).clm_comp_bundle (hϕ x)
+
+end ContMDiffComp
+
+section Flip
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
+  [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)] [∀ x, TopologicalSpace (V x)]
+  [FiberBundle F V] [VectorBundle 𝕜 F V]
+  {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+  {W : M → Type*} [TopologicalSpace (TotalSpace G W)]
+  [∀ x, AddCommGroup (W x)] [∀ x, Module 𝕜 (W x)] [∀ x, TopologicalSpace (W x)]
+  [FiberBundle G W] [VectorBundle 𝕜 G W]
+  {K : Type*} [NormedAddCommGroup K] [NormedSpace 𝕜 K]
+  {Z : M → Type*} [TopologicalSpace (TotalSpace K Z)]
+  [∀ x, AddCommGroup (Z x)] [∀ x, Module 𝕜 (Z x)] [∀ x, TopologicalSpace (Z x)]
+  [∀ x, IsTopologicalAddGroup (Z x)] [∀ x, ContinuousSMul 𝕜 (Z x)]
+  [FiberBundle K Z] [VectorBundle 𝕜 K Z]
+  [∀ y, IsNormableSpace 𝕜 (V y)] [∀ y, IsNormableSpace 𝕜 (W y)]
+  [∀ y, IsNormableSpace 𝕜 (Z y)]
+  {φ : Π y, V y →L[𝕜] W y →L[𝕜] Z y} {s : Set M} {x : M}
+
+/-- Exchanging the two inputs of a `C^n` family of bilinear bundle maps preserves its class within
+`s` at `x`: the flip commutes with the three frames, and on the model fibres it is the linear
+isometry `ContinuousLinearMap.flipₗᵢ`. The fibres are normable (`VectorBundle.isNormableSpace`),
+which is what Mathlib's `ContinuousLinearMap.flip` asks. -/
+theorem ContMDiffWithinAt.clm_flip_bundle
+    (hφ : ContMDiffWithinAt I (I.prod 𝓘(𝕜, F →L[𝕜] G →L[𝕜] K)) n
+      (fun y ↦ TotalSpace.mk' (F →L[𝕜] G →L[𝕜] K)
+        (E := fun y ↦ V y →L[𝕜] W y →L[𝕜] Z y) y (φ y)) s x) :
+    ContMDiffWithinAt I (I.prod 𝓘(𝕜, G →L[𝕜] F →L[𝕜] K)) n
+      (fun y ↦ TotalSpace.mk' (G →L[𝕜] F →L[𝕜] K)
+        (E := fun y ↦ W y →L[𝕜] V y →L[𝕜] Z y) y (φ y).flip) s x := by
+  rw [contMDiffWithinAt_hom_bundle] at hφ ⊢
+  have hL : ContMDiff 𝓘(𝕜, F →L[𝕜] G →L[𝕜] K) 𝓘(𝕜, G →L[𝕜] F →L[𝕜] K) n
+      (ContinuousLinearMap.flipₗᵢ' F G K (RingHom.id 𝕜) (RingHom.id 𝕜)) :=
+    (LinearIsometryEquiv.contDiff (𝕜 := 𝕜) (E := F →L[𝕜] G →L[𝕜] K) (F := G →L[𝕜] F →L[𝕜] K)
+      (ContinuousLinearMap.flipₗᵢ' F G K (RingHom.id 𝕜) (RingHom.id 𝕜))).contMDiff
+  have key : ∀ᶠ y in 𝓝 x, inCoordinates G W (F →L[𝕜] K) (fun y ↦ V y →L[𝕜] Z y) x y x y
+      (φ y).flip = ContinuousLinearMap.flipₗᵢ' F G K (RingHom.id 𝕜) (RingHom.id 𝕜)
+        (inCoordinates F V (G →L[𝕜] K) (fun y ↦ W y →L[𝕜] Z y) x y x y (φ y)) := by
+    filter_upwards [(trivializationAt F V x).open_baseSet.mem_nhds
+      (FiberBundle.mem_baseSet_trivializationAt F V x),
+      (trivializationAt G W x).open_baseSet.mem_nhds
+      (FiberBundle.mem_baseSet_trivializationAt G W x),
+      (trivializationAt K Z x).open_baseSet.mem_nhds
+      (FiberBundle.mem_baseSet_trivializationAt K Z x)] with y hV hW hZ
+    refine ContinuousLinearMap.ext fun w => ContinuousLinearMap.ext fun v => ?_
+    rw [inCoordinates_apply_eq₂ hW hV hZ, ContinuousLinearMap.coe_flipₗᵢ',
+      ContinuousLinearMap.flip_apply, ContinuousLinearMap.flip_apply,
+      inCoordinates_apply_eq₂ hV hW hZ]
+  exact ⟨hφ.1, (hL.contMDiffAt.comp_contMDiffWithinAt x hφ.2).congr_of_eventuallyEq
+    (key.filter_mono nhdsWithin_le_nhds) key.self_of_nhds⟩
+
+/-- Exchanging the two inputs of a `C^n` family of bilinear bundle maps preserves its class at a
+point. -/
+theorem ContMDiffAt.clm_flip_bundle
+    (hφ : ContMDiffAt I (I.prod 𝓘(𝕜, F →L[𝕜] G →L[𝕜] K)) n
+      (fun y ↦ TotalSpace.mk' (F →L[𝕜] G →L[𝕜] K)
+        (E := fun y ↦ V y →L[𝕜] W y →L[𝕜] Z y) y (φ y)) x) :
+    ContMDiffAt I (I.prod 𝓘(𝕜, G →L[𝕜] F →L[𝕜] K)) n
+      (fun y ↦ TotalSpace.mk' (G →L[𝕜] F →L[𝕜] K)
+        (E := fun y ↦ W y →L[𝕜] V y →L[𝕜] Z y) y (φ y).flip) x :=
+  ContMDiffWithinAt.clm_flip_bundle hφ
+
+end Flip
 
 section SmulRight
 

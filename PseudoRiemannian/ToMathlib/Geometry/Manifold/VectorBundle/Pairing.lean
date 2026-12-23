@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 public import Mathlib.Geometry.Manifold.VectorBundle.Hom
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Hom
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Bilinear
 
 /-!
@@ -23,7 +24,8 @@ of 7.3.1 being exactly these sections. Every fibre map of a pairing is jointly c
 * `Bundle.Pairing I V W U 𝒱 𝒲 𝒰 n`: the `C^n` pairings `𝒱 ×_M 𝒲 → 𝒰`.
 * `Bundle.Pairing.const`: a continuous bilinear map of the model fibres, as a pairing of trivial
   bundles.
-* `Bundle.Pairing.flip`: the pairing `𝒲 ×_M 𝒱 → 𝒰` with the arguments exchanged.
+* `Bundle.Pairing.flip`: the pairing `𝒲 ×_M 𝒱 → 𝒰` with the arguments exchanged, Mathlib's
+  `ContinuousLinearMap.flip` on each fibre (`VectorBundle.isNormableSpace`).
 
 ## Implementation notes
 
@@ -88,30 +90,15 @@ def const (B : V →L[𝕜] W →L[𝕜] U) :
     (const (I := I) (n := n) B) x = B :=
   rfl
 
-/-- The *flip* of a pairing: `𝒲 ×_M 𝒱 → 𝒰`, `(w, v) ↦ b v w`. In the trivializations it is the
-flip of the coordinate pairing, a linear isometry of the model fibres. -/
-def flip (b : Pairing I V W U 𝒱 𝒲 𝒰 n) : Pairing I W V U 𝒲 𝒱 𝒰 n :=
-  ⟨fun x => VectorBundle.flip V W U (b x), fun x₀ => by
-    have hb := (contMDiffAt_hom_bundle _).1 (b.contMDiff x₀)
-    rw [contMDiffAt_hom_bundle]
-    refine ⟨contMDiffAt_id, ?_⟩
-    have hf0 : ContMDiff 𝓘(𝕜, V →L[𝕜] W →L[𝕜] U) 𝓘(𝕜, W →L[𝕜] V →L[𝕜] U) n
-        (ContinuousLinearMap.flipₗᵢ' V W U (RingHom.id 𝕜) (RingHom.id 𝕜)) :=
-      (LinearIsometryEquiv.contDiff (𝕜 := 𝕜) (E := V →L[𝕜] W →L[𝕜] U)
-        (F := W →L[𝕜] V →L[𝕜] U)
-        (ContinuousLinearMap.flipₗᵢ' V W U (RingHom.id 𝕜) (RingHom.id 𝕜))).contMDiff
-    refine (hf0.contMDiffAt.comp x₀ hb.2).congr_of_eventuallyEq ?_
-    filter_upwards [(trivializationAt V 𝒱 x₀).open_baseSet.mem_nhds
-        (FiberBundle.mem_baseSet_trivializationAt V 𝒱 x₀),
-      (trivializationAt W 𝒲 x₀).open_baseSet.mem_nhds
-        (FiberBundle.mem_baseSet_trivializationAt W 𝒲 x₀),
-      (trivializationAt U 𝒰 x₀).open_baseSet.mem_nhds
-        (FiberBundle.mem_baseSet_trivializationAt U 𝒰 x₀)] with x hV hW hU
-    refine ContinuousLinearMap.ext fun w => ContinuousLinearMap.ext fun v => ?_
-    rw [inCoordinates_apply_eq₂ hW hV hU, Function.comp_apply,
-      ContinuousLinearMap.coe_flipₗᵢ', ContinuousLinearMap.flip_apply,
-      inCoordinates_apply_eq₂ hV hW hU]
-    rfl⟩
+/-- The *flip* of a pairing: `𝒲 ×_M 𝒱 → 𝒰`, `(w, v) ↦ b v w`, Mathlib's flip of continuous
+bilinear maps on each fibre, the fibres being normable. Its class is that of `b`
+(`ContMDiffAt.clm_flip_bundle`): in the trivializations it is the flip of the coordinate pairing,
+a linear isometry of the operator spaces of the model fibres. -/
+noncomputable def flip (b : Pairing I V W U 𝒱 𝒲 𝒰 n) : Pairing I W V U 𝒲 𝒱 𝒰 n :=
+  letI := VectorBundle.isNormableSpace 𝕜 V 𝒱
+  letI := VectorBundle.isNormableSpace 𝕜 W 𝒲
+  letI := VectorBundle.isNormableSpace 𝕜 U 𝒰
+  ⟨fun x => (b x).flip, fun x₀ => (b.contMDiff x₀).clm_flip_bundle⟩
 
 @[simp] theorem flip_apply (b : Pairing I V W U 𝒱 𝒲 𝒰 n) (x : M) (w : 𝒲 x) (v : 𝒱 x) :
     b.flip x w v = b x v w :=

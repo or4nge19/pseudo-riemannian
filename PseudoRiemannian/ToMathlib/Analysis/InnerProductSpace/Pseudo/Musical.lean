@@ -103,6 +103,18 @@ lemma sharpL_apply (η : E →L[ℝ] ℝ) : sharpL E η = sharpEquiv E η :=
 lemma sharpEquiv_symm_apply (v w : E) : (sharpEquiv E).symm v w = pseudoInner ℝ v w :=
   rfl
 
+/-- Lowering an index is the inverse of `sharpEquiv`. -/
+theorem coe_sharpEquiv_symm :
+    ((sharpEquiv E).symm : E →L[ℝ] E →L[ℝ] ℝ) = pseudoInnerSL :=
+  ContinuousLinearMap.ext fun v ↦ ContinuousLinearMap.ext fun w ↦
+    (sharpEquiv_symm_apply v w).trans (pseudoInnerSL_apply v w).symm
+
+/-- Raising an index is the inverse of lowering it. -/
+theorem sharpL_eq_inverse :
+    sharpL E = ContinuousLinearMap.inverse (pseudoInnerSL : E →L[ℝ] E →L[ℝ] ℝ) := by
+  rw [← coe_sharpEquiv_symm, ContinuousLinearMap.inverse_equiv, ContinuousLinearEquiv.symm_symm]
+  rfl
+
 /-- Raising the index of `⟪v, ·⟫` gives back `v`. -/
 @[simp]
 lemma sharpL_pseudoInnerSL (v : E) : sharpL E (pseudoInnerSL (𝕜 := ℝ) (E := E) v) = v :=

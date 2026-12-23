@@ -12,6 +12,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Metri
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Separation
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.Basis
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.ExteriorPower.HodgeStar
+public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.Basic
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.Determinant
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.FiniteDimension
 
@@ -71,9 +72,9 @@ Mathlib's `exteriorPower.hodgeStar` works for any bijective bilinear form, so it
 metric of any signature; this file only supplies the metric volume and transports the star to
 continuous alternating maps, instead of building a second Hodge star. The volume form is the
 oriented reading of the one metric density, so it chooses no basis; pseudo-orthonormal bases occur
-in proofs only. Beats Mathlib (whose Hodge star at this pin acts on multivectors and takes the
-volume as data) and the frame-based stars of the physics libraries by a frame-free,
-orientation-only star on vector-valued forms in every signature.
+in proofs only. The star chooses no frame and asks only an orientation; it acts on forms with
+values in any topological vector space, in every signature. Mathlib's Hodge star at this pin acts
+on multivectors and takes the volume as data.
 
 ## References
 
@@ -571,5 +572,17 @@ theorem hodgeStar_fin_zero (o : Orientation ℝ E (Fin (finrank ℝ E)))
   ext w
   rw [hodgeStar_apply, alternatingMapLinearEquiv_fin_zero, zeroEquiv_hodgeStarMultivector,
     smulRight_apply, Nat.zero_mul, pow_zero, one_smul]
+
+/-- **The star of a function** in degree `l` with `l + 0 = m`: the function times the metric
+volume form, reindexed to `Fin l` (`hodgeStar_fin_zero` at `l = m`). -/
+theorem hodgeStar_constOfIsEmpty (o : Orientation ℝ E (Fin (finrank ℝ E)))
+    (hl : l + 0 = finrank ℝ E) (c : F) :
+    hodgeStar o hl (constOfIsEmpty ℝ E (Fin 0) c) =
+      ((volumeForm o).domDomCongr (finCongr hl.symm)).smulRight c := by
+  have h : l = finrank ℝ E := hl
+  subst h
+  ext v
+  rw [hodgeStar_fin_zero]
+  rfl
 
 end ContinuousAlternatingMap

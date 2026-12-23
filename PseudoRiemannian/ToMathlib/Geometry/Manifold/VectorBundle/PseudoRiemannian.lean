@@ -9,6 +9,7 @@ module
 public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 public import Mathlib.Topology.LocallyConstant.Basic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Pairing
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Signature
 
 /-!
@@ -57,7 +58,9 @@ defines none.
   within a set, at a point, and for differentiability.
 - `Bundle.ContMDiffPseudoRiemannianMetric` : a bundled `C^n` pseudo-Riemannian metric, and the
   fibrewise forms `toPseudoInnerProductSpace` it defines; their pairing is the metric's field
-  (`pseudoInner_toPseudoInnerProductSpace`), and two metrics with the same forms are equal.
+  (`pseudoInner_toPseudoInnerProductSpace`), and two metrics with the same forms are equal. The
+  metric is a pairing of bundles (`toPairing`); `rescale` multiplies it by a nowhere-zero
+  function.
 - `Bundle.isLocallyConstant_index_of_continuous` : the index of a continuous fibrewise form is
   locally constant, and `Bundle.isLocallyConstant_index` is the `C^n` case.
 
@@ -340,6 +343,33 @@ theorem ext {g g' : ContMDiffPseudoRiemannianMetric IB n F E}
   obtain ⟨_, _, _, _⟩ := g'
   congr
   exact funext h
+
+/-- The metric `c g` for a nowhere-zero `C^n` function `c` on the base: a conformal change of `g`
+when `c > 0`. -/
+noncomputable def rescale (g : ContMDiffPseudoRiemannianMetric IB n F E) {c : B → ℝ}
+    (hc : ContMDiff IB 𝓘(ℝ) n c) (hc0 : ∀ b, c b ≠ 0) :
+    ContMDiffPseudoRiemannianMetric IB n F E where
+  pseudoInner b := c b • g.pseudoInner b
+  symm b v w := congrArg (c b * ·) (g.symm b v w)
+  nondegenerate b v hv := g.nondegenerate b v fun w ↦ by simpa [hc0 b] using hv w
+  contMDiff := fun b ↦ (hc b).smul_section (g.contMDiff b)
+
+@[simp]
+theorem rescale_pseudoInner (g : ContMDiffPseudoRiemannianMetric IB n F E) {c : B → ℝ}
+    (hc : ContMDiff IB 𝓘(ℝ) n c) (hc0 : ∀ b, c b ≠ 0) (b : B) :
+    (g.rescale hc hc0).pseudoInner b = c b • g.pseudoInner b :=
+  rfl
+
+/-- A metric read as a pairing `E ×_B E → ℝ` (Bourbaki, *Variétés* 7.3.1), the section of the
+bundle of bilinear forms it carries. -/
+def toPairing (g : ContMDiffPseudoRiemannianMetric IB n F E) :
+    Pairing IB F F ℝ E E (Trivial B ℝ) n :=
+  ⟨g.pseudoInner, g.contMDiff⟩
+
+@[simp]
+theorem toPairing_apply (g : ContMDiffPseudoRiemannianMetric IB n F E) (b : B) :
+    g.toPairing b = g.pseudoInner b :=
+  rfl
 
 instance (g : ContMDiffPseudoRiemannianMetric IB n F E) :
     letI : ∀ b, PseudoInnerProductSpace ℝ (E b) := g.toPseudoInnerProductSpace

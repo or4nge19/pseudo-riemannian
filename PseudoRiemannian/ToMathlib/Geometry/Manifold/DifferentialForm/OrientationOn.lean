@@ -23,6 +23,8 @@ describes the tangent bundle of the open submanifold, with its own preferred tri
 * `VectorBundleOrientation.exists_iff_isOrientationOn_opens` uses the open submanifold.
 * `VectorBundleOrientation.eventually_eq_of_mem` gives the chart transport formula on the
   ambient manifold, for any pointwise representative of the orientation.
+* `TangentBundle.mapOrientation_ite`: an orientation of the model carried from `x` by the sign of
+  the chart transition reads as itself in the tangent trivialization at `x`.
 * `DifferentialForm.twistedExtDeriv_eq_extDeriv` reads a twisted derivative locally.
 
 ## References
@@ -113,6 +115,28 @@ theorem Manifold.sign_det_tangentCoordChange_comm {a b y : M}
   · rw [sign_pos h₁, sign_pos (pos_of_mul_pos_left (hd ▸ one_pos) h₁.le)]
 
 variable [Fact (finrank ℝ E = n)]
+
+/-- **The orientation carried from `x` reads as itself** in the tangent trivialization at `x`. -/
+theorem TangentBundle.mapOrientation_ite {x y : M}
+    (hy : y ∈ (trivializationAt E (TangentSpace I) x).baseSet) (o : Orientation ℝ E (Fin n)) :
+    (trivializationAt E (TangentSpace I) x).mapOrientation (Fin n) hy
+      (if 0 < (tangentCoordChange I x y y).det then o else -o) = o := by
+  have hmem : y ∈ (extChartAt I x).source ∩ (extChartAt I y).source :=
+    ⟨by rw [extChartAt_source]; exact hy, mem_extChartAt_source y⟩
+  have hsame : 0 < (tangentCoordChange I x y y).det ↔ 0 < (tangentCoordChange I y x y).det := by
+    rw [← sign_eq_one_iff, ← sign_eq_one_iff, Manifold.sign_det_tangentCoordChange_comm I hmem]
+  have hmap (ξ : Orientation ℝ E (Fin n)) :
+      (trivializationAt E (TangentSpace I) x).mapOrientation (Fin n) hy ξ =
+        if 0 < (tangentCoordChange I y x y).det then ξ else -ξ :=
+    (Orientation.map_eq_ite (M := E) ξ ((trivializationAt E (TangentSpace I) x).linearEquivAt ℝ y
+      hy : E ≃ₗ[ℝ] E) ((Fintype.card_fin n).trans (Fact.out : finrank ℝ E = n).symm)).trans
+        (if_congr (iff_of_eq (congrArg (0 < ·) (congrArg LinearMap.det (LinearMap.ext fun v ↦
+          congrFun (TangentBundle.coe_linearEquivAt_trivializationAt I hy) v)))) rfl rfl)
+  refine (hmap _).trans ?_
+  by_cases h : 0 < (tangentCoordChange I x y y).det
+  · exact (ite_eq_left (hsame.1 h)).trans (ite_eq_left h)
+  · exact (ite_eq_right (mt hsame.2 h)).trans ((congrArg Neg.neg (ite_eq_right h)).trans
+      (neg_neg o))
 
 /-- Near `x` in an open `U`, an orientation on `U` is its value at `x` carried by the sign of the
 preferred chart transition: the frame sign against the chart at `x` is continuous with values in

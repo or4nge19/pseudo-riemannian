@@ -29,7 +29,7 @@ maps. This file proves the Koszul rule for contraction, the graded Leibniz rule 
   pairing and in each factor.
 * `ContinuousAlternatingMap.wedgeCLM`: `domCoprodCLM` on `Fin`-indexed maps, reindexed by
   `finSumFinEquiv`; it evaluates to `ContinuousAlternatingMap.wedge`
-  (`ContinuousAlternatingMap.wedgeCLM_apply_eq_wedge`).
+  (`ContinuousAlternatingMap.wedgeCLM_apply_eq_wedge`), the simp normal form of both.
 
 ## Main statements
 
@@ -276,14 +276,14 @@ def wedgeCLM {𝕜 : Type*} (E : Type*) {F G W : Type*}
         (domDomCongrₗᵢ finSumFinEquiv).toContinuousLinearEquiv.toContinuousLinearMap) ∘L
     domCoprodCLM E (Fin a) (Fin b)
 
-@[simp] theorem wedgeCLM_apply {a b : ℕ} (B : F →L[𝕜] G →L[𝕜] W) (f : E [⋀^Fin a]→L[𝕜] F)
+theorem wedgeCLM_apply {a b : ℕ} (B : F →L[𝕜] G →L[𝕜] W) (f : E [⋀^Fin a]→L[𝕜] F)
     (g : E [⋀^Fin b]→L[𝕜] G) :
     wedgeCLM E a b B f g = (domCoprodCLM E (Fin a) (Fin b) B f g).domDomCongr finSumFinEquiv :=
   rfl
 
 /-- On normed spaces the continuous trilinear product evaluates to the exterior product
-`ContinuousAlternatingMap.wedge` through the pairing. -/
-theorem wedgeCLM_apply_eq_wedge {a b : ℕ} (B : F →L[𝕜] G →L[𝕜] W) (f : E [⋀^Fin a]→L[𝕜] F)
+`ContinuousAlternatingMap.wedge` through the pairing, the simp normal form of both. -/
+@[simp] theorem wedgeCLM_apply_eq_wedge {a b : ℕ} (B : F →L[𝕜] G →L[𝕜] W) (f : E [⋀^Fin a]→L[𝕜] F)
     (g : E [⋀^Fin b]→L[𝕜] G) :
     wedgeCLM E a b B f g =
       wedge B.toLinearMap₁₂ (B.isBoundedBilinearMap.continuous.congr fun _ => rfl) f g :=

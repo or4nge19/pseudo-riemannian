@@ -82,6 +82,14 @@ example (B : F →L[𝕜] F →L[𝕜] F) (σ : DifferentialForm (M := M) I F a 
       ContinuousAlternatingMap.wedgeCLM E a c B (σ x) (τ x) :=
   DifferentialForm.Valued.wedge_const_apply B σ τ x
 
+/-- `wedge` and `wedgeCLM` have one simp normal form: a goal mixing them closes by `simp`. -/
+example (B : F →L[𝕜] F →L[𝕜] F) (α α' : E [⋀^Fin a]→L[𝕜] F) (β : E [⋀^Fin c]→L[𝕜] F) :
+    ContinuousAlternatingMap.wedgeCLM E a c B (α + α') β =
+      ContinuousAlternatingMap.wedge B.toLinearMap₁₂
+        (B.isBoundedBilinearMap.continuous.congr fun _ => rfl) α β +
+        ContinuousAlternatingMap.wedgeCLM E a c B α' β := by
+  simp
+
 end Identifications
 
 section Depth

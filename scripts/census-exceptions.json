@@ -78,5 +78,13 @@
       "ContMDiffSection"
     ],
     "reason": "Bourbaki, Variétés 7.3.1 and 7.7.2: a pairing (accouplement) 𝒱 ×_M 𝒲 → 𝒰 is a section of Hom(𝒱, Hom(𝒲, 𝒰)). The reducible abbreviation fixes the nested hom bundle and its model fibre V →L W →L U, which every consumer would repeat, and is the namespace of Pairing.const and Pairing.flip."
+  },
+  {
+    "set": "wrappers",
+    "entry": [
+      "PseudoInnerProductSpace.inducedEquiv",
+      "PseudoInnerProductSpace.induced"
+    ],
+    "reason": "The pseudo-inner product transported along a continuous linear equivalence, the case of the general pullback induced f hf in which nondegeneracy is inherited: the abbreviation supplies that nondegeneracy proof, which every reading of a bundle metric on the model fibre (the trivializations of ContinuousLinearMap.inCoordinates_hodgeStar and Bundle.contMDiffWithinAt_hodgeStar) would repeat (IsSpacelikeImmersion.metric precedent)."
   }
 ]

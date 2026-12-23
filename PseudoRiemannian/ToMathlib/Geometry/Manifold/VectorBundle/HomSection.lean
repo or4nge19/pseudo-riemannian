@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 public import Mathlib.Geometry.Manifold.VectorBundle.Hom
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Hom
 
 /-!
 # Operations on sections of homomorphism bundles
@@ -85,20 +86,12 @@ noncomputable def clmId : Cₛ^n⟮I; F →L[𝕜] F, fun x => V x →L[𝕜] V 
 
 end Id
 
-/-- Composition of `C^n` bundle morphisms over `id_M`: `x ↦ A x ∘L B x`. -/
+/-- Composition of `C^n` bundle morphisms over `id_M`: `x ↦ A x ∘L B x`, of class `C^n` by
+`ContMDiffAt.clm_comp_bundle`. -/
 noncomputable def clmComp (A : Cₛ^n⟮I; F' →L[𝕜] F'', fun x => W x →L[𝕜] U x⟯)
     (B : Cₛ^n⟮I; F →L[𝕜] F', fun x => V x →L[𝕜] W x⟯) :
     Cₛ^n⟮I; F →L[𝕜] F'', fun x => V x →L[𝕜] U x⟯ :=
-  ⟨fun x => (A x).comp (B x), fun x₀ => by
-    refine (contMDiffAt_hom_bundle _).2 ⟨contMDiffAt_id, ?_⟩
-    have hA := ((contMDiffAt_hom_bundle _).1 (A.contMDiff x₀)).2
-    have hB := ((contMDiffAt_hom_bundle _).1 (B.contMDiff x₀)).2
-    refine (hA.clm_comp hB).congr_of_eventuallyEq ?_
-    filter_upwards [(trivializationAt F' W x₀).open_baseSet.mem_nhds
-      (mem_baseSet_trivializationAt F' W x₀)] with x hx
-    exact ContinuousLinearMap.ext fun v => congrArg
-      ((trivializationAt F'' U x₀).continuousLinearMapAt 𝕜 x ∘ A x)
-      ((trivializationAt F' W x₀).symmL_continuousLinearMapAt (R := 𝕜) hx _).symm⟩
+  ⟨fun x => (A x).comp (B x), fun x₀ => (A.contMDiff x₀).clm_comp_bundle (B.contMDiff x₀)⟩
 
 /-- Composition of sections of homomorphism bundles is fibrewise. -/
 @[simp] theorem clmComp_apply (A : Cₛ^n⟮I; F' →L[𝕜] F'', fun x => W x →L[𝕜] U x⟯)

@@ -7,10 +7,16 @@ Authors: Nicolò Cavalleri, Sébastien Gouëzel, Heather Macbeth, Patrick Massot
 -/
 module
 
+public import Mathlib.Analysis.LocallyConvex.WithSeminorms
 public import Mathlib.Topology.VectorBundle.Basic
 
 /-!
-# Composition and inversion in bundle coordinates
+# Normable fibres; composition and inversion in bundle coordinates
+
+Every fibre of a topological vector bundle with normed model fibre is normable, being linearly
+homeomorphic to the model fibre (`VectorBundle.isNormableSpace`). No global instance can supply
+this, because the model fibre is not determined by the fibre type; Mathlib's normable theory
+(`ContinuousLinearMap.flip`, bounded bilinear maps) applies to the fibres through it.
 
 `ContinuousLinearMap.inCoordinates` reads a linear map between fibres of two vector bundles in
 the reference trivializations. This file shows that the readout commutes with composition and
@@ -18,6 +24,7 @@ with `ContinuousLinearMap.inverse`, the local forms of composing and inverting b
 
 ## Main statements
 
+* `VectorBundle.isNormableSpace`: the fibres are normable.
 * `ContinuousLinearMap.inCoordinates_comp`: the readout of `w ∘ u` is the composite of the
   readouts, for semilinear maps over three possibly different scalar fields; only the middle
   point must lie in its reference base set.
@@ -31,6 +38,15 @@ with `ContinuousLinearMap.inverse`, the local forms of composing and inverting b
 noncomputable section
 
 open Bundle Set Topology
+
+/-- Every fibre of a topological vector bundle with normed model fibre is normable. -/
+protected theorem VectorBundle.isNormableSpace (R : Type*) {B : Type*} (F : Type*)
+    (E : B → Type*) [NontriviallyNormedField R] [TopologicalSpace B]
+    [TopologicalSpace (TotalSpace F E)] [NormedAddCommGroup F] [NormedSpace R F]
+    [(x : B) → TopologicalSpace (E x)] [FiberBundle F E]
+    [(x : B) → AddCommGroup (E x)] [(x : B) → Module R (E x)] [VectorBundle R F E] (b : B) :
+    IsNormableSpace R (E b) :=
+  (VectorBundle.continuousLinearEquivAt R F E b).isNormableSpace
 
 namespace ContinuousLinearMap
 

@@ -21,8 +21,8 @@ the wedge: `⟪⋆α, ⋆β⟫ = (-1)^s ⟪α, β⟫`
 (`metricPairing_eq_sum_dualBasis`); `ι_v ⋆α = (-1)^k ⋆(v♭ ∧ α)` for a `k`-form `α`
 (`curryLeft_hodgeStar`), from the interior product on exterior powers
 (`exteriorPower.contractLeft_hodgeStar`); and `α ∧ ⋆β = ⟪α, β⟫ vol` for values paired by any
-continuous bilinear map (`wedgeCLM_hodgeStar`; `⋆dx = dy` on the oriented Euclidean plane), with
-`⟪vol, vol⟫ = (-1)^s` (`metricPairing_volumeForm`). The norms are those of the pairing and of the
+continuous bilinear map (`wedgeCLM_hodgeStar`), with `⟪vol, vol⟫ = (-1)^s`
+(`metricPairing_volumeForm`). The norms are those of the pairing and of the
 wedge, `ContinuousAlternatingMap.metricPairing` and `ContinuousAlternatingMap.wedgeCLM`.
 
 ## Main statements

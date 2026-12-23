@@ -67,26 +67,9 @@ variable
   [∀ x, AddCommGroup (𝒱 x)] [∀ x, Module ℝ (𝒱 x)] [∀ x, IsTopologicalAddGroup (𝒱 x)]
   [∀ x, ContinuousSMul ℝ (𝒱 x)] [FiberBundle V 𝒱] [VectorBundle ℝ V 𝒱] {k l : ℕ}
 
-omit [FiniteDimensional ℝ F] [∀ x, IsTopologicalAddGroup (E x)] [∀ x, ContinuousSMul ℝ (E x)]
-  [∀ x, FiniteDimensional ℝ (E x)] [FiberBundle F E] [VectorBundle ℝ F E] in
-/-- **The star of a function** in degree `l` with `l + 0 = m`: the function times the metric
-volume form, reindexed to `Fin l` (`hodgeStar_fin_zero` at `l = m`). -/
-theorem ContinuousAlternatingMap.hodgeStar_constOfIsEmpty {E₀ W : Type*} [AddCommGroup E₀]
-    [Module ℝ E₀] [TopologicalSpace E₀] [IsTopologicalAddGroup E₀] [ContinuousSMul ℝ E₀]
-    [FiniteDimensional ℝ E₀] [PseudoInnerProductSpace ℝ E₀] [AddCommGroup W] [Module ℝ W]
-    [TopologicalSpace W] [IsTopologicalAddGroup W] [ContinuousSMul ℝ W]
-    (o : Orientation ℝ E₀ (Fin (finrank ℝ E₀))) (hl : l + 0 = finrank ℝ E₀) (c : W) :
-    hodgeStar o hl (constOfIsEmpty ℝ E₀ (Fin 0) c) =
-      ((volumeForm o).domDomCongr (finCongr hl.symm)).smulRight c := by
-  have h : l = finrank ℝ E₀ := hl
-  subst h
-  ext v
-  rw [hodgeStar_fin_zero]
-  rfl
-
 /-- **The star in coordinates**: in the trivializations at `x₀`, the Hodge star of the fibre over
 `y` reads as the star of the metric carried to the model fibre
-(`PseudoInnerProductSpace.induced`), for the orientation carried there. -/
+(`PseudoInnerProductSpace.inducedEquiv`), for the orientation carried there. -/
 theorem ContinuousLinearMap.inCoordinates_hodgeStar [∀ x, PseudoInnerProductSpace ℝ (E x)]
     {x₀ y : B} (hy : y ∈ (trivializationAt F E x₀).baseSet)
     (hy' : y ∈ (trivializationAt V 𝒱 x₀).baseSet) (o : Orientation ℝ (E y) (Fin (finrank ℝ F)))
@@ -96,7 +79,7 @@ theorem ContinuousLinearMap.inCoordinates_hodgeStar [∀ x, PseudoInnerProductSp
         (hodgeStar (F := 𝒱 y)
           (Orientation.reindex ℝ (E y) (finCongr (VectorBundle.finrank_eq ℝ F E y).symm) o)
           (hkl.trans (VectorBundle.finrank_eq ℝ F E y).symm)) =
-      letI := induced ((trivializationAt F E x₀).continuousLinearEquivAt ℝ y hy).symm
+      letI := inducedEquiv ((trivializationAt F E x₀).continuousLinearEquivAt ℝ y hy).symm
       hodgeStar ((trivializationAt F E x₀).mapOrientation (Fin (finrank ℝ F)) hy o) hkl := by
   set τ := (trivializationAt F E x₀).continuousLinearEquivAt ℝ y hy
   set σ := (trivializationAt V 𝒱 x₀).continuousLinearEquivAt ℝ y hy'
@@ -126,7 +109,7 @@ theorem ContinuousLinearMap.inCoordinates_hodgeStar [∀ x, PseudoInnerProductSp
     rfl
   rw [ContinuousLinearMap.inCoordinates_eq (hyj k) (hyj l), ← hor]
   ext β w
-  rw [(letI := induced τ.symm; hodgeStar_map τ (fun v w ↦ by simp)
+  rw [(letI := inducedEquiv τ.symm; hodgeStar_map τ (fun v w ↦ by simp)
       (Orientation.reindex ℝ (E y) (finCongr (VectorBundle.finrank_eq ℝ F E y).symm) o)
       (hkl.trans (VectorBundle.finrank_eq ℝ F E y).symm) β),
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
@@ -158,10 +141,10 @@ theorem Bundle.contMDiffWithinAt_hodgeStar [∀ x, PseudoInnerProductSpace ℝ (
     FiberBundle.mem_baseSet_trivializationAt' x₀
   let G : B → PseudoInnerProductSpace ℝ F := fun y ↦
     if hy : y ∈ (trivializationAt F E x₀).baseSet then
-      induced ((trivializationAt F E x₀).continuousLinearEquivAt ℝ y hy).symm
-    else induced ((trivializationAt F E x₀).continuousLinearEquivAt ℝ x₀ hx₀).symm
+      inducedEquiv ((trivializationAt F E x₀).continuousLinearEquivAt ℝ y hy).symm
+    else inducedEquiv ((trivializationAt F E x₀).continuousLinearEquivAt ℝ x₀ hx₀).symm
   have hGy (y : B) (hy : y ∈ (trivializationAt F E x₀).baseSet) :
-      G y = induced ((trivializationAt F E x₀).continuousLinearEquivAt ℝ y hy).symm :=
+      G y = inducedEquiv ((trivializationAt F E x₀).continuousLinearEquivAt ℝ y hy).symm :=
     dite_eq_left_of_eq_true (eq_true hy)
   have hG : ContMDiffAt IB 𝓘(ℝ, F →L[ℝ] F →L[ℝ] ℝ) n
       (fun y ↦ (id (letI := G y; pseudoInnerSL) : F →L[ℝ] F →L[ℝ] ℝ)) x₀ := by
@@ -296,6 +279,19 @@ def Bundle.ContMDiffPseudoRiemannianMetric.hodgeStar
       (Orientation.reindex ℝ (E y) (finCongr (VectorBundle.finrank_eq ℝ F E y).symm) (o y))
       (hkl.trans (VectorBundle.finrank_eq ℝ F E y).symm)
   contMDiff_toFun := letI := g.toPseudoInnerProductSpace; contMDiff_hodgeStar o hkl
+
+/-- **Conformal invariance of the star section in the middle degree**: on `k`-forms of a bundle
+of rank `2 k`, the star of `c g` is that of `g` for a nowhere-zero `C^n` function `c`, positive or
+with `k` even (`ContinuousAlternatingMap.hodgeStar_rescale_middle`). -/
+theorem Bundle.ContMDiffPseudoRiemannianMetric.hodgeStar_rescale
+    (g : ContMDiffPseudoRiemannianMetric IB n F E) {c : B → ℝ} (hc : ContMDiff IB 𝓘(ℝ) n c)
+    (hc0 : ∀ b, c b ≠ 0) (o : VectorBundleOrientation F E (Fin (finrank ℝ F))) {k : ℕ}
+    (hkk : k + k = finrank ℝ F) (hpos : (∀ b, 0 < c b) ∨ Even k) :
+    (g.rescale hc hc0).hodgeStar (V := V) (𝒱 := 𝒱) o hkk = g.hodgeStar o hkk :=
+  ContMDiffSection.ext fun y ↦
+    letI := g.toPseudoInnerProductSpace y
+    letI : NeZero (c y) := ⟨hc0 y⟩
+    hodgeStar_rescale_middle (c y) _ _ (hpos.imp (· y) id)
 
 /-- The star section at `y` is the Hodge star of the fibre over `y`. -/
 @[simp]

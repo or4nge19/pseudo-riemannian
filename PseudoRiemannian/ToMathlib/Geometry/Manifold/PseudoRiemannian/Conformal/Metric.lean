@@ -13,7 +13,9 @@ public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 /-!
 # Variable rescalings of a bundle metric
 
-`PseudoRiemannian.rescaleBy` multiplies each fibre metric by a nonzero real number.
+`PseudoRiemannian.rescaleBy` multiplies each fibre metric by a nonzero real number; for a bundled
+metric `g` it is the fibre metric of `Bundle.ContMDiffPseudoRiemannianMetric.rescale`
+(`Bundle.ContMDiffPseudoRiemannianMetric.toPseudoInnerProductSpace_rescale`).
 The scale and the metric need only have the desired order of differentiability.
 `PseudoRiemannian.IsConformal` is the equivalence relation given by positive scales.
 -/
@@ -62,6 +64,15 @@ theorem isContMDiffPseudoRiemannianBundle_rescaleBy (h : ContMDiff I 𝓘(ℝ) n
   exact ⟨_, hs, fun _ _ _ ↦ rfl⟩
 
 end
+
+/-- The bundled rescaled metric `c g` defines the rescaled fibre metrics `rescaleBy`. -/
+theorem _root_.Bundle.ContMDiffPseudoRiemannianMetric.toPseudoInnerProductSpace_rescale
+    [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℝ F V]
+    (g : ContMDiffPseudoRiemannianMetric I n F V) {c : M → ℝ} (hc : ContMDiff I 𝓘(ℝ) n c)
+    (hc0 : ∀ x, c x ≠ 0) :
+    (g.rescale hc hc0).toPseudoInnerProductSpace =
+      letI := g.toPseudoInnerProductSpace; rescaleBy V c hc0 :=
+  rfl
 
 variable (I n) in
 /-- Two metrics are conformal at order `n` if a positive `Cⁿ` function relates them. -/
