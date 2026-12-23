@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Topology.Connected.Clopen
 public import Mathlib.Topology.LocallyConstant.Basic
 public import Mathlib.Topology.VectorBundle.Constructions
+public import PseudoRiemannian.ToMathlib.LinearAlgebra.Orientation
 public import PseudoRiemannian.ToMathlib.Topology.VectorBundle.Orientation.Defs
 
 /-!
@@ -63,55 +64,6 @@ opposite.
 @[expose] public section
 
 open Bundle Filter Module Set Topology
-
-section Linear
-
-section Semiring
-
-variable {R M N P : Type*} [CommSemiring R] [PartialOrder R] [IsStrictOrderedRing R]
-  [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [AddCommMonoid P] [Module R P]
-  {ι : Type*}
-
-/-- Transport of orientations along a composite is the composite of the transports. -/
-theorem Orientation.map_trans (f : M ≃ₗ[R] N) (g : N ≃ₗ[R] P) (x : Orientation R M ι) :
-    Orientation.map ι (f.trans g) x = Orientation.map ι g (Orientation.map ι f x) := by
-  induction x using Module.Ray.ind with
-  | h v hv => rw [Orientation.map_apply, Orientation.map_apply, Orientation.map_apply]; rfl
-
-/-- Transport of orientations commutes with reindexing. -/
-theorem Orientation.map_reindex {ι' : Type*} (L : M ≃ₗ[R] N) (f : ι ≃ ι')
-    (x : Orientation R M ι) :
-    Orientation.map ι' L (Orientation.reindex R M f x) =
-      Orientation.reindex R N f (Orientation.map ι L x) := by
-  induction x using Module.Ray.ind with
-  | h v hv => rw [Orientation.reindex_apply, Orientation.map_apply, Orientation.map_apply,
-      Orientation.reindex_apply]; rfl
-
-/-- Reindexing orientations along a composite is the composite of the reindexings. -/
-theorem Orientation.reindex_trans {ι' ι'' : Type*} (f : ι ≃ ι') (f' : ι' ≃ ι'')
-    (x : Orientation R M ι) :
-    Orientation.reindex R M (f.trans f') x =
-      Orientation.reindex R M f' (Orientation.reindex R M f x) := by
-  induction x using Module.Ray.ind with
-  | h v hv =>
-    rw [Orientation.reindex_apply, Orientation.reindex_apply, Orientation.reindex_apply]; rfl
-
-end Semiring
-
-variable {R M : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] [AddCommGroup M]
-  [Module R M] {ι : Type*}
-
-/-- Transport along an automorphism keeps an orientation when the determinant is positive and
-reverses it otherwise, in the degree of the dimension. -/
-theorem Orientation.map_eq_ite [Fintype ι] [FiniteDimensional R M] (x : Orientation R M ι)
-    (f : M ≃ₗ[R] M) (h : Fintype.card ι = finrank R M) :
-    Orientation.map ι f x = if 0 < LinearMap.det (f : M →ₗ[R] M) then x else -x := by
-  split_ifs with hf
-  · exact (x.map_eq_iff_det_pos f h).2 hf
-  · exact (x.map_eq_neg_iff_det_neg f h).2
-      ((not_lt.1 hf).lt_of_ne (LinearEquiv.isUnit_det' f).ne_zero)
-
-end Linear
 
 variable {B : Type*} [TopologicalSpace B] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {E : B → Type*} [TopologicalSpace (TotalSpace F E)] [∀ b, AddCommMonoid (E b)]

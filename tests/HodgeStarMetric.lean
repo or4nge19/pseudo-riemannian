@@ -125,6 +125,7 @@ theorem euclidean_minkowski (o : Orientation ℝ (Fin 2 → ℝ) (Fin (finrank �
   · rw [hodgeStar_diag _ _ _ (wab_ne_zero one_pos one_pos) o hkl, _root_.smul_apply,
       ContinuousLinearMap.comp_apply, compContinuousLinearMapCLM_apply, dt_comp_dop, det_dop]
     simp
+    module
 
 /-- **Naturality needs an isometry.** On the line, `e = 2 • id` is no isometry, and the volume of
 the transported orientation is not the volume read through `e⁻¹`: on a pseudo-orthonormal basis
@@ -149,27 +150,34 @@ theorem not_volumeForm_map_two_smul (o : Orientation ℝ ℝ (Fin (finrank ℝ �
 
 section Functoriality
 
-variable {E₁ E₂ E₃ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁]
-  [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [NormedAddCommGroup E₃] [NormedSpace ℝ E₃]
+variable {E₁ E₂ E₃ F : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁]
+  [PseudoInnerProductSpace ℝ E₁] [NormedAddCommGroup E₂] [NormedSpace ℝ E₂]
+  [FiniteDimensional ℝ E₂] [PseudoInnerProductSpace ℝ E₂] [NormedAddCommGroup E₃]
+  [NormedSpace ℝ E₃] [FiniteDimensional ℝ E₃] [PseudoInnerProductSpace ℝ E₃]
+  [NormedAddCommGroup F] [NormedSpace ℝ F] {k l : ℕ}
 
-/-- Along `id` the transported orientation is `o`, so `hodgeStar_map` at `refl` is an identity. -/
+/-- Along `refl` the transported orientation is `o`, so `hodgeStar_map` at `refl` is an
+identity. -/
 example (o : Orientation ℝ E₁ (Fin (finrank ℝ E₁))) :
     Orientation.reindex ℝ E₁ (finCongr (ContinuousLinearEquiv.refl ℝ E₁).toLinearEquiv.finrank_eq)
-      (Orientation.map _ (ContinuousLinearEquiv.refl ℝ E₁).toLinearEquiv o) = o := by
-  rw [finCongr_refl, Orientation.reindex_refl, Equiv.refl_apply]
-  exact DFunLike.congr_fun (Orientation.map_refl (ι := Fin (finrank ℝ E₁)) (R := ℝ) (M := E₁)) o
+      (Orientation.map _ (ContinuousLinearEquiv.refl ℝ E₁).toLinearEquiv o) = o :=
+  Orientation.reindex_finCongr_map_refl o
 
-/-- Along a composite the transported orientation is the composite of the transports, so
-`hodgeStar_map` along `e₁.trans e₂` is the composite of the two. -/
-example (e₁ : E₁ ≃L[ℝ] E₂) (e₂ : E₂ ≃L[ℝ] E₃) (o : Orientation ℝ E₁ (Fin (finrank ℝ E₁))) :
-    Orientation.reindex ℝ E₃ (finCongr (e₁.trans e₂).toLinearEquiv.finrank_eq)
-        (Orientation.map _ (e₁.trans e₂).toLinearEquiv o) =
-      Orientation.reindex ℝ E₃ (finCongr e₂.toLinearEquiv.finrank_eq)
-        (Orientation.map _ e₂.toLinearEquiv (Orientation.reindex ℝ E₂
-          (finCongr e₁.toLinearEquiv.finrank_eq) (Orientation.map _ e₁.toLinearEquiv o))) := by
-  rw [Orientation.map_reindex, ← Orientation.reindex_trans,
-    ContinuousLinearEquiv.trans_toLinearEquiv, Orientation.map_trans]
-  rfl
+/-- **`hodgeStar_map` composes**: along `e₁.trans e₂` the star is `hodgeStar_map e₂` after
+`hodgeStar_map e₁`, through `Orientation.reindex_finCongr_map_trans`. -/
+example (e₁ : E₁ ≃L[ℝ] E₂) (e₂ : E₂ ≃L[ℝ] E₃)
+    (he₁ : ∀ v w, pseudoInner ℝ (e₁ v) (e₁ w) = pseudoInner ℝ v w)
+    (he₂ : ∀ v w, pseudoInner ℝ (e₂ v) (e₂ w) = pseudoInner ℝ v w)
+    (o : Orientation ℝ E₁ (Fin (finrank ℝ E₁))) (hkl : l + k = finrank ℝ E₁)
+    (β : E₃ [⋀^Fin k]→L[ℝ] F) :
+    hodgeStar (Orientation.reindex ℝ E₃ (finCongr (e₁.trans e₂).toLinearEquiv.finrank_eq)
+        (Orientation.map _ (e₁.trans e₂).toLinearEquiv o))
+        (hkl.trans (e₁.trans e₂).toLinearEquiv.finrank_eq) β =
+      ((hodgeStar o hkl ((β.compContinuousLinearMap (e₂ : E₂ →L[ℝ] E₃)).compContinuousLinearMap
+        (e₁ : E₁ →L[ℝ] E₂))).compContinuousLinearMap
+          (e₁.symm : E₂ →L[ℝ] E₁)).compContinuousLinearMap (e₂.symm : E₃ →L[ℝ] E₂) := by
+  rw [ContinuousLinearEquiv.trans_toLinearEquiv, Orientation.reindex_finCongr_map_trans,
+    hodgeStar_map e₂ he₂ _ (hkl.trans e₁.toLinearEquiv.finrank_eq), hodgeStar_map e₁ he₁]
 
 end Functoriality
 

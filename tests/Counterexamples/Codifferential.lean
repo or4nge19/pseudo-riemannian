@@ -141,7 +141,8 @@ theorem codifferential_ne_hodgeStar_extDeriv_hodgeStar_of_riemannianSign
       index (Fin 1 ⊕ Fin 1 → ℝ)) = 1 := by
     rw [finrank_plane, index_ofIndefiniteDiagonal]
     norm_num
-  rw [hc₁, neg_one_smul] at h
+  rw [hc₁] at h
+  replace h := h.trans (neg_one_smul ℝ _)
   rw [hc₂, one_smul] at hδ
   have h2 : (2 : ℝ) • codifferential planeForm 0 = 0 := by
     rw [two_smul]

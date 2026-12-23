@@ -130,6 +130,10 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Causa
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.DoubleCone
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.FutureCone
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.Basic
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.Naturality
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.TwoMetrics
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.HodgeStar.Wedge
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.IndefiniteDiagonal
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Lemmas
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MassShell
@@ -148,6 +152,7 @@ public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Pertu
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.ProdDiff
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.QuadraticForm
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Rescale
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Separation
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Signature
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.TraceReversal
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Wick
@@ -641,12 +646,14 @@ public import PseudoRiemannian.ToMathlib.RingTheory.Valuation.Discrete.RankOne
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.Basic
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.Determinant
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.DomCoprod
+public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.FiniteDimension
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.Split
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Basis
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Equiv
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.FiniteDimension
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.HalfSpace
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Multilinear.Basic
+public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Multilinear.FiniteDimension
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Multilinear.Symmetrize
 public import PseudoRiemannian.ToMathlib.Topology.Compactness.Lindelof
 public import PseudoRiemannian.ToMathlib.Topology.Compactness.Paracompact

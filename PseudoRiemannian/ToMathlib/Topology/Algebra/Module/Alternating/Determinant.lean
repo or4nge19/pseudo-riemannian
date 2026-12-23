@@ -11,13 +11,14 @@ public import Mathlib.Topology.Algebra.Module.Determinant
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Topology.Instances.Matrix
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
+public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.FiniteDimension
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Orientation
 
 /-!
 # Determinants and top-degree continuous alternating maps
 
-A basis determinant of a finite-dimensional space over a complete nontrivially normed field is a
-continuous alternating map. On a finite-dimensional real normed space of dimension `n`, a
+A basis determinant of a finite-dimensional Hausdorff topological vector space over a complete
+nontrivially normed field is a continuous alternating map. On a finite-dimensional real normed space of dimension `n`, a
 top-degree continuous alternating map scales by `det L` under a linear map `L`; hence a frame sign
 scales by the sign of `det L`, and an _oriented top form_ `b ↦ o.frameSign b • φ b` by `|det L|`.
 Conversely, every function of frames that scales by `|det L|` is an oriented top form.
@@ -57,20 +58,19 @@ open Module
 
 section Field
 
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
-  {V : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V] [FiniteDimensional 𝕜 V] {n : ℕ}
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] {V : Type*} [AddCommGroup V]
+  [Module 𝕜 V] [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul 𝕜 V] [T2Space V]
+  [FiniteDimensional 𝕜 V] {n : ℕ}
 
-/-- A basis determinant is continuous, over any complete nontrivially normed field. -/
+/-- A basis determinant of a finite-dimensional Hausdorff topological vector space is continuous,
+over any complete nontrivially normed field. -/
 theorem Module.Basis.continuous_det (e : Basis (Fin n) 𝕜 V) :
     Continuous (e.det : (Fin n → V) → 𝕜) :=
-  (Continuous.matrix_det (continuous_matrix fun i j ↦
-    ((LinearMap.continuous_of_finiteDimensional (e.coord i)).comp (continuous_apply j)).congr
-      fun v ↦ by rw [Function.comp_apply, e.toMatrix_apply, e.coord_apply])).congr
-    fun v ↦ (e.det_apply v).symm
+  e.det.continuous_of_finiteDimensional
 
 /-- A basis determinant as a continuous alternating map. -/
 noncomputable def Module.Basis.detCLM (e : Basis (Fin n) 𝕜 V) : V [⋀^Fin n]→L[𝕜] 𝕜 :=
-  { e.det with cont := e.continuous_det }
+  e.det.toContinuousAlternatingMap
 
 /-- `detCLM` evaluates as the basis determinant. -/
 @[simp] theorem Module.Basis.detCLM_apply (e : Basis (Fin n) 𝕜 V) (v : Fin n → V) :

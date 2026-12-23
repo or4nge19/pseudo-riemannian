@@ -11,6 +11,7 @@ public import Mathlib.MeasureTheory.Measure.Support
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.MassShellChart
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Minkowski
 public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.QuadraticForm
+public import PseudoRiemannian.ToMathlib.Analysis.InnerProductSpace.Pseudo.Separation
 
 /-!
 # Lorentz-invariant measure on the future mass shells
@@ -87,13 +88,6 @@ def massShellMeasure (hE : coindex E = 1) (ht : IsTimelike t) (m : ℝ) : Measur
     ((exists_future_linearEquiv hE ht).choose ∘ massShellPoint m)
 
 variable [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] [BorelSpace E]
-
-/-- The continuous functionals obtained by fixing one slot separate points. -/
-theorem t2Space_of_pseudoInner (𝕜 V : Type*) [RCLike 𝕜] [AddCommGroup V] [Module 𝕜 V]
-    [TopologicalSpace V] [PseudoInnerProductSpace 𝕜 V] : T2Space V :=
-  T2Space.of_injective_continuous (f := fun x y : V ↦ pseudoInner 𝕜 y x)
-    (fun _ _ h ↦ ext_pseudoInner_left fun y ↦ congrFun h y)
-    (continuous_pi fun y ↦ (pseudoInnerSL (𝕜 := 𝕜) y).continuous)
 
 section Frames
 

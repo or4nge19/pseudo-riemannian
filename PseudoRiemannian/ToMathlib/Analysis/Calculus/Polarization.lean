@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Analysis.Analytic.IteratedFDeriv
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Multilinear.Curry
+public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Multilinear.FiniteDimension
 
 /-!
 # Polarization of symmetric multilinear forms
@@ -31,35 +32,7 @@ open scoped Topology
 
 namespace MultilinearMap
 
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {n : ℕ}
-
-/-- Multilinear maps on finite-dimensional normed spaces over a complete field are
-continuous, by successive currying. -/
-theorem continuous_of_finiteDimensional [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
-    (T : (Fin n → E) →ₘₗ[𝕜] F) : Continuous T := by
-  induction n with
-  | zero =>
-    have h : ⇑T = fun _ ↦ T 0 := funext fun v ↦ congrArg T (Subsingleton.elim v 0)
-    rw [h]
-    exact continuous_const
-  | succ n ih =>
-    let L : E →ₗ[𝕜] E [×n]→L[𝕜] F :=
-      { toFun := fun x ↦ ⟨T.curryLeft x, ih _⟩
-        map_add' := fun x y ↦ by
-          ext v
-          exact DFunLike.congr_fun (map_add T.curryLeft x y) v
-        map_smul' := fun c x ↦ by
-          ext v
-          exact DFunLike.congr_fun (map_smul T.curryLeft c x) v }
-    let U : E [×n + 1]→L[𝕜] F :=
-      ContinuousLinearMap.uncurryLeft (Ei := fun _ ↦ E) L.toContinuousLinearMap
-    have hu : ⇑T = ⇑U := by
-      funext v
-      exact congrArg T (Fin.cons_self_tail v).symm
-    rw [hu]
-    exact U.cont
+variable {n : ℕ}
 
 section Algebra
 

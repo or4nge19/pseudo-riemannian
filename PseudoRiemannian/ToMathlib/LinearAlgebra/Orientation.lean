@@ -35,6 +35,11 @@ orientation of `E` and a transverse vector induce an orientation of a hyperplane
   `ker ℓ` with `finrank E = finrank E₁ + 1`, the frames `(n, L ∘ w)` define an orientation of
   `E₁`.
 * `AlternatingMap.apply_comp_eq_det_mul`: a top-degree scalar alternating map scales by `det L`.
+* `Orientation.map_trans`, `Orientation.map_reindex`, `Orientation.reindex_trans`: transport and
+  reindexing of orientations compose; `Orientation.map_eq_ite`: transport along an automorphism
+  is by the sign of its determinant.
+* `Orientation.reindex_finCongr_map_refl`, `Orientation.reindex_finCongr_map_trans`: transporting
+  an orientation of index `Fin (finrank R M)` along linear equivalences is functorial.
 
 ## Implementation notes
 
@@ -211,3 +216,77 @@ theorem Orientation.exists_frameSign_eq_frameSign_cons (hk : finrank ℝ E = k +
 end Hyperplane
 
 end Real
+
+section Linear
+
+section Semiring
+
+variable {R M N P : Type*} [CommSemiring R] [PartialOrder R] [IsStrictOrderedRing R]
+  [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [AddCommMonoid P] [Module R P]
+  {ι : Type*}
+
+/-- Transport of orientations along a composite is the composite of the transports. -/
+theorem Orientation.map_trans (f : M ≃ₗ[R] N) (g : N ≃ₗ[R] P) (x : Orientation R M ι) :
+    Orientation.map ι (f.trans g) x = Orientation.map ι g (Orientation.map ι f x) := by
+  induction x using Module.Ray.ind with
+  | h v hv => rw [Orientation.map_apply, Orientation.map_apply, Orientation.map_apply]; rfl
+
+/-- Transport of orientations commutes with reindexing. -/
+theorem Orientation.map_reindex {ι' : Type*} (L : M ≃ₗ[R] N) (f : ι ≃ ι')
+    (x : Orientation R M ι) :
+    Orientation.map ι' L (Orientation.reindex R M f x) =
+      Orientation.reindex R N f (Orientation.map ι L x) := by
+  induction x using Module.Ray.ind with
+  | h v hv => rw [Orientation.reindex_apply, Orientation.map_apply, Orientation.map_apply,
+      Orientation.reindex_apply]; rfl
+
+/-- Reindexing orientations along a composite is the composite of the reindexings. -/
+theorem Orientation.reindex_trans {ι' ι'' : Type*} (f : ι ≃ ι') (f' : ι' ≃ ι'')
+    (x : Orientation R M ι) :
+    Orientation.reindex R M (f.trans f') x =
+      Orientation.reindex R M f' (Orientation.reindex R M f x) := by
+  induction x using Module.Ray.ind with
+  | h v hv =>
+    rw [Orientation.reindex_apply, Orientation.reindex_apply, Orientation.reindex_apply]; rfl
+
+end Semiring
+
+variable {R M : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] [AddCommGroup M]
+  [Module R M] {ι : Type*}
+
+/-- Transport along an automorphism keeps an orientation when the determinant is positive and
+reverses it otherwise, in the degree of the dimension. -/
+theorem Orientation.map_eq_ite [Fintype ι] [FiniteDimensional R M] (x : Orientation R M ι)
+    (f : M ≃ₗ[R] M) (h : Fintype.card ι = finrank R M) :
+    Orientation.map ι f x = if 0 < LinearMap.det (f : M →ₗ[R] M) then x else -x := by
+  split_ifs with hf
+  · exact (x.map_eq_iff_det_pos f h).2 hf
+  · exact (x.map_eq_neg_iff_det_neg f h).2
+      ((not_lt.1 hf).lt_of_ne (LinearEquiv.isUnit_det' f).ne_zero)
+
+end Linear
+
+section Transport
+
+variable {R M₁ M₂ M₃ : Type*} [CommRing R] [PartialOrder R] [IsStrictOrderedRing R]
+  [AddCommGroup M₁] [Module R M₁] [AddCommGroup M₂] [Module R M₂] [AddCommGroup M₃] [Module R M₃]
+
+/-- An orientation of index `Fin (finrank R M)` transported along the identity is itself. -/
+theorem Orientation.reindex_finCongr_map_refl (o : Orientation R M₁ (Fin (finrank R M₁))) :
+    Orientation.reindex R M₁ (finCongr (LinearEquiv.refl R M₁).finrank_eq)
+      (Orientation.map _ (LinearEquiv.refl R M₁) o) = o := by
+  rw [finCongr_refl, Orientation.reindex_refl, Equiv.refl_apply]
+  exact DFunLike.congr_fun (Orientation.map_refl (ι := Fin (finrank R M₁)) (R := R) (M := M₁)) o
+
+/-- An orientation of index `Fin (finrank R M)` transported along a composite is the composite of
+the two transports. -/
+theorem Orientation.reindex_finCongr_map_trans (e₁ : M₁ ≃ₗ[R] M₂) (e₂ : M₂ ≃ₗ[R] M₃)
+    (o : Orientation R M₁ (Fin (finrank R M₁))) :
+    Orientation.reindex R M₃ (finCongr (e₁.trans e₂).finrank_eq)
+        (Orientation.map _ (e₁.trans e₂) o) =
+      Orientation.reindex R M₃ (finCongr e₂.finrank_eq) (Orientation.map _ e₂
+        (Orientation.reindex R M₂ (finCongr e₁.finrank_eq) (Orientation.map _ e₁ o))) := by
+  rw [Orientation.map_reindex, ← Orientation.reindex_trans, Orientation.map_trans]
+  rfl
+
+end Transport
