@@ -247,6 +247,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Inte
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.LieDeriv
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.OpenSubset
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Orientation
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.OrientationQuotient
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Polyhedral
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Pullback
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Stokes

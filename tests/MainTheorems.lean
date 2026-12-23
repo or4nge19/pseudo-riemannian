@@ -379,6 +379,26 @@ removed fails here, so a change of this file is a change of what the library pro
 #guard_msgs (drop info) in
 #check @DifferentialForm.lieDeriv_interiorProduct
 
+/-! ### `ToMathlib.Geometry.Manifold.DifferentialForm.OrientationQuotient` -/
+
+#guard_msgs (drop info) in
+#check @VectorBundleOrientation.comap_comp
+
+#guard_msgs (drop info) in
+#check @VectorBundleOrientation.exists_comap_eq_iff
+
+#guard_msgs (drop info) in
+#check @VectorBundleOrientation.nonempty_iff_exists_comap_eq_of_deck
+
+#guard_msgs (drop info) in
+#check @VectorBundleOrientation.isEmpty_of_comp_eq
+
+#guard_msgs (drop info) in
+#check @MulAction.nonempty_orientation_quotient_iff
+
+#guard_msgs (drop info) in
+#check @AddAction.nonempty_orientation_quotient_iff
+
 /-! ### `ToMathlib.Geometry.Manifold.DifferentialForm.Stokes` -/
 
 #guard_msgs (drop info) in
