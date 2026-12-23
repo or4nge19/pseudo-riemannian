@@ -258,6 +258,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Volu
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.ZeroForm
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.HasGroupoid
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.HasGroupoid.MaximalAtlas
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.MoebiusBand
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Pseudosphere
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Quotient
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Instances.Real

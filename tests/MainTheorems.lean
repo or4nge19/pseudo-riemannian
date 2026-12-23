@@ -451,6 +451,20 @@ removed fails here, so a change of this file is a change of what the library pro
 #guard_msgs (drop info) in
 #check @DifferentialForm.eq_zero_of_extDerivₗ_eq_zero_of_hasCompactSupport
 
+/-! ### `ToMathlib.Geometry.Manifold.Instances.MoebiusBand` -/
+
+#guard_msgs (drop info) in
+#check @AffineIsometryEquiv.isEmpty_orientation_quotient
+
+#guard_msgs (drop info) in
+#check @MoebiusBand.isEmpty_orientation
+
+#guard_msgs (drop info) in
+#check @MoebiusBand.densityIntegral_twistedExtDeriv_eq_zero
+
+#guard_msgs (drop info) in
+#check @MoebiusBand.densityIntegral_twistedExtDeriv_hodgeStar
+
 /-! ### `ToMathlib.Geometry.Manifold.IntegralCurve.Escape` -/
 
 #guard_msgs (drop info) in
