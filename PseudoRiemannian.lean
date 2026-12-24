@@ -32,6 +32,7 @@ public import PseudoRiemannian.JT.TimeOrientation
 public import PseudoRiemannian.Mechanics.CanonicalSymplectic
 public import PseudoRiemannian.Mechanics.EulerLagrange
 public import PseudoRiemannian.Mechanics.Hamiltonian
+public import PseudoRiemannian.Mechanics.HamiltonianField
 public import PseudoRiemannian.Mechanics.Legendre
 public import PseudoRiemannian.Mechanics.Momentum
 public import PseudoRiemannian.Mechanics.Symplectic
@@ -468,6 +469,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Riemannian.Length
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.SmoothSectionPrereqs
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContMDiffSection.Module
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContMDiffSection.OfLE
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap.Wedge
@@ -573,6 +575,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.Pairing
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Add
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Flat
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Musical
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Pullback
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Sharp
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Wick

@@ -45,9 +45,10 @@ the form induces no instance on any fibre. The two nondegeneracies differ alread
 `E × E^*` with `Ω((v, β), (w, γ)) = γ(v) - β(w)`, the model of `-dθ` on `T^*E`: `Ω♭` is injective
 whenever `E^*` separates points and surjective exactly when `E` is reflexive. Strong
 nondegeneracy asks `ContinuousLinearMap.IsInvertible` rather than bijectivity, since a bounded
-bijection of normed spaces need not have a bounded inverse. No musical isomorphism is defined:
-`Ω♭` at `x` is `ContinuousAlternatingMap.curryLeft (Ω x)`, from which
-`DifferentialForm.interiorProduct` is built.
+bijection of normed spaces need not have a bounded inverse. `Ω♭` is the bundle morphism
+`DifferentialForm.flat Ω`, `x ↦ ContinuousAlternatingMap.curryLeft (Ω x)`, whose action on vector
+fields is `DifferentialForm.interiorProduct`; for strongly nondegenerate `Ω` it is the musical
+isomorphism `DifferentialForm.IsStronglyNondegenerate.flatEquiv` (`Mechanics.HamiltonianField`).
 
 The closedness conjunct is an equation on the unbundled `DifferentialForm.extDeriv`, so the
 predicate carries no second regularity index and no manifold class beyond `C¹`. The regularity

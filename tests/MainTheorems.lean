@@ -60,6 +60,23 @@ removed fails here, so a change of this file is a change of what the library pro
 #guard_msgs (drop info) in
 #check @DifferentialForm.IsHamiltonian.lieDeriv_eq_zero_iff
 
+/-! ### `Mechanics.HamiltonianField` -/
+
+#guard_msgs (drop info) in
+#check @DifferentialForm.IsStronglyNondegenerate.isHamiltonian_iff
+
+#guard_msgs (drop info) in
+#check @DifferentialForm.existsUnique_isHamiltonian_of_isNondegenerate
+
+#guard_msgs (drop info) in
+#check @DifferentialForm.IsStronglyNondegenerate.pullback
+
+#guard_msgs (drop info) in
+#check @DifferentialForm.IsStronglyNondegenerate.mfderiv_hamiltonianVectorField_pullback
+
+#guard_msgs (drop info) in
+#check @DifferentialForm.mfderiv_hamiltonianVectorField_of_mem_symplectomorphismGroup
+
 /-! ### `Mechanics.Legendre` -/
 
 #guard_msgs (drop info) in
@@ -396,6 +413,14 @@ removed fails here, so a change of this file is a change of what the library pro
 #guard_msgs (drop info) in
 #check @DifferentialForm.eq_zero_of_rank_lt
 
+/-! ### `ToMathlib.Geometry.Manifold.DifferentialForm.InteriorProduct` -/
+
+#guard_msgs (drop info) in
+#check @DifferentialForm.contMDiffAt_curryLeft_hom
+
+#guard_msgs (drop info) in
+#check @DifferentialForm.interiorProduct_eq_clmApply
+
 /-! ### `ToMathlib.Geometry.Manifold.DifferentialForm.LieDeriv` -/
 
 #guard_msgs (drop info) in
@@ -672,6 +697,17 @@ removed fails here, so a change of this file is a change of what the library pro
 #guard_msgs (drop info) in
 #check @MDifferentiableAt.clm_comp_bundle
 
+/-! ### `ToMathlib.Geometry.Manifold.VectorBundle.HomSection` -/
+
+#guard_msgs (drop info) in
+#check @ContMDiffSection.clmApplyEquiv_symm
+
+#guard_msgs (drop info) in
+#check @ContMDiffSection.clmApplyEquiv_clmComp
+
+#guard_msgs (drop info) in
+#check @VectorBundle.isInvertible_of_bijective
+
 /-! ### `ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian` -/
 
 #guard_msgs (drop info) in
@@ -679,6 +715,11 @@ removed fails here, so a change of this file is a change of what the library pro
 
 #guard_msgs (drop info) in
 #check @IsContMDiffRiemannianBundle.toIsContMDiffPseudoRiemannianBundle
+
+/-! ### `ToMathlib.Geometry.Manifold.VectorBundle.PseudoRiemannian.Musical` -/
+
+#guard_msgs (drop info) in
+#check @Bundle.clmApplyEquiv_pseudoInnerSL_symm_apply
 
 /-! ### `ToMathlib.LinearAlgebra.Alternating.Expansion` -/
 
