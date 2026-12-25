@@ -7,12 +7,13 @@ module
 
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.DensityNaturality
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Inclusion
+public import PseudoRiemannian.ToMathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # Locality of the density integral
 
 The density integral of a density `ρ` on `M` only sees the support of `ρ`. This file computes it
-on an open subset containing the support, and in a single chart of the maximal atlas.
+on an open subset containing the support, and through countably many charts of the maximal atlas.
 
 ## Main statements
 
@@ -24,12 +25,17 @@ on an open subset containing the support, and in a single chart of the maximal a
   `MeasureTheory.integral_subtype`.
   `DifferentialForm.densityIntegrable_orientedDensity_subtype_iff_and_densityIntegral_subtype` is
   the statement for top forms against an orientation.
-* `Manifold.densityIntegral_eq_setIntegral_of_mem_maximalAtlas`: a density supported in the source
-  of a chart `e` of the maximal atlas integrates over `(e.extend I).target` as its value on the
-  chart frame of any basis `b`, against `b.addHaar`.
-  `Manifold.densityIntegral_eq_sum_setIntegral_of_mem_maximalAtlas` does the same through finitely
+* `Manifold.densityIntegrable_iff_and_hasSum_densityIntegral_ite`: countable additivity. For sets
+  measurable in every chart, meeting pairwise and leaving the support in sets Haar-null in every
+  chart, a density is integrable iff its restrictions are, with summable integrals of norms, and
+  its integral is the sum of theirs.
+* `Manifold.densityIntegrable_iff_and_hasSum_of_mem_maximalAtlas`: the same, each piece inside the
+  source of a chart `e i` of the maximal atlas and read there on the chart frames of any basis `b`,
+  against `b.addHaar`. `Manifold.densityIntegrable_ite_iff_and_eq_setIntegral_of_mem_maximalAtlas`
+  is one piece, `Manifold.densityIntegral_eq_setIntegral_of_mem_maximalAtlas` one chart.
+  `Manifold.densityIntegral_eq_sum_setIntegral_of_mem_maximalAtlas` reads a density through finitely
   many charts and weights, and `DifferentialForm.densityIntegral_orientedDensity_eq_sum_setIntegral`
-  for an oriented top form on positively oriented charts.
+  an oriented top form on positively oriented charts.
 * `Manifold.DensityIntegrable.ite`: an integrable density restricted to a set measurable in every
   chart is integrable.
 * `Manifold.DensityIntegrable.subtype`: an integrable density restricts to every open subset;
@@ -42,8 +48,10 @@ The integral is read on a chosen chart partition, and is independent of the choi
 partition of `U` is carried to `M` by the inclusion (`Manifold.IsChartPartition.image_subtypeVal`);
 conversely the pieces of a chart partition of `M` inside `U` are Lindelöf and are re-cut by
 countably many charts of `U` (`Manifold.IsChartPartition.exists_subtype`). No separation or
-countability is asked of `M` or `U`. The single-chart formula is naturality along the inverse
-chart, a partial diffeomorphism (`Manifold.densityIntegral_comp_partialDiffeomorph_of_subset`). A
+countability is asked of `M` or `U`. A piece in one chart is read through naturality along the
+inverse chart, a partial diffeomorphism (`Manifold.densityIntegrable_comp_partialDiffeomorph_iff`).
+Countable additivity cuts the pieces of a chart partition of the support by the sets, and exchanges
+the two sums (`MeasureTheory.integrableOn_iff_and_hasSum_setIntegral_of_ae_sdiff_eq_zero`). A
 dominating density on `M` is restricted to `U` before it is read on `U`
 (`Manifold.DensityIntegrable.ite`).
 
@@ -449,6 +457,113 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 open MeasureTheory Function
 
+/-- A set inside the source of a chart `e` of the maximal atlas, measurable in `e`, is measurable
+in every chart. -/
+theorem Manifold.measurableSet_extChartAt_target_inter_of_mem_maximalAtlas
+    {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I 1 M) {P : Set M}
+    (hP : P ⊆ e.source) (hm : MeasurableSet ((e.extend I).target ∩ (e.extend I).symm ⁻¹' P))
+    (x : M) : MeasurableSet ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' P) := by
+  have h : MeasurableSet ((extChartAt I x).target ∩
+      (extChartAt I x).symm ⁻¹' (e.source ∩ e ⁻¹' (e.target ∩ e.symm ⁻¹' P))) :=
+    Manifold.measurableSet_extChartAt_target_inter_source_inter_preimage (y := chartAt H x x)
+      ({ toPartialEquiv := e.toPartialEquiv, open_source := e.open_source
+         open_target := e.open_target, contMDiffOn_toFun := contMDiffOn_of_mem_maximalAtlas he
+         contMDiffOn_invFun := contMDiffOn_symm_of_mem_maximalAtlas he } :
+        PartialDiffeomorph I I M H 1)
+      (by simp [chartAt_self_eq]) (by
+        convert hm using 1
+        ext z
+        simp only [extChartAt_target, extChartAt_coe_symm, chartAt_self_eq, e.extend_target,
+          e.extend_coe_symm, mem_inter_iff, mem_preimage, comp_apply]
+        simp
+        tauto) x
+  rwa [e.source_inter_preimage_target_inter, e.source_inter_preimage_inv_preimage,
+    inter_eq_right.2 hP] at h
+
+open Classical in
+/-- **A piece in one chart of the maximal atlas**: for `P` inside the source of a chart `e` of
+the maximal atlas and measurable in `e`, the restriction of `ρ` to `P` is integrable iff the
+values of `ρ` on the chart frames of a basis `b` are integrable on the reading of `P` against
+`b.addHaar`, and its integral is theirs. -/
+theorem Manifold.densityIntegrable_ite_iff_and_eq_setIntegral_of_mem_maximalAtlas
+    [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n))
+    {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I 1 M) {P : Set M}
+    (hP : P ⊆ e.source) (hm : MeasurableSet ((e.extend I).target ∩ (e.extend I).symm ⁻¹' P))
+    (b : Module.Basis (Fin n) ℝ E) :
+    (Manifold.DensityIntegrable I (fun x ↦ if x ∈ P then ρ x else 0) ↔
+      IntegrableOn (fun y ↦ ρ ((e.extend I).symm y)
+        (⇑(fderivWithin ℝ (extChartAt I ((e.extend I).symm y) ∘ (e.extend I).symm) (range I) y) ∘
+          ⇑b)) ((e.extend I).target ∩ (e.extend I).symm ⁻¹' P) b.addHaar) ∧
+    Manifold.densityIntegral I (fun x ↦ if x ∈ P then ρ x else 0) =
+      ∫ y in (e.extend I).target ∩ (e.extend I).symm ⁻¹' P, ρ ((e.extend I).symm y)
+        (⇑(fderivWithin ℝ (extChartAt I ((e.extend I).symm y) ∘ (e.extend I).symm) (range I) y) ∘
+          ⇑b) ∂b.addHaar := by
+  -- read on the model through the inverse chart, a partial diffeomorphism
+  set Φ : PartialDiffeomorph I I H M 1 :=
+    { toPartialEquiv := e.symm.toPartialEquiv
+      open_source := e.open_target
+      open_target := e.open_source
+      contMDiffOn_toFun := contMDiffOn_symm_of_mem_maximalAtlas he
+      contMDiffOn_invFun := contMDiffOn_of_mem_maximalAtlas he }
+  set σ : Π z : H, Module.AbsDensity ℝ (TangentSpace I z) W (Fin n) := fun z ↦
+    if z ∈ Φ.source then ((if Φ z ∈ P then ρ (Φ z) else 0)).comap (mfderiv I I Φ z).toLinearMap
+    else 0
+  have hs : {x | (if x ∈ P then ρ x else 0) ≠ 0} ⊆ Φ.target := fun x hx ↦
+    hP (of_not_not fun h ↦ hx (ite_eq_right h))
+  have hr : MeasurableSet (range I) := I.isClosed_range.measurableSet
+  have hTr : (e.extend I).target ∩ (e.extend I).symm ⁻¹' P ⊆ range I :=
+    inter_subset_left.trans e.extend_target_subset_range
+  have h0 : ∀ y ∈ range I \ ((e.extend I).target ∩ (e.extend I).symm ⁻¹' P),
+      σ (I.symm y) b = 0 := fun y hy ↦ by
+    by_cases h : I.symm y ∈ Φ.source
+    · have hyP : Φ (I.symm y) ∉ P := fun h' ↦ hy.2 ⟨by rw [e.extend_target]; exact ⟨h, hy.1⟩, h'⟩
+      exact (DFunLike.congr_fun (ite_eq_left h) _).trans ((Module.Density.comap_apply _ _ _).trans
+        ((DFunLike.congr_fun (ite_eq_right hyP) _).trans (Module.Density.zero_apply _)))
+    · exact (DFunLike.congr_fun (ite_eq_right h) _).trans (Module.Density.zero_apply _)
+  have hT : ∀ y ∈ (e.extend I).target ∩ (e.extend I).symm ⁻¹' P, σ (I.symm y) b =
+      ρ ((e.extend I).symm y) (⇑(fderivWithin ℝ (extChartAt I ((e.extend I).symm y) ∘
+        (e.extend I).symm) (range I) y) ∘ ⇑b) := fun y hy ↦ by
+    have hy1 := hy.1
+    rw [e.extend_target] at hy1
+    refine ((DFunLike.congr_fun (ite_eq_left hy1.1) _).trans
+      ((Module.Density.comap_apply _ _ _).trans (DFunLike.congr_fun (ite_eq_left hy.2) _))).trans ?_
+    rw [ContinuousLinearMap.coe_coe, (Φ.mdifferentiableAt one_ne_zero hy1.1).mfderiv,
+      extChartAt_self_apply, I.right_inv hy1.2]
+    rfl
+  have hc : Manifold.chartDensity I σ (I.symm 0) = fun y ↦
+      σ (I.symm y) (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) := funext fun y ↦ by
+    unfold Manifold.chartDensity
+    exact congrArg ⇑(σ (I.symm y)) (funext fun i ↦
+      tangentCoordChange_self (I := I) (mem_extChartAt_source (I.symm y)))
+  have htr : (extChartAt I (I.symm 0)).target = range I := by simp [chartAt_self_eq]
+  refine ⟨?_, ?_⟩
+  · have hρP : (fun y ↦ if y ∈ Φ.target then (if y ∈ P then ρ y else 0) else 0) =
+        fun x ↦ if x ∈ P then ρ x else 0 := funext fun y ↦ by
+      by_cases hy : y ∈ Φ.target
+      · exact ite_eq_left hy
+      · rw [ite_eq_right hy]; exact (of_not_not fun h ↦ hy (hs h)).symm
+    have h1 := Manifold.densityIntegrable_comp_partialDiffeomorph_iff one_ne_zero Φ
+      (ρ := fun x ↦ if x ∈ P then ρ x else 0)
+    rw [hρP] at h1
+    rw [← h1, Manifold.densityIntegrable_iff I (s := {I.symm 0}) (P := fun _ ↦ univ)
+      ⟨countable_singleton _, fun z _ ↦ by simpa [chartAt_self_eq] using hr,
+        fun z _ ↦ by simp [chartAt_self_eq], pairwiseDisjoint_singleton _ _, fun z ↦ by simp⟩,
+      and_iff_left Summable.of_finite]
+    simp only [forall_mem_singleton, preimage_univ, inter_univ, htr]
+    rw [hc]
+    exact (Module.Basis.integrableOn_addHaar_iff_of_abs_det (ρ := fun y ↦ σ (I.symm y)) b
+      (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) _).trans
+      ⟨fun h ↦ (h.mono_set hTr).congr_fun hT hm,
+        fun h ↦ (h.congr_fun (fun y hy ↦ (hT y hy).symm) hm).of_forall_sdiff_eq_zero hr h0⟩
+  · rw [← Manifold.densityIntegral_comp_partialDiffeomorph_of_subset one_ne_zero Φ hs,
+      Manifold.densityIntegral_eq_setIntegral I (x₀ := I.symm 0)
+        fun z _ ↦ by simp [chartAt_self_eq], htr, hc]
+    exact (Module.Basis.setIntegral_addHaar_eq_of_abs_det (ρ := fun y ↦ σ (I.symm y)) b
+      (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) _).trans
+      ((setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hr hTr h0).trans
+        (setIntegral_congr_fun hm hT))
+
 /-- **The density integral in one chart of the maximal atlas**: a density supported in the source
 of a chart `e` of the maximal atlas integrates over the chart target as its value on the chart
 frame of any basis `b`, against `b.addHaar`. -/
@@ -461,51 +576,235 @@ theorem Manifold.densityIntegral_eq_setIntegral_of_mem_maximalAtlas [IsManifold 
         (⇑(fderivWithin ℝ (extChartAt I ((e.extend I).symm y) ∘ (e.extend I).symm) (range I) y) ∘
           ⇑b) ∂b.addHaar := by
   classical
-  rcases isEmpty_or_nonempty M with hM | ⟨⟨x⟩⟩
-  · rw [Manifold.densityIntegral_of_isEmpty, e.extend_target_eq_image_source,
-      eq_empty_of_isEmpty e.source, image_empty, Measure.restrict_empty, integral_zero_measure]
-  set Φ : PartialDiffeomorph I I H M 1 :=
-    { toPartialEquiv := e.symm.toPartialEquiv
-      open_source := e.open_target
-      open_target := e.open_source
-      contMDiffOn_toFun := contMDiffOn_symm_of_mem_maximalAtlas he
-      contMDiffOn_invFun := contMDiffOn_of_mem_maximalAtlas he }
-  set σ : Π z : H, Module.AbsDensity ℝ (TangentSpace I z) W (Fin n) :=
-    fun z ↦ if z ∈ Φ.source then (ρ (Φ z)).comap (mfderiv I I Φ z).toLinearMap else 0
-  calc Manifold.densityIntegral I ρ = Manifold.densityIntegral I σ :=
-        (Manifold.densityIntegral_comp_partialDiffeomorph_of_subset one_ne_zero Φ hs).symm
-    _ = ∫ y in (extChartAt I (chartAt H x x)).target,
-          Manifold.chartDensity I σ (chartAt H x x) y
-            ∂(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar :=
-        Manifold.densityIntegral_eq_setIntegral I fun z _ ↦ by simp [chartAt_self_eq]
-    _ = ∫ y in range I, σ (I.symm y) (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))
-            ∂(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar := by
-        rw [(by simp [chartAt_self_eq] : (extChartAt I (chartAt H x x)).target = range I)]
-        refine setIntegral_congr_fun I.isClosed_range.measurableSet fun y _ ↦ ?_
-        unfold Manifold.chartDensity
-        exact congrArg ⇑(σ (I.symm y)) (funext fun i ↦
-          tangentCoordChange_self (I := I) (mem_extChartAt_source (I.symm y)))
-    _ = ∫ y in (e.extend I).target, σ (I.symm y)
-            (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))
-            ∂(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar :=
-        (setIntegral_eq_of_subset_of_forall_sdiff_eq_zero I.isClosed_range.measurableSet
-          (f := fun y ↦ σ (I.symm y) (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)))
-          e.extend_target_subset_range fun y hy ↦ (DFunLike.congr_fun (ite_eq_right fun h ↦ hy.2 (by
-            rw [e.extend_target]
-            exact ⟨h, hy.1⟩)) _).trans (Module.Density.zero_apply _))
-    _ = ∫ y in (e.extend I).target, σ (I.symm y) b ∂b.addHaar :=
-        (Module.Basis.setIntegral_addHaar_eq_of_abs_det (ρ := fun y ↦ σ (I.symm y)) _ b _).symm
-    _ = _ := by
-        refine setIntegral_congr_fun (by
-          rw [e.extend_target]
-          exact (e.open_target.preimage I.continuous_symm).measurableSet.inter
-            I.isClosed_range.measurableSet) fun y hy ↦ ?_
-        rw [e.extend_target] at hy
-        refine ((DFunLike.congr_fun (ite_eq_left hy.1) _).trans
-          (Module.Density.comap_apply _ _ _)).trans ?_
-        rw [ContinuousLinearMap.coe_coe, (Φ.mdifferentiableAt one_ne_zero hy.1).mfderiv,
-          extChartAt_self_apply, I.right_inv hy.2]
-        rfl
+  have ht : (e.extend I).target ∩ (e.extend I).symm ⁻¹' e.source = (e.extend I).target :=
+    inter_eq_left.2 fun y hy ↦ by
+      rw [mem_preimage, ← e.extend_source (I := I)]
+      exact (e.extend I).map_target hy
+  have h := (Manifold.densityIntegrable_ite_iff_and_eq_setIntegral_of_mem_maximalAtlas I ρ he
+    subset_rfl (by
+      rw [ht, e.extend_target]
+      exact (e.open_target.preimage I.continuous_symm).measurableSet.inter
+        I.isClosed_range.measurableSet) b).2
+  have hρ : (fun x ↦ if x ∈ e.source then ρ x else 0) = ρ := funext fun x ↦ by
+    by_cases hx : x ∈ e.source
+    · exact ite_eq_left hx
+    · rw [ite_eq_right hx]; exact (of_not_not fun h ↦ hx (hs h)).symm
+  rwa [ht, hρ] at h
+
+open Classical in
+/-- **Countable additivity of the density integral**: for sets `V i` measurable in every chart,
+pairwise meeting in sets Haar-null in every chart and covering the support of `ρ` up to such a
+set, `ρ` is integrable iff its restrictions to the `V i` are, with summable integrals of norms,
+and its integral is then the sum of theirs. -/
+theorem Manifold.densityIntegrable_iff_and_hasSum_densityIntegral_ite [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)] {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+    {ι : Type*} [Countable ι] {V : ι → Set M}
+    (hV : ∀ i x, MeasurableSet ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' V i))
+    (hd : Pairwise fun i j ↦ ∀ x,
+      Measure.addHaar ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' (V i ∩ V j)) = 0)
+    (hcov : ∀ x, Measure.addHaar ((extChartAt I x).target ∩
+      (extChartAt I x).symm ⁻¹' ({x | ρ x ≠ 0} \ ⋃ i, V i)) = 0) :
+    (Manifold.DensityIntegrable I ρ ↔
+      (∀ i, Manifold.DensityIntegrable I fun x ↦ if x ∈ V i then ρ x else 0) ∧
+        Summable fun i ↦
+          Manifold.densityIntegral I fun x ↦ if x ∈ V i then (ρ x).normDensity else 0) ∧
+      (Manifold.DensityIntegrable I ρ → HasSum
+        (fun i ↦ Manifold.densityIntegral I fun x ↦ if x ∈ V i then ρ x else 0)
+        (Manifold.densityIntegral I ρ)) := by
+  by_cases hB : (∀ i, Manifold.DensityIntegrable I fun x ↦ if x ∈ V i then ρ x else 0) ∨
+    Manifold.DensityIntegrable I ρ
+  swap
+  · exact ⟨iff_of_false (not_or.1 hB).2 fun h ↦ (not_or.1 hB).1 h.1,
+      fun h ↦ absurd h (not_or.1 hB).2⟩
+  -- a chart partition of the support: from the restrictions, cut again into one piece per centre
+  obtain ⟨s, R, hR⟩ : ∃ s R, Manifold.IsChartPartition I s R {x | ρ x ≠ 0} := by
+    rcases hB with hB | ⟨⟨s, R⟩, hR, -⟩
+    swap
+    · exact ⟨s, R, hR⟩
+    obtain ⟨R, hR, -⟩ := Manifold.exists_isChartPartition I
+      (countable_iUnion fun i ↦ (hB i).choose_spec.1.1)
+      (S := ⋃ i, ⋃ x ∈ (hB i).choose.1, (hB i).choose.2 x) (fun z hz ↦ by
+        obtain ⟨i, hi⟩ := mem_iUnion.1 hz
+        obtain ⟨x, hx, hzx⟩ := mem_iUnion₂.1 hi
+        exact mem_iUnion₂.2 ⟨x, mem_iUnion.2 ⟨i, hx⟩, (hB i).choose_spec.1.2.2.1 x hx hzx⟩)
+      fun x _ ↦ by
+        rw [preimage_iUnion, inter_iUnion]
+        refine MeasurableSet.iUnion fun i ↦ ?_
+        rw [preimage_iUnion₂, inter_iUnion₂]
+        exact MeasurableSet.biUnion (hB i).choose_spec.1.1 fun y hy ↦
+          Manifold.measurableSet_extChartAt_target_inter I ((hB i).choose_spec.1.2.2.1 y hy)
+            ((hB i).choose_spec.1.2.1 y hy) x
+    refine ⟨_, R, hR.mono I (N := ({x | ρ x ≠ 0} \ ⋃ i, V i) ∪ ⋃ i,
+      ({x | (if x ∈ V i then ρ x else 0) ≠ 0} \ ⋃ x ∈ (hB i).choose.1, (hB i).choose.2 x))
+      (fun z hz ↦ ?_) fun x ↦ ?_⟩
+    · by_cases hzV : z ∈ ⋃ i, V i
+      · obtain ⟨i, hi⟩ := mem_iUnion.1 hzV
+        by_cases hzR : z ∈ ⋃ x ∈ (hB i).choose.1, (hB i).choose.2 x
+        · exact Or.inl (mem_iUnion.2 ⟨i, hzR⟩)
+        · exact Or.inr (Or.inr (mem_iUnion.2 ⟨i, fun h ↦ hz ((ite_eq_left hi).symm.trans h), hzR⟩))
+      · exact Or.inr (Or.inl ⟨hz, hzV⟩)
+    · rw [preimage_union, inter_union_distrib_left, preimage_iUnion, inter_iUnion]
+      exact measure_union_null (hcov x)
+        (measure_iUnion_null fun i ↦ (hB i).choose_spec.1.2.2.2.2 x)
+  have : Countable s := hR.1.to_subtype
+  set μ := (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar
+  set g := Manifold.chartDensity I ρ
+  set A : M → Set E := fun x ↦ (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' R x
+  set B : M → ι → Set E := fun x i ↦
+    (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' (R x ∩ V i)
+  set ρi : ι → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n) :=
+    fun i x ↦ if x ∈ V i then ρ x else 0
+  set νi : ι → Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n) :=
+    fun i x ↦ if x ∈ V i then (ρ x).normDensity else 0
+  have hB : ∀ x ∈ s, ∀ i, MeasurableSet ((extChartAt I x).target ∩
+      (extChartAt I x).symm ⁻¹' (R x ∩ V i)) := fun x hx i ↦ by
+    rw [preimage_inter, inter_inter_distrib_left]
+    exact (hR.2.1 x hx).inter (hV i x)
+  -- the pieces `R x ∩ V i` cut the restrictions of `ρ` and of its norm to `V i`
+  have hRi : ∀ i, ({x | ρ x ≠ 0} ∩ V i) \ ⋃ x ∈ s, (R x ∩ V i) ⊆ {x | ρ x ≠ 0} \ ⋃ x ∈ s, R x :=
+    fun i z hz ↦ ⟨hz.1.1, fun h ↦
+      hz.2 ((iUnion₂_inter (fun x (_ : x ∈ s) ↦ R x) (V i)).subset ⟨h, hz.1.2⟩)⟩
+  have hPi : ∀ i, Manifold.IsChartPartition I s (fun x ↦ R x ∩ V i) ({x | ρ x ≠ 0} ∩ V i) :=
+    fun i ↦ ⟨hR.1, fun x hx ↦ hB x hx i, fun x hx ↦ inter_subset_left.trans (hR.2.2.1 x hx),
+      hR.2.2.2.1.mono fun _ ↦ inter_subset_left, fun x₀ ↦
+        measure_mono_null (inter_subset_inter_right _ (preimage_mono (hRi i))) (hR.2.2.2.2 x₀)⟩
+  have hρi : ∀ i, Manifold.IsChartPartition I s (fun x ↦ R x ∩ V i) {x | ρi i x ≠ 0} ∧
+      Manifold.IsChartPartition I s (fun x ↦ R x ∩ V i) {x | νi i x ≠ 0} := fun i ↦
+    ⟨(hPi i).mono I (N := ∅) (fun x hx ↦ Or.inl (by
+        by_cases h : x ∈ V i
+        · exact ⟨fun h0 ↦ hx ((ite_eq_left h).trans h0), h⟩
+        · exact absurd (ite_eq_right h) hx)) fun _ ↦ by simp,
+      (hPi i).mono I (N := ∅) (fun x hx ↦ Or.inl (by
+        by_cases h : x ∈ V i
+        · exact ⟨fun h0 ↦ hx ((ite_eq_left h).trans (by rw [h0, Module.Density.normDensity_zero])),
+            h⟩
+        · exact absurd (ite_eq_right h) hx)) fun _ ↦ by simp⟩
+  have hread : ∀ i x y, (extChartAt I x).symm y ∈ V i →
+      Manifold.chartDensity I (ρi i) x y = g x y ∧ Manifold.chartDensity I (νi i) x y = ‖g x y‖ :=
+    fun i x y hy ↦ ⟨DFunLike.congr_fun (ite_eq_left hy) _, DFunLike.congr_fun (ite_eq_left hy) _⟩
+  have hI : ∀ i, Manifold.DensityIntegrable I (ρi i) ↔ (∀ x ∈ s, IntegrableOn (g x) (B x i) μ) ∧
+      Summable fun x : s ↦ ∫ y in B x i, ‖g x y‖ ∂μ :=
+    fun i ↦ (Manifold.densityIntegrable_iff I (hρi i).1).trans (and_congr
+      (forall₂_congr fun x hx ↦ integrableOn_congr_fun (fun y hy ↦ (hread i x y hy.2.2).1)
+        (hB x hx i))
+      (summable_congr fun x ↦ setIntegral_congr_fun (hB x x.2 i) fun y hy ↦
+        congrArg norm (hread i x y hy.2.2).1))
+  have hE : ∀ i, Manifold.DensityIntegrable I (ρi i) →
+      Manifold.densityIntegral I (ρi i) = ∑' x : s, ∫ y in B x i, g x y ∂μ ∧
+        Manifold.densityIntegral I (νi i) = ∑' x : s, ∫ y in B x i, ‖g x y‖ ∂μ :=
+    fun i hi ↦ ⟨(Manifold.densityIntegral_eq_tsum I hi (hρi i).1).trans (tsum_congr fun x ↦
+        setIntegral_congr_fun (hB x x.2 i) fun y hy ↦ (hread i x y hy.2.2).1),
+      (Manifold.densityIntegral_eq_tsum I ((Manifold.densityIntegrable_iff I (hρi i).2).2
+        ⟨fun x hx ↦ IntegrableOn.congr_fun (((hI i).1 hi).1 x hx).norm
+          (fun y hy ↦ (hread i x y hy.2.2).2.symm) (hB x hx i),
+        ((hI i).1 hi).2.congr fun x ↦ setIntegral_congr_fun (hB x x.2 i) fun y hy ↦
+          ((congrArg norm (hread i x y hy.2.2).2).trans (norm_norm _)).symm⟩)
+        (hρi i).2).trans (tsum_congr fun x ↦ setIntegral_congr_fun (hB x x.2 i) fun y hy ↦
+          (hread i x y hy.2.2).2)⟩
+  -- in the chart at a centre `x`, the piece `R x` is cut by the `V i`
+  have h0 : ∀ x ∈ s, ∀ᵐ y ∂μ, y ∈ A x \ ⋃ i, B x i → g x y = 0 := fun x _ ↦ by
+    filter_upwards [measure_eq_zero_iff_ae_notMem.1
+      (Measure.absolutelyContinuous_isAddHaarMeasure μ Measure.addHaar (hcov x))] with y hy hyA
+    by_contra hne
+    refine hy ⟨hyA.1.1, fun h0 ↦ hne ((DFunLike.congr_fun h0 _).trans
+      (Module.Density.zero_apply _)), fun hU ↦ hyA.2 ?_⟩
+    obtain ⟨i, hi⟩ := mem_iUnion.1 hU
+    exact mem_iUnion.2 ⟨i, hyA.1.1, hyA.1.2, hi⟩
+  have hd' : ∀ x, Pairwise (AEDisjoint μ on B x) := fun x i j hij ↦ measure_mono_null
+    (fun y (hy : y ∈ B x i ∩ B x j) ↦ (⟨hy.1.1, hy.1.2.2, hy.2.2.2⟩ : y ∈
+      (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' (V i ∩ V j)))
+    (Measure.absolutelyContinuous_isAddHaarMeasure μ Measure.addHaar (hd hij x))
+  have hC := fun x (hx : x ∈ s) ↦ integrableOn_iff_and_hasSum_setIntegral_of_ae_sdiff_eq_zero
+    (f := g x) (t := A x) (s := B x) (hR.2.1 x hx).nullMeasurableSet
+    (fun i ↦ (hB x hx i).nullMeasurableSet)
+    (fun i ↦ inter_subset_inter_right _ (preimage_mono inter_subset_left)) (hd' x) (h0 x hx)
+  have hCn := fun x (hx : x ∈ s) ↦ (integrableOn_iff_and_hasSum_setIntegral_of_ae_sdiff_eq_zero
+    (f := fun y ↦ ‖g x y‖) (t := A x) (s := B x) (hR.2.1 x hx).nullMeasurableSet
+    (fun i ↦ (hB x hx i).nullMeasurableSet)
+    (fun i ↦ inter_subset_inter_right _ (preimage_mono inter_subset_left)) (hd' x)
+    ((h0 x hx).mono fun y h hy ↦ norm_eq_zero.2 (h hy))).2
+  -- both sides are the summability of one family of integrals of norms over `ι × s`
+  set a : ι × s → ℝ := fun p ↦ ∫ y in B p.2 p.1, ‖g p.2 y‖ ∂μ
+  have ha : ∀ p, 0 ≤ a p := fun _ ↦ integral_nonneg fun _ ↦ norm_nonneg _
+  have key : ((∀ x ∈ s, IntegrableOn (g x) (A x) μ) ∧
+      Summable fun x : s ↦ ∫ y in A x, ‖g x y‖ ∂μ) ↔
+      (∀ x ∈ s, ∀ i, IntegrableOn (g x) (B x i) μ) ∧ Summable a := by
+    rw [← (Equiv.prodComm s ι).summable_iff,
+      summable_prod_of_nonneg (f := a ∘ (Equiv.prodComm s ι)) fun _ ↦ ha _]
+    refine ⟨fun ⟨hint, hsum⟩ ↦ ⟨fun x hx ↦ ((hC x hx).1.1 (hint x hx)).1,
+      fun x ↦ ((hC x x.2).1.1 (hint x x.2)).2,
+        hsum.congr fun x ↦ (hCn x x.2 (hint x x.2).norm).tsum_eq.symm⟩, fun ⟨hint, h1, h2⟩ ↦ ?_⟩
+    have hint' : ∀ x ∈ s, IntegrableOn (g x) (A x) μ :=
+      fun x hx ↦ (hC x hx).1.2 ⟨hint x hx, h1 ⟨x, hx⟩⟩
+    exact ⟨hint', h2.congr fun x ↦ (hCn x x.2 (hint' x x.2).norm).tsum_eq⟩
+  have key' : ((∀ i, Manifold.DensityIntegrable I (ρi i)) ∧
+      Summable fun i ↦ Manifold.densityIntegral I (νi i)) ↔
+      (∀ x ∈ s, ∀ i, IntegrableOn (g x) (B x i) μ) ∧ Summable a := by
+    rw [summable_prod_of_nonneg (f := a) ha]
+    refine ⟨fun ⟨hρi, hsum⟩ ↦ ⟨fun x hx i ↦ ((hI i).1 (hρi i)).1 x hx,
+      fun i ↦ ((hI i).1 (hρi i)).2, hsum.congr fun i ↦ (hE i (hρi i)).2⟩,
+      fun ⟨hint, h1, h2⟩ ↦ ?_⟩
+    have hρi : ∀ i, Manifold.DensityIntegrable I (ρi i) :=
+      fun i ↦ (hI i).2 ⟨fun x hx ↦ hint x hx i, h1 i⟩
+    exact ⟨hρi, h2.congr fun i ↦ ((hE i (hρi i)).2).symm⟩
+  rw [Manifold.densityIntegrable_iff I hR]
+  refine ⟨key.trans key'.symm, fun hi ↦ ?_⟩
+  obtain ⟨hρi, -⟩ := key'.2 (key.1 hi)
+  by_cases hW : CompleteSpace W
+  swap
+  · simp only [Manifold.densityIntegral_of_not_completeSpace I hW]
+    exact hasSum_zero
+  have hF : Summable fun p : ι × s ↦ ∫ y in B p.2 p.1, g p.2 y ∂μ :=
+    (key.1 hi).2.of_norm_bounded fun _ ↦ norm_integral_le_integral_norm _
+  have h3 := ((Equiv.prodComm s ι).hasSum_iff.2 hF.hasSum).prod_fiberwise fun x ↦
+    (hC x x.2).2 (hi.1 x x.2)
+  rw [Manifold.densityIntegral_eq_tsum I ((Manifold.densityIntegrable_iff I hR).2 hi) hR]
+  refine (congrArg (HasSum _) h3.tsum_eq).mpr (hF.hasSum.prod_fiberwise fun i ↦ ?_)
+  rw [(hE i (hρi i)).1]
+  exact (hF.prod_factor i).hasSum
+
+/-- **The density integral through a countable family of charts of the maximal atlas**: for
+pieces `P i` inside the sources of charts `e i` of the maximal atlas, measurable in them, meeting
+pairwise in sets Haar-null in every chart and covering the support of `ρ` up to such a set, `ρ`
+is integrable iff its values on the chart frames of a basis `b` are integrable on the readings of
+the pieces against `b.addHaar`, with summable integrals of norms; its integral is then the sum of
+their integrals (Bourbaki, *Variétés* 10.4.3). -/
+theorem Manifold.densityIntegrable_iff_and_hasSum_of_mem_maximalAtlas [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)] {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+    {ι : Type*} [Countable ι] {e : ι → OpenPartialHomeomorph M H}
+    (he : ∀ i, e i ∈ IsManifold.maximalAtlas I 1 M) {P : ι → Set M}
+    (hP : ∀ i, P i ⊆ (e i).source)
+    (hm : ∀ i, MeasurableSet (((e i).extend I).target ∩ ((e i).extend I).symm ⁻¹' P i))
+    (hd : Pairwise fun i j ↦ ∀ x,
+      Measure.addHaar ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' (P i ∩ P j)) = 0)
+    (hcov : ∀ x, Measure.addHaar ((extChartAt I x).target ∩
+      (extChartAt I x).symm ⁻¹' ({x | ρ x ≠ 0} \ ⋃ i, P i)) = 0)
+    (b : Module.Basis (Fin n) ℝ E) :
+    (Manifold.DensityIntegrable I ρ ↔
+      (∀ i, IntegrableOn (fun y ↦ ρ (((e i).extend I).symm y)
+        (⇑(fderivWithin ℝ (extChartAt I (((e i).extend I).symm y) ∘ ((e i).extend I).symm)
+          (range I) y) ∘ ⇑b)) (((e i).extend I).target ∩ ((e i).extend I).symm ⁻¹' P i)
+            b.addHaar) ∧
+        Summable fun i ↦ ∫ y in ((e i).extend I).target ∩ ((e i).extend I).symm ⁻¹' P i,
+          ‖ρ (((e i).extend I).symm y)
+            (⇑(fderivWithin ℝ (extChartAt I (((e i).extend I).symm y) ∘ ((e i).extend I).symm)
+              (range I) y) ∘ ⇑b)‖ ∂b.addHaar) ∧
+      (Manifold.DensityIntegrable I ρ → HasSum (fun i ↦
+        ∫ y in ((e i).extend I).target ∩ ((e i).extend I).symm ⁻¹' P i,
+          ρ (((e i).extend I).symm y)
+            (⇑(fderivWithin ℝ (extChartAt I (((e i).extend I).symm y) ∘ ((e i).extend I).symm)
+              (range I) y) ∘ ⇑b) ∂b.addHaar) (Manifold.densityIntegral I ρ)) := by
+  have hA := Manifold.densityIntegrable_iff_and_hasSum_densityIntegral_ite I (ρ := ρ)
+    (fun i ↦ Manifold.measurableSet_extChartAt_target_inter_of_mem_maximalAtlas I (he i) (hP i)
+      (hm i)) hd hcov
+  have hB := fun i ↦ Manifold.densityIntegrable_ite_iff_and_eq_setIntegral_of_mem_maximalAtlas I
+    ρ (he i) (hP i) (hm i) b
+  have hN := fun i ↦ (Manifold.densityIntegrable_ite_iff_and_eq_setIntegral_of_mem_maximalAtlas I
+    (fun x ↦ (ρ x).normDensity) (he i) (hP i) (hm i) b).2
+  refine ⟨hA.1.trans (and_congr (forall_congr' fun i ↦ (hB i).1)
+    (Iff.of_eq (congrArg Summable (funext hN)))), fun hi ↦ ?_⟩
+  rw [← funext fun i ↦ (hB i).2]
+  exact hA.2 hi
 
 /-- **The density integral through finitely many charts**: weights supported in the chart
 sources, summing to `1` where the density is nonzero and with integrable pieces, split the

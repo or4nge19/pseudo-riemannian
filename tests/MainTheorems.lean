@@ -385,6 +385,12 @@ removed fails here, so a change of this file is a change of what the library pro
 #guard_msgs (drop info) in
 #check @DifferentialForm.densityIntegral_orientedDensity_eq_sum_setIntegral
 
+#guard_msgs (drop info) in
+#check @Manifold.densityIntegrable_iff_and_hasSum_densityIntegral_ite
+
+#guard_msgs (drop info) in
+#check @Manifold.densityIntegrable_iff_and_hasSum_of_mem_maximalAtlas
+
 /-! ### `ToMathlib.Geometry.Manifold.DifferentialForm.DensityNaturality` -/
 
 #guard_msgs (drop info) in

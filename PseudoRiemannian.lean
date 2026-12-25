@@ -646,6 +646,7 @@ public import PseudoRiemannian.ToMathlib.Logic.Equiv.Fin.Basic
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Function.FrameDensity
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Function.Jacobian
+public import PseudoRiemannian.ToMathlib.MeasureTheory.Integral.Bochner.Set
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Integral.IntegralEqImproper
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Integral.IntervalIntegral.Primitive
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Haar.Density
