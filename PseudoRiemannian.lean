@@ -292,6 +292,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Opens
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Tangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Measure.Density
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Metrizable
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PartitionOfUnity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ActionPrinciple
