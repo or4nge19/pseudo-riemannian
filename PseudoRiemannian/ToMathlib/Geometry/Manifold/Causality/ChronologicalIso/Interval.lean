@@ -45,8 +45,8 @@ theorem normal_diag_of (smooth : ContDiffAt ℝ 2 (Function.uncurry σ) (p,p))
   filter_upwards [t.eventually c, t.eventually symm.eventually_nhds, diag.eventually_nhds] with x hx hs hd
   let A := fderiv ℝ (Function.uncurry σ) (x,x)
   have h : HasFDerivAt (Function.uncurry σ) A (x,x) := (hx.differentiableAt (by simp)).hasFDerivAt
-  have h1 := h.comp (f := fun y => (y,x)) x (hasFDerivAt_prodMk_left x x)
-  have h2 := h.comp x (hasFDerivAt_prodMk_right x x)
+  have h1 := h.comp (f := fun y => (y,x)) x (hasFDerivAt_prodMk_left (𝕜 := ℝ) x x)
+  have h2 := h.comp (f := fun y => (x,y)) x (hasFDerivAt_prodMk_right (𝕜 := ℝ) x x)
   have h3 := h.comp (f := fun y => (y,y)) x ((hasFDerivAt_id (𝕜 := ℝ) x).prodMk (hasFDerivAt_id x))
   have e1 := h2.unique (h1.congr_of_eventuallyEq
     (show (fun y => σ x y) =ᶠ[𝓝 x] fun y => σ y x from
@@ -71,13 +71,16 @@ theorem IntervalAt.regular_normal (S : IntervalAt σ p) :
   have h1 := h.fderiv_right (m := 2) (by norm_num)
   refine (h1.clm_comp (contDiffAt_const (c := ContinuousLinearMap.inl ℝ W W))).congr_of_eventuallyEq ?_
   filter_upwards [h.eventually (by simp)] with ⟨x,y⟩ hx
-  exact ((hx.differentiableAt (by norm_num)).hasFDerivAt.comp x (hasFDerivAt_prodMk_left x y)).fderiv
+  exact ((hx.differentiableAt (by norm_num)).hasFDerivAt.comp (f := fun z => (z,y)) x
+    (hasFDerivAt_prodMk_left (𝕜 := ℝ) x y)).fderiv
 
 theorem IntervalAt.mixed (S : IntervalAt σ p) : fderiv ℝ (normal σ p) p = -hessian σ p := by
   let D := fderiv ℝ (Function.uncurry (normal σ)) (p,p)
   have h : HasFDerivAt _ D (p,p) := (S.regular_normal.differentiableAt two_ne_zero).hasFDerivAt
-  have h1 : hessian σ p = D ∘L .inl ℝ W W := (h.comp (f := fun y => (y,p)) p (hasFDerivAt_prodMk_left p p)).fderiv
-  have h2 : fderiv ℝ (normal σ p) p = D ∘L .inr ℝ W W := (h.comp p (hasFDerivAt_prodMk_right p p)).fderiv
+  have h1 : hessian σ p = D ∘L .inl ℝ W W :=
+    (h.comp (f := fun y => (y,p)) p (hasFDerivAt_prodMk_left (𝕜 := ℝ) p p)).fderiv
+  have h2 : fderiv ℝ (normal σ p) p = D ∘L .inr ℝ W W :=
+    (h.comp (f := fun y => (p,y)) p (hasFDerivAt_prodMk_right (𝕜 := ℝ) p p)).fderiv
   have h3 := h.comp (f := fun y => (y,y)) p ((hasFDerivAt_id (𝕜 := ℝ) p).prodMk (hasFDerivAt_id p))
   have h4 := (h3.congr_of_eventuallyEq (f₁ := fun _ => (0 : W →L[ℝ] ℝ)) (S.normal_diag.mono fun _ h => h.symm)).unique
     (hasFDerivAt_const 0 _)
@@ -110,7 +113,8 @@ theorem IntervalAt.nonzero (S : IntervalAt σ p) :
   have h := S.regular_normal
   have hi : (fderiv ℝ (Function.uncurry (normal σ)) (p,p) ∘L .inr ℝ W W).IsInvertible := by
     have e : fderiv ℝ (normal σ p) p = _ :=
-      ((h.differentiableAt two_ne_zero).hasFDerivAt.comp p (hasFDerivAt_prodMk_right p p)).fderiv
+      ((h.differentiableAt two_ne_zero).hasFDerivAt.comp (f := fun y => (p,y)) p
+        (hasFDerivAt_prodMk_right (𝕜 := ℝ) p p)).fderiv
     rw [← e]; exact S.mixed_inv
   have hu := h.eventually_apply_eq_iff_implicitFunction two_ne_zero hi
   have t : Tendsto (fun z : W × W => (z.1,z.1)) (𝓝 (p,p)) (𝓝 (p,p)) :=
@@ -127,7 +131,8 @@ theorem regular_snd {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {A : 
   have h1 := h.fderiv_right (m := n) le_rfl
   refine (h1.clm_comp (contDiffAt_const (c := ContinuousLinearMap.inr ℝ W W))).congr_of_eventuallyEq ?_
   filter_upwards [h.eventually (by simp)] with ⟨x,y⟩ hx
-  exact ((hx.differentiableAt (by simp)).hasFDerivAt.comp y (hasFDerivAt_prodMk_right x y)).fderiv
+  exact ((hx.differentiableAt (by simp)).hasFDerivAt.comp (f := fun z => (x,z)) y
+    (hasFDerivAt_prodMk_right (𝕜 := ℝ) x y)).fderiv
 
 noncomputable def gauss (σ : W → W → ℝ) (x : W) :=
   conormal (fun y => σ y x) (normal σ x)
@@ -150,10 +155,11 @@ theorem IntervalAt.gauss_data (S : IntervalAt σ p) :
     hv.clm_apply ((S.regular_normal.of_le one_le_two).comp (p,p) (contDiffAt_snd.prodMk contDiffAt_fst))
   have hgd : (fderiv ℝ (gauss σ p) p).IsInvertible := by
     have u : DifferentiableAt ℝ (fun y => (A (p,y)).inverse) p :=
-      (hv.differentiableAt one_ne_zero).comp p (hasFDerivAt_prodMk_right p p).differentiableAt
+      (hv.differentiableAt one_ne_zero).comp (f := fun y => (p,y)) p
+        (hasFDerivAt_prodMk_right (𝕜 := ℝ) p p).differentiableAt
     have v : HasFDerivAt (fun y => normal σ y p) (hessian σ p) p :=
       ((S.regular_normal.differentiableAt two_ne_zero).comp (f := fun y => (y,p)) p
-        (hasFDerivAt_prodMk_left p p).differentiableAt).hasFDerivAt
+        (hasFDerivAt_prodMk_left (𝕜 := ℝ) p p).differentiableAt).hasFDerivAt
     have e := (u.hasFDerivAt.clm_apply v).fderiv
     change fderiv ℝ (gauss σ p) p = _ at e
     rw [e, S.normal_diag.self_of_nhds, map_zero, add_zero]

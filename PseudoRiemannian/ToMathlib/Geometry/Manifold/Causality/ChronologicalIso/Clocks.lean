@@ -169,10 +169,14 @@ theorem Cones.clock (C : Cones k σ U) (hp : p ∈ U) (hq : q ∈ U) (h : σ p q
   let D := fderiv ℝ F (p, 0)
   have hd : HasFDerivAt F D (p, 0) := (hF.differentiableAt C.deg_ne).hasFDerivAt
   have d₁ : D ∘L .inl ℝ W ℝ = normal σ p q := by
-    have h1 := hd.comp p (hasFDerivAt_prodMk_left p (0 : ℝ))
+    have hl : HasFDerivAt (𝕜 := ℝ) (fun x : W => (x, (0 : ℝ))) (.inl ℝ W ℝ) p :=
+      hasFDerivAt_prodMk_left p (0 : ℝ)
+    have h1 := HasFDerivAt.comp (g := F) (f := fun x : W => (x, (0 : ℝ))) p hd hl
     simpa only [Function.comp_def, F, A.zero, normal] using h1.fderiv.symm
   have d₂ : D ∘L .inr ℝ W ℝ = .id ℝ ℝ := by
-    have h2 := hd.comp 0 (hasFDerivAt_prodMk_right p (0 : ℝ))
+    have hr : HasFDerivAt (𝕜 := ℝ) (fun t : ℝ => (p, t)) (.inr ℝ W ℝ) 0 :=
+      hasFDerivAt_prodMk_right p (0 : ℝ)
+    have h2 := HasFDerivAt.comp (g := F) (f := fun t : ℝ => (p, t)) 0 hd hr
     refine (h2.congr_of_eventuallyEq (f₁ := id) ?_).unique (hasFDerivAt_id (𝕜 := ℝ) 0)
     filter_upwards [A.param, A.smooth.continuousAt.eventually (C.isOpen.eventually_mem
       (show L 0 ∈ U by rw [A.zero]; exact hq))] with t ht ht'
