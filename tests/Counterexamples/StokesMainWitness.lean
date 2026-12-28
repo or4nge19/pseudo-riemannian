@@ -460,7 +460,7 @@ theorem chartDensity_line (ρ : Π x : ℝ, Module.AbsDensity ℝ (TangentSpace 
     Manifold.chartDensity (n := 1) 𝓘(ℝ, ℝ) ρ 0 =
       fun y ↦ ρ y (finBasisOfFinrankEq ℝ ℝ (Fact.out : finrank ℝ ℝ = 1)) := by
   funext y
-  unfold Manifold.chartDensity
+  unfold Manifold.chartDensity Manifold.chartValue
   have h : ∀ p, p = y → ρ p (⇑(tangentCoordChange 𝓘(ℝ, ℝ) 0 p p) ∘
       ⇑(finBasisOfFinrankEq ℝ ℝ (Fact.out : finrank ℝ ℝ = 1))) =
         ρ y (finBasisOfFinrankEq ℝ ℝ (Fact.out : finrank ℝ ℝ = 1)) := by

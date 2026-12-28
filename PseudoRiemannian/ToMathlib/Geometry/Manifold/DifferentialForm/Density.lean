@@ -20,6 +20,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Tangent
 public import PseudoRiemannian.ToMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import PseudoRiemannian.ToMathlib.Topology.Algebra.Module.Alternating.Determinant
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.ExtDeriv
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Measure.Density
 
 /-!
 # The integral of a density
@@ -79,215 +80,6 @@ open scoped Manifold
 
 noncomputable section
 
-section Chart
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
-  {H' : Type*} [TopologicalSpace H'] (J : ModelWithCorners 𝕜 E' H')
-  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
-
-/-- A map `f` read between the chart at `x` and the chart at `y` carries the reading of `A` onto
-the reading of `f '' A`, for `A` inside the chart domain at `x` and the preimage of that at `y`. -/
-theorem Manifold.image_extChartAt_comp_comp_symm (f : M → N) {x : M} {y : N} {A : Set M}
-    (hA : A ⊆ (extChartAt I x).source ∩ f ⁻¹' (extChartAt J y).source) :
-    (extChartAt J y ∘ f ∘ (extChartAt I x).symm) ''
-        ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' A) =
-      (extChartAt J y).target ∩ (extChartAt J y).symm ⁻¹' (f '' A) := by
-  ext v
-  constructor
-  · rintro ⟨z, ⟨-, hz⟩, rfl⟩
-    refine ⟨(extChartAt J y).map_source (hA hz).2, ?_⟩
-    rw [mem_preimage, comp_apply, comp_apply, (extChartAt J y).left_inv (hA hz).2]
-    exact mem_image_of_mem f hz
-  · rintro ⟨hv, a, ha, hfa⟩
-    refine ⟨extChartAt I x a, ⟨(extChartAt I x).map_source (hA ha).1, ?_⟩, ?_⟩
-    · rw [mem_preimage, (extChartAt I x).left_inv (hA ha).1]
-      exact ha
-    · rw [comp_apply, comp_apply, (extChartAt I x).left_inv (hA ha).1, hfa,
-        (extChartAt J y).right_inv hv]
-
-/-- A map injective on `A`, read between the chart at `x` and the chart at `y`, is injective on
-the reading of `A`. -/
-theorem Manifold.injOn_extChartAt_comp_comp_symm {f : M → N} {A : Set M} (hf : InjOn f A)
-    (x : M) {y : N} (hA : A ⊆ f ⁻¹' (extChartAt J y).source) :
-    InjOn (extChartAt J y ∘ f ∘ (extChartAt I x).symm)
-      ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' A) :=
-  fun _ h₁ _ h₂ h ↦ (extChartAt I x).symm.injOn h₁.1 h₂.1
-    (hf h₁.2 h₂.2 ((extChartAt J y).injOn (hA h₁.2) (hA h₂.2) h))
-
-/-- The chart transition from `a` to `b` carries the reading of `A` in the chart at `a` onto its
-reading in the chart at `b`, for `A` inside both chart domains. -/
-theorem Manifold.image_extChartAt_comp_symm {a b : M} {A : Set M}
-    (hA : A ⊆ (extChartAt I a).source ∩ (extChartAt I b).source) :
-    (extChartAt I b ∘ (extChartAt I a).symm) ''
-        ((extChartAt I a).target ∩ (extChartAt I a).symm ⁻¹' A) =
-      (extChartAt I b).target ∩ (extChartAt I b).symm ⁻¹' A :=
-  (Manifold.image_extChartAt_comp_comp_symm I I id hA).trans (by rw [image_id])
-
-/-- The chart transition from `a` to `b` is injective where it is defined. -/
-theorem Manifold.injOn_extChartAt_comp_symm (a b : M) :
-    InjOn (extChartAt I b ∘ (extChartAt I a).symm)
-      ((extChartAt I a).target ∩ (extChartAt I a).symm ⁻¹' (extChartAt I b).source) :=
-  Manifold.injOn_extChartAt_comp_comp_symm I I (injOn_id _) a subset_rfl
-
-/-- The chart transition from `a` to `b` has derivative `tangentCoordChange I a b` within the
-model range, at every point where it is defined. -/
-theorem Manifold.hasFDerivWithinAt_extChartAt_comp_symm [IsManifold I 1 M] {a b : M} {y : E}
-    (hy : y ∈ (extChartAt I a).target ∩ (extChartAt I a).symm ⁻¹' (extChartAt I b).source) :
-    HasFDerivWithinAt (extChartAt I b ∘ (extChartAt I a).symm)
-      (tangentCoordChange I a b ((extChartAt I a).symm y)) (range I) y := by
-  simpa only [(extChartAt I a).right_inv hy.1] using
-    hasFDerivWithinAt_tangentCoordChange (I := I) ⟨(extChartAt I a).map_target hy.1, hy.2⟩
-
-/-- Conjugating by the chart transition at `z` preserves the determinant. -/
-theorem Manifold.det_tangentCoordChange_conj [IsManifold I 1 M] {b z : M}
-    (hz : z ∈ (extChartAt I b).source) (L : E →L[𝕜] E) :
-    ((tangentCoordChange I b z z).comp (L.comp (tangentCoordChange I z b z))).det = L.det := by
-  have hinv : (tangentCoordChange I z b z).comp (tangentCoordChange I b z z) =
-      ContinuousLinearMap.id 𝕜 E := by
-    ext v
-    rw [ContinuousLinearMap.comp_apply,
-      tangentCoordChange_comp ⟨⟨hz, mem_extChartAt_source z⟩, hz⟩, tangentCoordChange_self hz,
-      ContinuousLinearMap.id_apply]
-  have hdet := congrArg ContinuousLinearMap.det hinv
-  simp only [ContinuousLinearMap.det, ContinuousLinearMap.toLinearMap_comp, LinearMap.det_comp,
-    ContinuousLinearMap.coe_id, LinearMap.det_id] at hdet ⊢
-  linear_combination (LinearMap.det (L : E →ₗ[𝕜] E)) * hdet
-
-/-- The reading of an open set in a chart is measurable in the model. -/
-theorem IsOpen.measurableSet_extChartAt_target_inter [MeasurableSpace E] [OpensMeasurableSpace E]
-    {U : Set M} (hU : IsOpen U) (x : M) :
-    MeasurableSet ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' U) := by
-  obtain ⟨V, hV, hVU⟩ := continuousOn_iff'.1 (continuousOn_extChartAt_symm (I := I) x) U hU
-  rw [inter_comm, hVU, extChartAt_target I x]
-  exact hV.measurableSet.inter
-    (((chartAt H x).open_target.preimage I.continuous_symm).measurableSet.inter
-      I.isClosed_range.measurableSet)
-
-/-- A map differentiable at `w`, read between the chart at `x` and the chart at `y`, has
-derivative `tangentCoordChange J (f w) y (f w) ∘ mfderiv f w ∘ tangentCoordChange I x w w`. -/
-theorem Manifold.hasFDerivWithinAt_extChartAt_comp_comp_symm [IsManifold I 1 M] [IsManifold J 1 N]
-    {f : M → N} {x : M} {y : N} {z : E} (hz : z ∈ (extChartAt I x).target)
-    (hf : MDifferentiableAt I J f ((extChartAt I x).symm z))
-    (hy : f ((extChartAt I x).symm z) ∈ (extChartAt J y).source) :
-    HasFDerivWithinAt (extChartAt J y ∘ f ∘ (extChartAt I x).symm)
-      ((tangentCoordChange J (f ((extChartAt I x).symm z)) y (f ((extChartAt I x).symm z))).comp
-        ((mfderiv I J f ((extChartAt I x).symm z)).comp
-          (tangentCoordChange I x ((extChartAt I x).symm z) ((extChartAt I x).symm z))))
-      (range I) z := by
-  have hy' : f ((extChartAt I x).symm z) ∈ (chartAt H' y).source := by
-    rwa [← extChartAt_source (I := J)]
-  rw [← mfderivWithin_extChartAt_symm hz, ← mfderiv_chartAt_eq_tangentCoordChange hy']
-  exact hasMFDerivWithinAt_iff_hasFDerivWithinAt.1 <|
-    (hasMFDerivAt_extChartAt hy').comp_hasMFDerivWithinAt (f := f ∘ (extChartAt I x).symm) z
-    (hf.hasMFDerivAt.comp_hasMFDerivWithinAt z
-      (mdifferentiableWithinAt_extChartAt_symm hz).hasMFDerivWithinAt)
-
-/-- A tangent coordinate change at a point of both chart domains is invertible. -/
-theorem Manifold.isInvertible_tangentCoordChange [IsManifold I 1 M] {a b p : M}
-    (hp : p ∈ (extChartAt I a).source ∩ (extChartAt I b).source) :
-    (tangentCoordChange I a b p).IsInvertible :=
-  ⟨ContinuousLinearEquiv.equivOfInverse (tangentCoordChange I a b p) (tangentCoordChange I b a p)
-    (fun _ ↦ (tangentCoordChange_comp ⟨hp, hp.1⟩).trans (tangentCoordChange_self hp.1))
-    fun _ ↦ (tangentCoordChange_comp ⟨⟨hp.2, hp.1⟩, hp.2⟩).trans (tangentCoordChange_self hp.2),
-    rfl⟩
-
-/-- At `p` in the chart domain at `x` with `f p` in that at `y`, `mfderiv f p` between the tangent
-coordinate changes is the within derivative of `f` read between the two charts. -/
-theorem Manifold.tangentCoordChange_mfderiv_apply [IsManifold I 1 M] [IsManifold J 1 N]
-    {f : M → N} {x p : M} {y : N}
-    (hp : p ∈ (extChartAt I x).source) (hf : MDifferentiableAt I J f p)
-    (hfp : f p ∈ (extChartAt J y).source) (w : E) :
-    tangentCoordChange J (f p) y (f p) (mfderiv I J f p (tangentCoordChange I x p p w)) =
-      fderivWithin 𝕜 (extChartAt J y ∘ f ∘ (extChartAt I x).symm) (range I)
-        (extChartAt I x p) w := by
-  have h := Manifold.hasFDerivWithinAt_extChartAt_comp_comp_symm I J (f := f) (y := y)
-    ((extChartAt I x).map_source hp) (by rwa [(extChartAt I x).left_inv hp])
-    (by rwa [(extChartAt I x).left_inv hp])
-  rw [(extChartAt I x).left_inv hp] at h
-  exact (DFunLike.congr_fun (h.fderivWithin (I.uniqueDiffOn _
-    (extChartAt_target_subset_range x ((extChartAt I x).map_source hp)))) w).symm
-
-/-- If `mfderiv f p` read between the tangent coordinate changes of the charts at `x` and `y` is
-an isomorphism `e`, then `mfderiv f p` is invertible. -/
-theorem Manifold.isInvertible_mfderiv_of_apply_eq [IsManifold I 1 M] [IsManifold J 1 N]
-    {f : M → N} {x p : M} {y : N}
-    (hp : p ∈ (extChartAt I x).source) (hfp : f p ∈ (extChartAt J y).source) {e : E ≃L[𝕜] E'}
-    (he : ∀ w, tangentCoordChange J (f p) y (f p) (mfderiv I J f p (tangentCoordChange I x p p w)) =
-      e w) : (mfderiv I J f p).IsInvertible := by
-  have hp' : p ∈ (extChartAt I x).source ∩ (extChartAt I p).source :=
-    ⟨hp, mem_extChartAt_source p⟩
-  have hfp' : f p ∈ (extChartAt J y).source ∩ (extChartAt J (f p)).source :=
-    ⟨hfp, mem_extChartAt_source (f p)⟩
-  have h1 : ∀ v, mfderiv I J f p v =
-      tangentCoordChange J y (f p) (f p) (e (tangentCoordChange I p x p v)) := fun v ↦
-    (congrArg (mfderiv I J f p) ((tangentCoordChange_comp ⟨⟨hp'.2, hp'.1⟩, hp'.2⟩).trans
-      (tangentCoordChange_self hp'.2)).symm).trans
-      (((tangentCoordChange_comp ⟨⟨hfp'.2, hfp'.1⟩, hfp'.2⟩).trans
-        (tangentCoordChange_self hfp'.2)).symm.trans
-        (congrArg (tangentCoordChange J y (f p) (f p)) (he _)))
-  have heq : mfderiv I J f p = ((tangentCoordChange J y (f p) (f p)).comp
-      ((e : E →L[𝕜] E').comp (tangentCoordChange I p x p)) : E →L[𝕜] E') :=
-    ContinuousLinearMap.ext h1
-  rw [heq]
-  exact (Manifold.isInvertible_tangentCoordChange J ⟨hfp'.1, hfp'.2⟩).comp
-    ((ContinuousLinearMap.isInvertible_equiv (f := e)).comp
-      (Manifold.isInvertible_tangentCoordChange I ⟨hp'.2, hp'.1⟩))
-
-/-- A chart domain is Lindelöf when the model is second countable. -/
-theorem Manifold.isLindelof_extChartAt_source [SecondCountableTopology E] (x : M) :
-    IsLindelof (extChartAt I x).source := by
-  rw [← (extChartAt I x).symm_image_target_eq_source]
-  exact (HereditarilyLindelofSpace.isLindelof _).image_of_continuousOn
-    (continuousOn_extChartAt_symm x)
-
-
-include I in
-/-- A Lindelöf set of a manifold over a second countable model is hereditarily Lindelöf: it lies
-in countably many chart domains, each homeomorphic to a subset of the model. -/
-theorem Manifold.isLindelof_of_subset [SecondCountableTopology E] {S T : Set M}
-    (hS : IsLindelof S) (hT : T ⊆ S) : IsLindelof T := by
-  obtain ⟨t, ht, -, hSt⟩ := hS.elim_nhds_subcover (fun x ↦ (extChartAt I x).source)
-    fun x _ ↦ extChartAt_source_mem_nhds x
-  have hTt : T = ⋃ x ∈ t, (extChartAt I x).symm '' (extChartAt I x '' (T ∩
-      (extChartAt I x).source)) := by
-    refine Subset.antisymm (fun p hp ↦ ?_) (iUnion₂_subset fun x _ ↦ ?_)
-    · obtain ⟨x, hx, hpx⟩ := mem_iUnion₂.1 (hSt (hT hp))
-      exact mem_iUnion₂.2 ⟨x, hx, by
-        rw [(extChartAt I x).symm_image_image_of_subset_source inter_subset_right]
-        exact ⟨hp, hpx⟩⟩
-    · rw [(extChartAt I x).symm_image_image_of_subset_source inter_subset_right]
-      exact inter_subset_left
-  rw [hTt]
-  exact ht.isLindelof_biUnion fun x _ ↦
-    (HereditarilyLindelofSpace.isLindelof _).image_of_continuousOn
-    ((continuousOn_extChartAt_symm x).mono (by
-      rintro _ ⟨p, hp, rfl⟩
-      exact (extChartAt I x).map_source hp.2))
-
-/-- The reading of `O ∩ f ⁻¹' K` in a chart is measurable in the model, for `O` open, `f`
-continuous on `O` and `K` closed. -/
-theorem Manifold.measurableSet_extChartAt_target_inter_preimage [MeasurableSpace E] [BorelSpace E]
-    {X : Type*} [TopologicalSpace X] {f : M → X} {K : Set X} (hK : IsClosed K) {O : Set M}
-    (hO : IsOpen O) (hf : ContinuousOn f O) (x : M) :
-    MeasurableSet ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' (O ∩ f ⁻¹' K)) := by
-  have hc : ContinuousOn (f ∘ (extChartAt I x).symm)
-      ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' O) :=
-    hf.comp ((continuousOn_extChartAt_symm x).mono inter_subset_left) fun _ hz ↦ hz.2
-  obtain ⟨u, hu, hue⟩ := continuousOn_iff_isClosed.1 hc K hK
-  have h : (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' (O ∩ f ⁻¹' K) =
-      u ∩ ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' O) := by
-    rw [← hue]
-    ext z
-    simp only [mem_inter_iff, mem_preimage, comp_apply]
-    tauto
-  rw [h]
-  exact hu.measurableSet.inter (hO.measurableSet_extChartAt_target_inter I x)
-
-end Chart
 
 section Local
 
@@ -586,113 +378,6 @@ theorem Manifold.apply_tangentCoordChange_comp_eq_comap [AddCommGroup W] [Module
       (ρ z).comap (tangentCoordChange I x z z).toLinearMap c :=
   (Module.Density.comap_apply (h := ⟨finBasisOfFinrankEq ℝ E Fact.out⟩) _ _ _).symm
 
-/-- An integrable density integrates to any common value of its chart sums over every chart
-partition of its support and every basis of the model. -/
-theorem Manifold.densityIntegral_eq_of_forall [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
-    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
-    (hi : Manifold.DensityIntegrable I ρ) {w : W}
-    (hw : ∀ (s : Set M) (P : M → Set M), Manifold.IsChartPartition I s P {x | ρ x ≠ 0} →
-      ∀ b : Basis (Fin n) ℝ E, w = ∑' x : s, ∫ y in (extChartAt I (x : M)).target ∩
-        (extChartAt I (x : M)).symm ⁻¹' P x, ρ ((extChartAt I (x : M)).symm y)
-          (⇑(tangentCoordChange I (x : M) ((extChartAt I (x : M)).symm y)
-            ((extChartAt I (x : M)).symm y)) ∘ ⇑b) ∂b.addHaar) :
-    Manifold.densityIntegral I ρ = w := by
-  obtain ⟨⟨s, P⟩, hP, -⟩ := id hi
-  unfold Manifold.densityIntegral
-  split_ifs with h
-  · exact h.2.unique h.2.exists.choose_spec hw
-  · exact absurd ⟨hi, w, hw, fun w' hw' ↦ (hw' s P hP (finBasisOfFinrankEq ℝ E Fact.out)).trans
-      (hw s P hP _).symm⟩ h
-
-/-- A density that is not integrable integrates to `0`. -/
-theorem Manifold.densityIntegral_of_not_densityIntegrable [IsManifold I 1 M]
-    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
-    (h : ¬Manifold.DensityIntegrable I ρ) : Manifold.densityIntegral I ρ = 0 :=
-  dite_eq_right fun h' ↦ h h'.1
-
-/-- When the model has no basis indexed by `Fin n`, every density of degree `n` integrates to
-`0`. -/
-theorem Manifold.densityIntegral_of_isEmpty_basis [IsManifold I 1 M]
-    [IsEmpty (Basis (Fin n) ℝ E)]
-    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
-    Manifold.densityIntegral I ρ = 0 := by
-  unfold Manifold.densityIntegral
-  split_ifs with h
-  · obtain ⟨w, -, hw⟩ := h.2
-    exact (hw _ fun _ _ _ b ↦ isEmptyElim b).trans (hw 0 fun _ _ _ b ↦ isEmptyElim b).symm
-  · rfl
-
-omit [NormedSpace ℝ W] in
-/-- On an empty manifold every density is integrable: the empty partition. -/
-theorem Manifold.densityIntegrable_of_isEmpty [Module ℝ W] [IsManifold I 1 M] [IsEmpty M]
-    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
-    Manifold.DensityIntegrable I ρ :=
-  ⟨(∅, fun _ ↦ ∅), ⟨countable_empty, fun x _ ↦ isEmptyElim x, fun x _ ↦ isEmptyElim x,
-    pairwiseDisjoint_empty, fun x₀ ↦ isEmptyElim x₀⟩,
-    fun _ ↦ ⟨fun x _ ↦ isEmptyElim x, summable_empty⟩⟩
-
-/-- On an empty manifold every density integrates to `0`. -/
-theorem Manifold.densityIntegral_of_isEmpty [IsManifold I 1 M] [IsEmpty M]
-    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
-    Manifold.densityIntegral I ρ = 0 := by
-  obtain h | ⟨⟨b⟩⟩ := isEmpty_or_nonempty (Basis (Fin n) ℝ E)
-  · exact Manifold.densityIntegral_of_isEmpty_basis I ρ
-  · have : Fact (finrank ℝ E = n) := ⟨(finrank_eq_card_basis b).trans (Fintype.card_fin n)⟩
-    exact Manifold.densityIntegral_eq_of_forall I (Manifold.densityIntegrable_of_isEmpty I ρ)
-      fun _ _ _ _ ↦ tsum_empty.symm
-
-omit [NormedSpace ℝ W] in
-/-- The zero density is integrable: the empty partition. -/
-theorem Manifold.densityIntegrable_zero [Module ℝ W] [IsManifold I 1 M] :
-    Manifold.DensityIntegrable I (0 : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :=
-  ⟨(∅, fun _ ↦ ∅), ⟨countable_empty, fun _ h ↦ h.elim, fun _ h ↦ h.elim,
-    pairwiseDisjoint_empty, fun x₀ ↦ by simp⟩, fun _ ↦ ⟨fun _ h ↦ h.elim, summable_empty⟩⟩
-
-/-- The zero density integrates to `0`. -/
-theorem Manifold.densityIntegral_zero [IsManifold I 1 M] :
-    Manifold.densityIntegral I (0 : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) =
-      0 := by
-  obtain h | ⟨⟨b⟩⟩ := isEmpty_or_nonempty (Basis (Fin n) ℝ E)
-  · exact Manifold.densityIntegral_of_isEmpty_basis I 0
-  · have : Fact (finrank ℝ E = n) := ⟨(finrank_eq_card_basis b).trans (Fintype.card_fin n)⟩
-    exact Manifold.densityIntegral_eq_of_forall I (Manifold.densityIntegrable_zero I)
-      fun _ _ _ _ ↦ by
-        simp only [Pi.zero_apply, Module.Density.coe_zero, integral_zero, tsum_zero]
-
-/-- Without a complete value space every density integrates to `0`: the chart integrals are
-Bochner's junk value. -/
-theorem Manifold.densityIntegral_of_not_completeSpace [IsManifold I 1 M]
-    (hW : ¬CompleteSpace W) (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
-    Manifold.densityIntegral I ρ = 0 := by
-  obtain h | ⟨⟨b⟩⟩ := isEmpty_or_nonempty (Basis (Fin n) ℝ E)
-  · exact Manifold.densityIntegral_of_isEmpty_basis I ρ
-  by_cases hi : Manifold.DensityIntegrable I ρ
-  · have : Fact (finrank ℝ E = n) := ⟨(finrank_eq_card_basis b).trans (Fintype.card_fin n)⟩
-    exact Manifold.densityIntegral_eq_of_forall I hi fun _ _ _ _ ↦ by
-      simp [integral_of_not_completeSpace hW]
-  · exact Manifold.densityIntegral_of_not_densityIntegrable I hi
-
-/-- **One basis is enough** for a normed space `W`: a density is integrable when, on the pieces of
-some chart partition of its support, its chart densities are integrable, with summable norms. -/
-theorem Manifold.densityIntegrable_iff_exists_chartDensity [IsManifold I 1 M]
-    [Fact (finrank ℝ E = n)] {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} :
-    Manifold.DensityIntegrable I ρ ↔
-      ∃ sP : Set M × (M → Set M), Manifold.IsChartPartition I sP.1 sP.2 {x | ρ x ≠ 0} ∧
-        (∀ x ∈ sP.1, IntegrableOn (Manifold.chartDensity I ρ x)
-          ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' sP.2 x)
-          (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar) ∧
-        Summable fun x : sP.1 ↦ ∫ y in (extChartAt I (x : M)).target ∩
-          (extChartAt I (x : M)).symm ⁻¹' sP.2 x, ‖Manifold.chartDensity I ρ x y‖
-            ∂(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar := by
-  refine ⟨fun ⟨sP, hP, h⟩ ↦ ⟨sP, hP, h (finBasisOfFinrankEq ℝ E Fact.out)⟩,
-    fun ⟨sP, hP, h⟩ ↦ ⟨sP, hP, fun b ↦ ?_⟩⟩
-  unfold Manifold.chartDensity at h
-  simp only [Manifold.apply_tangentCoordChange_comp_eq_comap I ρ] at h ⊢
-  simpa only [Module.Basis.integrableOn_addHaar_iff_of_abs_det
-      (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) b,
-    Module.Basis.setIntegral_norm_addHaar_eq_of_abs_det
-      (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) b] using h
-
 /-- A set covered by countably many open sets `U x`, each inside the chart domain at `x`, and
 measurable in each of those charts, is the disjoint union of pieces `P x ⊆ U x`. -/
 theorem Manifold.exists_isChartPartition_of_subset {t S : Set M} {U : M → Set M}
@@ -781,7 +466,7 @@ theorem Manifold.abs_det_smul_chartDensity [IsManifold I 1 M] [Fact (finrank ℝ
       tangentCoordChange_comp ⟨⟨hz.2, mem_extChartAt_source z⟩, hz.2⟩,
       tangentCoordChange_self hz.2,
       tangentCoordChange_comp ⟨⟨hz.1, hz.2⟩, mem_extChartAt_source z⟩]
-  unfold Manifold.chartDensity
+  unfold Manifold.chartDensity Manifold.chartValue
   rw [(extChartAt I a).left_inv hz.1, (extChartAt I b).left_inv hz.2,
     ← Manifold.det_tangentCoordChange_conj I hz.2]
   exact ((ρ z).map_comp_continuousLinearMap _ _).symm.trans (congrArg (ρ z) key)
@@ -872,6 +557,228 @@ theorem Manifold.integrableOn_chartDensity_target [IsManifold I 1 M] [Fact (finr
     fun hU ↦ hyd.2 ?_⟩
   obtain ⟨x₀, hx₀, hw⟩ := mem_iUnion₂.1 hU
   exact mem_iUnion.2 ⟨⟨x₀, hx₀⟩, hyd.1.1, hyd.1.2, hw⟩
+
+namespace Manifold
+
+open scoped ENNReal
+
+/-- **Measurability in the charts and a finite measure are chart-partition integrability**: a
+density is measurable in the charts with a finite measure exactly when some chart partition of its
+support carries, on every basis, integrable chart readings with summable norms (the chart-partition
+form of `Manifold.DensityIntegrable`). No separation or countability of `M` is asked. -/
+theorem chartMeasurable_and_isFiniteMeasure_iff [MeasurableSpace M] [BorelSpace M]
+    [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} :
+    (ChartMeasurable I ρ ∧ IsFiniteMeasure (densityMeasure I ρ)) ↔
+      ∃ sP : Set M × (M → Set M), IsChartPartition I sP.1 sP.2 {x | ρ x ≠ 0} ∧
+        ∀ b : Basis (Fin n) ℝ E,
+          (∀ x ∈ sP.1, IntegrableOn (fun y ↦ ρ ((extChartAt I x).symm y)
+              (⇑(tangentCoordChange I x ((extChartAt I x).symm y) ((extChartAt I x).symm y)) ∘
+                ⇑b)) ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' sP.2 x) b.addHaar) ∧
+          Summable fun x : sP.1 ↦ ∫ y in (extChartAt I (x : M)).target ∩
+            (extChartAt I (x : M)).symm ⁻¹' sP.2 x, ‖ρ ((extChartAt I (x : M)).symm y)
+              (⇑(tangentCoordChange I (x : M) ((extChartAt I (x : M)).symm y)
+                ((extChartAt I (x : M)).symm y)) ∘ ⇑b)‖ ∂b.addHaar := by
+  constructor
+  · rintro ⟨hm, hf⟩
+    obtain ⟨t, ht, hae⟩ := exists_countable_ae_mem_biUnion_source (I := I) (ρ := ρ)
+    have hVo : IsOpen (⋃ x ∈ t, (extChartAt I x).source) :=
+      isOpen_biUnion fun x _ ↦ isOpen_extChartAt_source x
+    obtain ⟨P, hP, -⟩ := Manifold.exists_isChartPartition I ht subset_rfl fun x _ ↦
+      hVo.measurableSet_extChartAt_target_inter I x
+    have hN : ∀ x₀ : M, Measure.addHaar ((extChartAt I x₀).target ∩ (extChartAt I x₀).symm ⁻¹'
+        ({x | ρ x ≠ 0} \ ⋃ x ∈ t, (extChartAt I x).source)) = 0 := fun x₀ ↦ by
+      have hS := measurableSet_extChartAt_target_inter_preimage_of_measurableSet I x₀
+        hVo.measurableSet.compl
+      have h1 := (densityMeasure_apply_eq_zero_iff hVo.measurableSet.compl).1 (mem_ae_iff.1 hae)
+        x₀ (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))
+      rw [chartMeasure_apply x₀ _ hVo.measurableSet.compl, lintegral_eq_zero_iff'
+        ((hm x₀ _).eNorm.mono_measure (Measure.restrict_mono inter_subset_left le_rfl))] at h1
+      refine Measure.absolutelyContinuous_isAddHaarMeasure Measure.addHaar
+        (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar
+          (measure_mono_null (fun y hy ↦ ?_) (ae_iff.1 ((ae_restrict_iff' hS).1 h1)))
+      exact fun h ↦ hy.2.1 (eq_zero_of_chartValue_eq_zero hy.1 _
+        (eNorm_eq_zero.1 (h ⟨hy.1, hy.2.2⟩)))
+    have hP' : IsChartPartition I t P {x | ρ x ≠ 0} := hP.mono I (fun x hx ↦ by
+      by_cases h : x ∈ ⋃ x ∈ t, (extChartAt I x).source
+      exacts [Or.inl h, Or.inr ⟨hx, h⟩]) hN
+    have hPm : ∀ x ∈ t, MeasurableSet (P x) := fun x hx ↦
+      measurableSet_of_subset_source I (hP'.2.2.1 x hx) (hP'.2.1 x hx)
+    have hsum : ∑' x : t, densityMeasure I ρ (P x) ≠ ∞ := by
+      rw [← measure_biUnion ht hP'.2.2.2.1 hPm]
+      exact measure_ne_top _ _
+    refine ⟨(t, P), hP', fun b ↦ ⟨fun x hx ↦
+        ⟨(hm x b).mono_measure (Measure.restrict_mono inter_subset_left le_rfl), ?_⟩,
+      (ENNReal.summable_toReal hsum).congr fun x ↦ ?_⟩⟩
+    · rw [hasFiniteIntegral_iff_eNorm]
+      exact ((chartMeasure_apply x b (hPm x hx)).symm.le.trans
+        ((Measure.le_iff'.1 (chartMeasure_le_densityMeasure x b) _).trans
+          (measure_mono (subset_univ _)))).trans_lt (measure_lt_top _ _)
+    · rw [densityMeasure_apply_of_subset b (hPm x x.2) (hP'.2.2.1 x x.2)]
+      exact (integral_norm_eq_lintegral_eNorm
+        ((hm x b).mono_measure (Measure.restrict_mono inter_subset_left le_rfl))).symm
+  · rintro ⟨⟨s, P⟩, hP, hint⟩
+    dsimp only at hP hint
+    obtain ⟨hint₀, hsum₀⟩ := hint (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))
+    refine ⟨chartMeasurable_of_basis (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))
+      fun x₀ ↦
+        (Manifold.integrableOn_chartDensity_target I _ hP hint₀ hsum₀ x₀).aestronglyMeasurable,
+      ⟨?_⟩⟩
+    have hPm : ∀ x ∈ s, MeasurableSet (P x) := fun x hx ↦
+      measurableSet_of_subset_source I (hP.2.2.1 x hx) (hP.2.1 x hx)
+    have hVm : MeasurableSet (⋃ x ∈ s, P x) := MeasurableSet.biUnion hP.1 hPm
+    rw [← union_compl_self (⋃ x ∈ s, P x), measure_union disjoint_compl_right hVm.compl,
+      hP.densityMeasure_compl_eq_zero, add_zero, measure_biUnion hP.1 hP.2.2.2.1 hPm]
+    calc ∑' x : s, densityMeasure I ρ (P x)
+        = ∑' x : s, ENNReal.ofReal (∫ y in (extChartAt I (x : M)).target ∩
+          (extChartAt I (x : M)).symm ⁻¹' P x, ‖chartValue I ρ x
+            (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) y‖
+              ∂(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar) :=
+          tsum_congr fun x ↦ by
+            rw [densityMeasure_apply_of_subset _ (hPm x x.2) (hP.2.2.1 x x.2)]
+            exact (ofReal_integral_norm_eq_lintegral_eNorm (hint₀ x x.2)).symm
+      _ = ENNReal.ofReal (∑' x : s, ∫ y in (extChartAt I (x : M)).target ∩
+          (extChartAt I (x : M)).symm ⁻¹' P x, ‖chartValue I ρ x
+            (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) y‖
+              ∂(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar) :=
+          (ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ integral_nonneg fun _ ↦ norm_nonneg _)
+            hsum₀).symm
+      _ < ∞ := ENNReal.ofReal_lt_top
+
+/-- **Integrability of a density is chart-partition integrability**: some chart partition of its
+support carries, on every basis of the model, integrable chart readings with summable norms. -/
+theorem densityIntegrable_iff_exists_isChartPartition [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} :
+    Manifold.DensityIntegrable I ρ ↔
+      ∃ sP : Set M × (M → Set M), IsChartPartition I sP.1 sP.2 {x | ρ x ≠ 0} ∧
+        ∀ b : Basis (Fin n) ℝ E,
+          (∀ x ∈ sP.1, IntegrableOn (fun y ↦ ρ ((extChartAt I x).symm y)
+              (⇑(tangentCoordChange I x ((extChartAt I x).symm y) ((extChartAt I x).symm y)) ∘
+                ⇑b)) ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' sP.2 x) b.addHaar) ∧
+          Summable fun x : sP.1 ↦ ∫ y in (extChartAt I (x : M)).target ∩
+            (extChartAt I (x : M)).symm ⁻¹' sP.2 x, ‖ρ ((extChartAt I (x : M)).symm y)
+              (⇑(tangentCoordChange I (x : M) ((extChartAt I (x : M)).symm y)
+                ((extChartAt I (x : M)).symm y)) ∘ ⇑b)‖ ∂b.addHaar := by
+  let : MeasurableSpace M := borel M
+  have : BorelSpace M := ⟨rfl⟩
+  exact densityIntegrable_iff_chartMeasurable.trans (chartMeasurable_and_isFiniteMeasure_iff I)
+
+end Manifold
+
+/-- An integrable density integrates to any common value of its chart sums over every chart
+partition of its support and every basis of the model. -/
+theorem Manifold.densityIntegral_eq_of_forall [IsManifold I 1 M] [Fact (finrank ℝ E = n)]
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+    (hi : Manifold.DensityIntegrable I ρ) {w : W}
+    (hw : ∀ (s : Set M) (P : M → Set M), Manifold.IsChartPartition I s P {x | ρ x ≠ 0} →
+      ∀ b : Basis (Fin n) ℝ E, w = ∑' x : s, ∫ y in (extChartAt I (x : M)).target ∩
+        (extChartAt I (x : M)).symm ⁻¹' P x, ρ ((extChartAt I (x : M)).symm y)
+          (⇑(tangentCoordChange I (x : M) ((extChartAt I (x : M)).symm y)
+            ((extChartAt I (x : M)).symm y)) ∘ ⇑b) ∂b.addHaar) :
+    Manifold.densityIntegral I ρ = w := by
+  obtain ⟨⟨s, P⟩, hP, -⟩ := (Manifold.densityIntegrable_iff_exists_isChartPartition I).1 hi
+  dsimp only at hP
+  exact (Manifold.densityIntegral_eq_tsum_chartValue hi hP
+    (finBasisOfFinrankEq ℝ E Fact.out)).trans (hw s P hP _).symm
+
+omit [FiniteDimensional ℝ E] in
+/-- A density that is not integrable integrates to `0`. -/
+theorem Manifold.densityIntegral_of_not_densityIntegrable [IsManifold I 1 M]
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
+    (h : ¬Manifold.DensityIntegrable I ρ) : Manifold.densityIntegral I ρ = 0 :=
+  ite_eq_right h
+
+omit [FiniteDimensional ℝ E] in
+/-- When the model has no basis indexed by `Fin n`, every density of degree `n` integrates to
+`0`. -/
+theorem Manifold.densityIntegral_of_isEmpty_basis [IsManifold I 1 M]
+    [IsEmpty (Basis (Fin n) ℝ E)]
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
+    Manifold.densityIntegral I ρ = 0 := by
+  let : MeasurableSpace M := borel M
+  have : BorelSpace M := ⟨rfl⟩
+  by_cases h : Manifold.DensityIntegrable I ρ
+  · rw [Manifold.densityIntegral_eq_integral_unit h, Manifold.densityMeasure_of_isEmpty_basis,
+      integral_zero_measure]
+  · exact ite_eq_right h
+
+omit [NormedSpace ℝ W] [FiniteDimensional ℝ E] in
+/-- On an empty manifold every density is integrable: the empty partition. -/
+theorem Manifold.densityIntegrable_of_isEmpty [Module ℝ W] [IsManifold I 1 M] [IsEmpty M]
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
+    Manifold.DensityIntegrable I ρ := by
+  let : MeasurableSpace M := borel M
+  have : BorelSpace M := ⟨rfl⟩
+  refine Manifold.densityIntegrable_iff_chartMeasurable.2 ⟨fun x₀ ↦ isEmptyElim x₀, ⟨?_⟩⟩
+  rw [Measure.eq_zero_of_isEmpty (Manifold.densityMeasure I ρ)]
+  simp
+
+/-- On an empty manifold every density integrates to `0`. -/
+theorem Manifold.densityIntegral_of_isEmpty [IsManifold I 1 M] [IsEmpty M]
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
+    Manifold.densityIntegral I ρ = 0 := by
+  obtain h | ⟨⟨b⟩⟩ := isEmpty_or_nonempty (Basis (Fin n) ℝ E)
+  · exact Manifold.densityIntegral_of_isEmpty_basis I ρ
+  · have : Fact (finrank ℝ E = n) := ⟨(finrank_eq_card_basis b).trans (Fintype.card_fin n)⟩
+    exact Manifold.densityIntegral_eq_of_forall I (Manifold.densityIntegrable_of_isEmpty I ρ)
+      fun _ _ _ _ ↦ tsum_empty.symm
+
+omit [NormedSpace ℝ W] [FiniteDimensional ℝ E] in
+/-- The zero density is integrable: the empty partition. -/
+theorem Manifold.densityIntegrable_zero [Module ℝ W] [IsManifold I 1 M] :
+    Manifold.DensityIntegrable I
+      (0 : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) := by
+  let : MeasurableSpace M := borel M
+  have : BorelSpace M := ⟨rfl⟩
+  refine Manifold.densityIntegrable_iff_chartMeasurable.2 ⟨Manifold.chartMeasurable_zero, ?_⟩
+  rw [Manifold.densityMeasure_zero]
+  infer_instance
+
+/-- The zero density integrates to `0`. -/
+theorem Manifold.densityIntegral_zero [IsManifold I 1 M] :
+    Manifold.densityIntegral I (0 : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) =
+      0 := by
+  obtain h | ⟨⟨b⟩⟩ := isEmpty_or_nonempty (Basis (Fin n) ℝ E)
+  · exact Manifold.densityIntegral_of_isEmpty_basis I 0
+  · have : Fact (finrank ℝ E = n) := ⟨(finrank_eq_card_basis b).trans (Fintype.card_fin n)⟩
+    exact Manifold.densityIntegral_eq_of_forall I (Manifold.densityIntegrable_zero I)
+      fun _ _ _ _ ↦ by
+        simp only [Pi.zero_apply, Module.Density.coe_zero, integral_zero, tsum_zero]
+
+/-- Without a complete value space every density integrates to `0`: the chart integrals are
+Bochner's junk value. -/
+theorem Manifold.densityIntegral_of_not_completeSpace [IsManifold I 1 M]
+    (hW : ¬CompleteSpace W) (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) :
+    Manifold.densityIntegral I ρ = 0 := by
+  obtain h | ⟨⟨b⟩⟩ := isEmpty_or_nonempty (Basis (Fin n) ℝ E)
+  · exact Manifold.densityIntegral_of_isEmpty_basis I ρ
+  by_cases hi : Manifold.DensityIntegrable I ρ
+  · have : Fact (finrank ℝ E = n) := ⟨(finrank_eq_card_basis b).trans (Fintype.card_fin n)⟩
+    exact Manifold.densityIntegral_eq_of_forall I hi fun _ _ _ _ ↦ by
+      simp [integral_of_not_completeSpace hW]
+  · exact Manifold.densityIntegral_of_not_densityIntegrable I hi
+
+/-- **One basis is enough** for a normed space `W`: a density is integrable when, on the pieces of
+some chart partition of its support, its chart densities are integrable, with summable norms. -/
+theorem Manifold.densityIntegrable_iff_exists_chartDensity [IsManifold I 1 M]
+    [Fact (finrank ℝ E = n)] {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} :
+    Manifold.DensityIntegrable I ρ ↔
+      ∃ sP : Set M × (M → Set M), Manifold.IsChartPartition I sP.1 sP.2 {x | ρ x ≠ 0} ∧
+        (∀ x ∈ sP.1, IntegrableOn (Manifold.chartDensity I ρ x)
+          ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' sP.2 x)
+          (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar) ∧
+        Summable fun x : sP.1 ↦ ∫ y in (extChartAt I (x : M)).target ∩
+          (extChartAt I (x : M)).symm ⁻¹' sP.2 x, ‖Manifold.chartDensity I ρ x y‖
+            ∂(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar := by
+  refine (Manifold.densityIntegrable_iff_exists_isChartPartition I).trans
+    ⟨fun ⟨sP, hP, h⟩ ↦ ⟨sP, hP, h (finBasisOfFinrankEq ℝ E Fact.out)⟩,
+      fun ⟨sP, hP, h⟩ ↦ ⟨sP, hP, fun b ↦ ?_⟩⟩
+  unfold Manifold.chartDensity Manifold.chartValue at h
+  simp only [Manifold.apply_tangentCoordChange_comp_eq_comap I ρ] at h ⊢
+  simpa only [Module.Basis.integrableOn_addHaar_iff_of_abs_det
+      (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) b,
+    Module.Basis.setIntegral_norm_addHaar_eq_of_abs_det
+      (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) b] using h
 
 /-- An integrable density has integrable chart density on the whole domain of every chart. -/
 theorem Manifold.DensityIntegrable.integrableOn_chartDensity_target [IsManifold I 1 M]
@@ -1012,7 +919,7 @@ theorem Manifold.densityIntegral_eq_tsum [IsManifold I 1 M] [Fact (finrank ℝ E
   refine Manifold.densityIntegral_eq_of_forall I hi fun s' P' hP' b ↦ ?_
   rw [Manifold.tsum_setIntegral_chartDensity_eq I _ hP₀ hint hsum hP,
     ← Manifold.tsum_setIntegral_chartDensity_eq I _ hP₀ hint hsum hP']
-  unfold Manifold.chartDensity
+  unfold Manifold.chartDensity Manifold.chartValue
   simp only [Manifold.apply_tangentCoordChange_comp_eq_comap I ρ]
   exact tsum_congr fun x ↦ (Module.Basis.setIntegral_addHaar_eq_of_abs_det _ b _).symm
 
@@ -1030,7 +937,7 @@ theorem Manifold.ae_chartDensity_eq [Zero W] [SMul ℝ W] [IsManifold I 1 M]
   filter_upwards [measure_eq_zero_iff_ae_notMem.1 (Measure.absolutelyContinuous_isAddHaarMeasure
     (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)).addHaar Measure.addHaar (hN x₀))]
     with w hw hwt
-  unfold Manifold.chartDensity
+  unfold Manifold.chartDensity Manifold.chartValue
   rw [h _ fun hwN ↦ hw ⟨hwt, hwN⟩]
 
 omit [NormedSpace ℝ W] in
@@ -1041,18 +948,12 @@ theorem Manifold.DensityIntegrable.congr [Module ℝ W] [IsManifold I 1 M]
     {N : Set M}
     (hN : ∀ x₀, Measure.addHaar ((extChartAt I x₀).target ∩ (extChartAt I x₀).symm ⁻¹' N) = 0)
     (h : ∀ x ∉ N, ρ x = ρ' x) : Manifold.DensityIntegrable I ρ' := by
-  obtain ⟨⟨s, P⟩, hP, hi⟩ := hi
-  have hae (b : Basis (Fin n) ℝ E) (x₀ : M) : ∀ᵐ w ∂b.addHaar, w ∈ (extChartAt I x₀).target →
-      ρ ((extChartAt I x₀).symm w) = ρ' ((extChartAt I x₀).symm w) := by
-    filter_upwards [measure_eq_zero_iff_ae_notMem.1 (Measure.absolutelyContinuous_isAddHaarMeasure
-      b.addHaar Measure.addHaar (hN x₀))] with w hw hwt
-    exact h _ fun hwN ↦ hw ⟨hwt, hwN⟩
-  exact ⟨(s, P), hP.mono I (fun x hx ↦ (em (x ∈ N)).elim Or.inr fun hxN ↦
-      Or.inl fun h0 ↦ hx ((h x hxN).symm.trans h0)) hN, fun b ↦
-    ⟨fun x hx ↦ ((hi b).1 x hx).congr_fun_ae ((ae_restrict_iff' (hP.2.1 x hx)).2
-      ((hae b x).mono fun w hw hwQ ↦ by simp only [hw hwQ.1])),
-    (hi b).2.congr fun x ↦ setIntegral_congr_ae (hP.2.1 x x.2)
-      ((hae b x).mono fun w hw hwQ ↦ by simp only [hw hwQ.1])⟩⟩
+  let : MeasurableSpace M := borel M
+  have : BorelSpace M := ⟨rfl⟩
+  obtain ⟨hm, hf⟩ := Manifold.densityIntegrable_iff_chartMeasurable.1 hi
+  refine Manifold.densityIntegrable_iff_chartMeasurable.2 ⟨hm.congr hN h, ?_⟩
+  rw [← Manifold.densityMeasure_congr hN h]
+  exact hf
 
 omit [NormedSpace ℝ W] in
 /-- Integrability of densities agreeing off a chart-null set is the same. -/
@@ -1070,7 +971,8 @@ theorem Manifold.densityIntegral_congr [IsManifold I 1 M] [Fact (finrank ℝ E =
     (h : ∀ x ∉ N, ρ x = ρ' x) :
     Manifold.densityIntegral I ρ = Manifold.densityIntegral I ρ' := by
   by_cases hi : Manifold.DensityIntegrable I ρ'
-  · obtain ⟨⟨s, P⟩, hP', -⟩ := id hi
+  · obtain ⟨⟨s, P⟩, hP', -⟩ := (Manifold.densityIntegrable_iff_exists_isChartPartition I).1 hi
+    dsimp only at hP'
     have hP : Manifold.IsChartPartition I s P {x | ρ x ≠ 0} :=
       hP'.mono I (fun x hx ↦ (em (x ∈ N)).elim Or.inr fun hxN ↦
         Or.inl fun h0 ↦ hx ((h x hxN).trans h0)) hN
@@ -1162,7 +1064,7 @@ theorem Manifold.densityIntegrable_iff_of_basis [IsManifold I 1 M] [Fact (finran
           (⇑(tangentCoordChange I (x : M) ((extChartAt I (x : M)).symm y)
             ((extChartAt I (x : M)).symm y)) ∘ ⇑b)‖ ∂b.addHaar := by
   rw [Manifold.densityIntegrable_iff I hP]
-  unfold Manifold.chartDensity
+  unfold Manifold.chartDensity Manifold.chartValue
   simp only [Manifold.apply_tangentCoordChange_comp_eq_comap I ρ]
   simp only [Module.Basis.integrableOn_addHaar_iff_of_abs_det
       (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) b,
@@ -1181,7 +1083,7 @@ theorem Manifold.densityIntegral_eq_tsum_of_basis [IsManifold I 1 M] [Fact (finr
         (⇑(tangentCoordChange I (x : M) ((extChartAt I (x : M)).symm y)
           ((extChartAt I (x : M)).symm y)) ∘ ⇑b) ∂b.addHaar := by
   rw [Manifold.densityIntegral_eq_tsum I hi hP]
-  unfold Manifold.chartDensity
+  unfold Manifold.chartDensity Manifold.chartValue
   simp only [Manifold.apply_tangentCoordChange_comp_eq_comap I ρ]
   exact tsum_congr fun x ↦ (Module.Basis.setIntegral_addHaar_eq_of_abs_det _ b _).symm
 
@@ -1193,8 +1095,8 @@ theorem Manifold.densityIntegrable_add_and_densityIntegral_add [IsManifold I 1 M
     Manifold.DensityIntegrable I (ρ₁ + ρ₂) ∧
       Manifold.densityIntegral I (ρ₁ + ρ₂) =
         Manifold.densityIntegral I ρ₁ + Manifold.densityIntegral I ρ₂ := by
-  obtain ⟨⟨s₁, P₁⟩, hP₁, -⟩ := id h₁
-  obtain ⟨⟨s₂, P₂⟩, hP₂, -⟩ := id h₂
+  obtain ⟨⟨s₁, P₁⟩, hP₁, -⟩ := (Manifold.densityIntegrable_iff_exists_isChartPartition I).1 h₁
+  obtain ⟨⟨s₂, P₂⟩, hP₂, -⟩ := (Manifold.densityIntegrable_iff_exists_isChartPartition I).1 h₂
   have hm : ∀ x, MeasurableSet ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹'
       ((⋃ y ∈ s₁, P₁ y) ∪ ⋃ y ∈ s₂, P₂ y)) := fun x ↦ by
     rw [preimage_union, inter_union_distrib_left, preimage_iUnion₂, preimage_iUnion₂,
@@ -1324,7 +1226,7 @@ theorem Manifold.densityIntegral_modelSpace [Fact (finrank ℝ E = n)]
   rw [Manifold.densityIntegral_eq_setIntegral 𝓘(ℝ, E) (x₀ := (0 : E))
     (by rw [extChartAt_model_space_eq_id]; exact subset_univ _)]
   simp only [extChartAt_model_space_eq_id, PartialEquiv.refl_target, Measure.restrict_univ]
-  unfold Manifold.chartDensity
+  unfold Manifold.chartDensity Manifold.chartValue
   simp [chartAt_self_eq]
   rfl
 
@@ -1444,7 +1346,7 @@ theorem Manifold.chartDensity_comap [IsManifold I 1 M] [Fact (finrank ℝ E = n)
         (⇑(D ((extChartAt I x₀).symm z)) ∘ ⇑(tangentCoordChange I x₀
           ((extChartAt I x₀).symm z) ((extChartAt I x₀).symm z)) ∘
           ⇑(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n))) := by
-  unfold Manifold.chartDensity
+  unfold Manifold.chartDensity Manifold.chartValue
   rw [Module.Density.comap_apply]
   rfl
 
@@ -1610,7 +1512,7 @@ theorem Manifold.abs_det_smul_chartDensity_eq [IsManifold J 1 N] [Fact (finrank 
       ← hT, T.symm_apply_apply, T.apply_symm_apply,
       tangentCoordChange_comp ⟨⟨mem_extChartAt_source _, hp⟩, mem_extChartAt_source _⟩,
       tangentCoordChange_self (mem_extChartAt_source _)]
-  unfold Manifold.chartDensity
+  unfold Manifold.chartDensity Manifold.chartValue
   rw [(extChartAt J y).left_inv hp]
   exact (congrArg (fun r : ℝ ↦ |r| • ρ p _) ((Manifold.det_tangentCoordChange_conj J hp _).trans
     (LinearMap.det_conj _ T.toLinearEquiv))).symm.trans
@@ -2418,7 +2320,7 @@ theorem DifferentialForm.chartDensity_twistedExtDeriv [IsManifold I 1 M] {k : �
   rw [DifferentialForm.orientedDensity_eq_of_odd I
     (DifferentialForm.twistedExtDeriv_neg I hodd) o
     (fun x ↦ if 0 < (tangentCoordChange I x₀ x x).det then o₀ else -o₀)]
-  simp only [Manifold.chartDensity, DifferentialForm.orientedDensity_apply,
+  simp only [Manifold.chartDensity, Manifold.chartValue, DifferentialForm.orientedDensity_apply,
     DifferentialForm.twistedExtDeriv_ite_eq_extDeriv I η ((extChartAt I x₀).map_target hz),
     DifferentialForm.chartRepr_apply_eq I _ x₀ hz, DifferentialForm.coord_self]
   exact congrArg (· • _) (Orientation.frameSign_ite_comp o₀
@@ -2484,7 +2386,8 @@ theorem DifferentialForm.exists_integrableOn_chartDensity_twistedExtDeriv [IsMan
     hsub).congr_fun (fun w hw ↦ ?_)
     ((isOpen_extChartAt_preimage' x isOpen_ball).measurableSet_extChartAt_target_inter I x)
   rw [hodd']
-  simp only [Manifold.chartDensity, DifferentialForm.orientedDensity_apply, Pi.smul_apply,
+  simp only [Manifold.chartDensity, Manifold.chartValue,
+      DifferentialForm.orientedDensity_apply, Pi.smul_apply,
     Function.comp_apply, DifferentialForm.twistedExtDeriv_ite_eq_extDeriv I η hw.2.1,
     DifferentialForm.chartRepr_apply_eq I _ x hw.1, DifferentialForm.coord_self]
   exact congrArg (· • _) (Orientation.frameSign_ite_comp o₀
@@ -2524,7 +2427,8 @@ theorem DifferentialForm.exists_integrableOn_chartDensity_of_contMDiffAt [IsMani
             inter_subset_right)).const_smul
       ((o x).frameSign ⇑(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)))).mono_set
     hsub).congr_fun (fun w hw ↦ ?_) (hV.measurableSet_extChartAt_target_inter I x)
-  simp only [Manifold.chartDensity, DifferentialForm.orientedDensity_apply, Pi.smul_apply,
+  simp only [Manifold.chartDensity, Manifold.chartValue,
+      DifferentialForm.orientedDensity_apply, Pi.smul_apply,
     Function.comp_apply, ← hS _ hw.2.2, DifferentialForm.chartRepr_apply_eq I _ x hw.1,
     DifferentialForm.coord_self]
   exact congrArg (· • _) (Orientation.frameSign_ite_comp (o x)

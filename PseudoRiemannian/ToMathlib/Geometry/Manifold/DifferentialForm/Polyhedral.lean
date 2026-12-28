@@ -1264,10 +1264,11 @@ theorem DifferentialForm.densityIntegrable_ite_twistedExtDeriv [IsManifold I 2 M
   by_cases h : (extChartAt I x).symm w ∈ interior A
   · rw [indicator_of_mem (s := (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' interior A)
       ⟨hw.1, h⟩]
-    simp only [Manifold.chartDensity, ite_eq_left h]
+    simp only [Manifold.chartDensity, Manifold.chartValue, ite_eq_left h]
   · rw [indicator_of_notMem (s := (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' interior A)
       fun h' ↦ h h'.2]
-    simp only [Manifold.chartDensity, ite_eq_right h, Module.Density.zero_apply]
+    simp only [Manifold.chartDensity, Manifold.chartValue,
+        ite_eq_right h, Module.Density.zero_apply]
 
 open Classical in
 /-- A top form `τ` vanishing off `K` and continuous at the points of the compact `A ∩ K` is
@@ -1329,10 +1330,11 @@ theorem DifferentialForm.densityIntegrable_ite_of_contMDiffAt [IsManifold I 1 M]
   by_cases h : (extChartAt I x).symm w ∈ interior A
   · rw [indicator_of_mem (s := (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' interior A)
       ⟨hw.1, h⟩]
-    simp only [Manifold.chartDensity, ite_eq_left h]
+    simp only [Manifold.chartDensity, Manifold.chartValue, ite_eq_left h]
   · rw [indicator_of_notMem (s := (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' interior A)
       fun h' ↦ h h'.2]
-    simp only [Manifold.chartDensity, ite_eq_right h, Module.Density.zero_apply]
+    simp only [Manifold.chartDensity, Manifold.chartValue,
+        ite_eq_right h, Module.Density.zero_apply]
 
 end Frontier
 

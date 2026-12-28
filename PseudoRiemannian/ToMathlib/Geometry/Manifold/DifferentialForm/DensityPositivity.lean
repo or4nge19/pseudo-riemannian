@@ -60,17 +60,19 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-! ### Signs -/
 
-omit [NormedSpace ℝ W] [Fact (finrank ℝ E = n)] in
-/-- The negative of an integrable density is integrable: the same chart partition serves. -/
+omit [NormedSpace ℝ W] [Fact (finrank ℝ E = n)] [FiniteDimensional ℝ E] in
+/-- The negative of an integrable density is integrable: it has the same measure. -/
 theorem Manifold.DensityIntegrable.neg [Module ℝ W]
     {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     (hi : Manifold.DensityIntegrable I ρ) : Manifold.DensityIntegrable I (-ρ) := by
-  obtain ⟨⟨s, P⟩, hP, hi⟩ := hi
-  exact ⟨(s, P), hP.mono I (N := ∅) (fun x hx ↦ Or.inl fun h ↦ hx (neg_eq_zero.2 h))
-      (fun _ ↦ by simp), fun b ↦ ⟨fun x hx ↦ ((hi b).1 x hx).neg,
-    (hi b).2.congr fun x ↦ integral_congr_ae (ae_of_all _ fun y ↦ (norm_neg _).symm)⟩⟩
+  let : MeasurableSpace M := borel M
+  have : BorelSpace M := ⟨rfl⟩
+  obtain ⟨hm, hf⟩ := Manifold.densityIntegrable_iff_chartMeasurable.1 hi
+  refine Manifold.densityIntegrable_iff_chartMeasurable.2 ⟨hm.neg, ?_⟩
+  rw [Manifold.densityMeasure_neg]
+  exact hf
 
-omit [NormedSpace ℝ W] [Fact (finrank ℝ E = n)] in
+omit [NormedSpace ℝ W] [Fact (finrank ℝ E = n)] [FiniteDimensional ℝ E] in
 /-- A density is integrable exactly when its negative is. -/
 theorem Manifold.densityIntegrable_neg_iff [Module ℝ W]
     {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} :
@@ -82,7 +84,7 @@ theorem Manifold.densityIntegral_neg {ρ : Π x : M, Module.AbsDensity ℝ (Tang
     :
     Manifold.densityIntegral I (-ρ) = -Manifold.densityIntegral I ρ := by
   by_cases hi : Manifold.DensityIntegrable I ρ
-  · obtain ⟨⟨s, P⟩, hP, -⟩ := id hi
+  · obtain ⟨⟨s, P⟩, hP, -⟩ := (Manifold.densityIntegrable_iff_exists_isChartPartition I).1 hi
     rw [Manifold.densityIntegral_eq_tsum I hi.neg
         (hP.mono I (N := ∅) (fun x hx ↦ Or.inl fun h ↦ hx (neg_eq_zero.2 h)) (fun _ ↦ by simp)),
       Manifold.densityIntegral_eq_tsum I hi hP, ← tsum_neg]
@@ -109,7 +111,7 @@ theorem Manifold.densityIntegral_nonneg
     {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n)}
     (hρ : ∀ x b, 0 ≤ ρ x b) : 0 ≤ Manifold.densityIntegral I ρ := by
   by_cases hi : Manifold.DensityIntegrable I ρ
-  · obtain ⟨⟨s, P⟩, hP, -⟩ := id hi
+  · obtain ⟨⟨s, P⟩, hP, -⟩ := (Manifold.densityIntegrable_iff_exists_isChartPartition I).1 hi
     rw [Manifold.densityIntegral_eq_tsum I hi hP]
     exact tsum_nonneg fun _ ↦ integral_nonneg fun _ ↦ hρ _ _
   · rw [Manifold.densityIntegral_of_not_densityIntegrable I hi]

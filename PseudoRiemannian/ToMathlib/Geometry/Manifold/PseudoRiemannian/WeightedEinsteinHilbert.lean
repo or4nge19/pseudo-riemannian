@@ -202,7 +202,7 @@ theorem chartDensity_volumeDensity_eq_formInChart {n : ℕ} [Fact (finrank ℝ E
     simpa using (extChartAt I x₀).map_target hz
   have h := formInChart_apply (h := g) hy
   rw [(extChartAt I x₀).right_inv hz] at h
-  simp only [Manifold.chartDensity, Manifold.volumeDensity_apply, h,
+  simp only [Manifold.chartDensity, Manifold.chartValue, Manifold.volumeDensity_apply, h,
     TangentBundle.symmL_trivializationAt_eq_core hy]
   rfl
 
@@ -522,7 +522,7 @@ theorem chartDensity_inverse_flatEquiv_add_smul_mul_volumeDensity
     ((PseudoInnerProductSpace.sharpEquiv (TangentSpace I y)).symm : TangentSpace I y →L[ℝ]
       TangentSpace I y →L[ℝ] ℝ) + s • h y) hz
   rw [formInChart_flatEquiv_add_smul] at h2
-  unfold Manifold.chartDensity at h2 ⊢
+  unfold Manifold.chartDensity Manifold.chartValue at h2 ⊢
   beta_reduce
   rw [Module.Density.smul_apply, smul_eq_mul, h2, h1]
 

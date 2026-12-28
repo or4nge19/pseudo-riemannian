@@ -109,7 +109,7 @@ theorem Manifold.densityIntegral_const_smul
   rcases eq_or_ne c 0 with rfl | hc
   · rw [zero_smul, zero_smul, Manifold.densityIntegral_zero]
   by_cases hi : Manifold.DensityIntegrable I ρ
-  · obtain ⟨⟨s, P⟩, hP, -⟩ := id hi
+  · obtain ⟨⟨s, P⟩, hP, -⟩ := (Manifold.densityIntegrable_iff_exists_isChartPartition I).1 hi
     have hPc : Manifold.IsChartPartition I s P {x | (c • ρ) x ≠ 0} :=
       hP.mono I (N := ∅) (fun x hx ↦ Or.inl fun h ↦ hx (by simp [h])) (fun _ ↦ by simp)
     rw [Manifold.densityIntegral_eq_tsum I (hi.const_smul I c) hPc,
@@ -162,7 +162,7 @@ theorem Manifold.exists_forall_apply_eq_smul_chartDensity {x₀ x : M}
   have h1 : ρ x b = |(B.comp T').det| • ρ x (⇑T ∘ ⇑e) :=
     (congrArg (ρ x) hb).symm.trans ((ρ x).map_comp_continuousLinearMap _ _)
   rw [h1]
-  unfold Manifold.chartDensity
+  unfold Manifold.chartDensity Manifold.chartValue
   rw [(extChartAt I x₀).left_inv hx]
 
 /-! ### Continuous functions against a volume density -/
@@ -200,9 +200,10 @@ theorem Manifold.densityIntegrable_mul_volumeDensity [T2Space M] {f : M → ℝ}
 
 /-! ### Integrability under domination -/
 
-omit [NormedSpace ℝ W] [Fact (finrank ℝ E = n)] in
-/-- A density measurable in every chart and dominated by an integrable one is integrable, on the
-chart partition of the dominating density. Measurability is asked on the chart frames of every
+omit [NormedSpace ℝ W] [Fact (finrank ℝ E = n)] [FiniteDimensional ℝ E] in
+/-- A density measurable in every chart and dominated by an integrable one is integrable: its
+measure is at most the bound times that of the dominating density
+(`Manifold.densityMeasure_le_smul_of_norm_le`). Measurability is asked on the chart frames of every
 basis of the model; for a normed space `W` one basis is enough
 (`Manifold.DensityIntegrable.of_norm_le_of_chartDensity`). -/
 theorem Manifold.DensityIntegrable.of_norm_le [Module ℝ W]
@@ -213,23 +214,11 @@ theorem Manifold.DensityIntegrable.of_norm_le [Module ℝ W]
         (⇑(tangentCoordChange I x₀ ((extChartAt I x₀).symm y) ((extChartAt I x₀).symm y)) ∘ ⇑b))
       (b.addHaar.restrict (extChartAt I x₀).target))
     {C : ℝ} (hdom : ∀ x b, ‖ρ x b‖ ≤ C * ‖ρ₀ x b‖) : Manifold.DensityIntegrable I ρ := by
-  obtain ⟨⟨s, P⟩, hP, hρ₀⟩ := hρ₀
-  have hz : ∀ x, ρ₀ x = 0 → ∀ b, ρ x b = 0 := fun x hx b ↦
-    norm_le_zero_iff.1 ((hdom x b).trans (by rw [hx]; simp))
-  refine ⟨(s, P), hP.mono I (fun x hx ↦ Or.inl fun h0 ↦ hx (Module.Density.ext (hz x h0))) (N := ∅)
-    (fun _ ↦ by simp), fun b ↦ ?_⟩
-  obtain ⟨hint, hsum⟩ := hρ₀ b
-  have hint' : ∀ x ∈ s, IntegrableOn (fun y ↦ ρ ((extChartAt I x).symm y)
-      (⇑(tangentCoordChange I x ((extChartAt I x).symm y) ((extChartAt I x).symm y)) ∘ ⇑b))
-      ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' P x) b.addHaar := fun x hx ↦
-    Integrable.mono' ((hint x hx).norm.const_mul C)
-      ((hm b x).mono_measure (Measure.restrict_mono inter_subset_left le_rfl))
-      (Eventually.of_forall fun _ ↦ hdom _ _)
-  refine ⟨hint', Summable.of_nonneg_of_le (fun _ ↦ integral_nonneg fun _ ↦ norm_nonneg _)
-    (fun x ↦ ?_) (hsum.mul_left C)⟩
-  rw [← integral_const_mul]
-  exact integral_mono_ae (hint' x x.2).norm ((hint x x.2).norm.const_mul C)
-    (Eventually.of_forall fun _ ↦ hdom _ _)
+  let : MeasurableSpace M := borel M
+  have : BorelSpace M := ⟨rfl⟩
+  obtain ⟨-, hf⟩ := Manifold.densityIntegrable_iff_chartMeasurable.1 hρ₀
+  exact Manifold.densityIntegrable_iff_chartMeasurable.2 ⟨fun x₀ b ↦ hm b x₀,
+    isFiniteMeasure_of_le _ (Manifold.densityMeasure_le_smul_of_norm_le hdom)⟩
 
 /-- For a normed space `W`, a density measurable in a chart on the chart frames of the basis
 `Module.finBasisOfFinrankEq` is measurable there on the chart frames of every basis `b`, against
@@ -245,7 +234,7 @@ theorem Manifold.aestronglyMeasurable_apply_of_chartDensity
   refine ((hm.const_smul (MulChar.abs ℝ ((finBasisOfFinrankEq ℝ E Fact.out).det b))).mono_ac
     ((Measure.absolutelyContinuous_isAddHaarMeasure _ _).restrict S)).congr
       (ae_of_all _ fun y ↦ ?_)
-  simp only [Pi.smul_apply, Manifold.chartDensity,
+  simp only [Pi.smul_apply, Manifold.chartDensity, Manifold.chartValue,
     Manifold.apply_tangentCoordChange_comp_eq_comap I ρ]
   exact (Module.Density.apply_eq_det_smul _ (finBasisOfFinrankEq ℝ E Fact.out) b).symm
 

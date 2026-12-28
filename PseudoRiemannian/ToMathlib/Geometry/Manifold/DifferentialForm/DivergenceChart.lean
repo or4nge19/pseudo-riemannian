@@ -164,7 +164,8 @@ identity there. -/
 theorem Manifold.chartDensity_extChartAt_self [Zero W] [SMul ℝ W] [IsManifold I 1 M]
     (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin (k + 1))) (x : M) :
     Manifold.chartDensity I ρ x (extChartAt I x x) = ρ x 𝐞 := by
-  rw [Manifold.chartDensity, (extChartAt I x).left_inv (mem_extChartAt_source x)]
+  rw [Manifold.chartDensity, Manifold.chartValue,
+      (extChartAt I x).left_inv (mem_extChartAt_source x)]
   exact congrArg (ρ x) (funext fun _ ↦ tangentCoordChange_self (mem_extChartAt_source x) :
     ⇑(tangentCoordChange I x x x) ∘ ⇑𝐞 = ⇑𝐞)
 

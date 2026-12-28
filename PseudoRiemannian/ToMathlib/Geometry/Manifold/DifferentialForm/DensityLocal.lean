@@ -107,7 +107,7 @@ theorem Manifold.chartDensity_subtype [Zero W] [SMul ℝ W] [IsManifold I 1 M]
     (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) (x : U) {z : E}
     (hz : z ∈ (extChartAt I x).target) :
     Manifold.chartDensity I (fun y : U ↦ ρ y) x z = Manifold.chartDensity I ρ x z := by
-  unfold Manifold.chartDensity
+  unfold Manifold.chartDensity Manifold.chartValue
   dsimp only
   rw [TopologicalSpace.Opens.tangentCoordChange_subtype_val (x := x) (z := (extChartAt I x).symm z)
       _ ((extChartAt_source I x) ▸ (extChartAt I x).map_target hz),
@@ -329,7 +329,8 @@ theorem Manifold.densityIntegrable_subtype_iff [IsManifold I 1 M] [Fact (finrank
       ⟨hint, hsum⟩)
     exact (Manifold.densityIntegrable_iff_exists_chartDensity I).2
       ⟨(_, _), (Manifold.image_subtypeVal_support hρU) ▸ hP.image_subtypeVal, hint', hsum'⟩
-  · obtain ⟨t, Q, hQ⟩ := hi.choose_spec.1.exists_subtype (U := U)
+  · obtain ⟨t, Q, hQ⟩ := ((Manifold.densityIntegrable_iff_exists_isChartPartition I).1
+      hi).choose_spec.1.exists_subtype (U := U)
     exact (Manifold.densityIntegrable_iff_exists_chartDensity I).2
       ⟨(t, Q), hQ, ((Manifold.integrableOn_and_tsum_chartDensity_subtype _ ρ hQ).1.2
       ((Manifold.densityIntegrable_iff I
@@ -344,7 +345,7 @@ theorem Manifold.densityIntegral_subtype [IsManifold I 1 M] [Fact (finrank ℝ E
     {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)} (hρU : ∀ x, ρ x ≠ 0 → x ∈ U) :
     Manifold.densityIntegral I (fun x : U ↦ ρ x) = Manifold.densityIntegral I ρ := by
   by_cases hi : Manifold.DensityIntegrable I (fun x : U ↦ ρ x)
-  · obtain ⟨⟨s, P⟩, hP, -⟩ := id hi
+  · obtain ⟨⟨s, P⟩, hP, -⟩ := (Manifold.densityIntegrable_iff_exists_isChartPartition I).1 hi
     rw [Manifold.densityIntegral_eq_tsum I ((Manifold.densityIntegrable_subtype_iff hρU).1 hi)
       ((Manifold.image_subtypeVal_support hρU) ▸ hP.image_subtypeVal),
       (Manifold.integrableOn_and_tsum_chartDensity_subtype _ ρ hP).2,
@@ -533,7 +534,7 @@ theorem Manifold.densityIntegrable_ite_iff_and_eq_setIntegral_of_mem_maximalAtla
     rfl
   have hc : Manifold.chartDensity I σ (I.symm 0) = fun y ↦
       σ (I.symm y) (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) := funext fun y ↦ by
-    unfold Manifold.chartDensity
+    unfold Manifold.chartDensity Manifold.chartValue
     exact congrArg ⇑(σ (I.symm y)) (funext fun i ↦
       tangentCoordChange_self (I := I) (mem_extChartAt_source (I.symm y)))
   have htr : (extChartAt I (I.symm 0)).target = range I := by simp [chartAt_self_eq]
@@ -618,7 +619,8 @@ theorem Manifold.densityIntegrable_iff_and_hasSum_densityIntegral_ite [IsManifol
       fun h ↦ absurd h (not_or.1 hB).2⟩
   -- a chart partition of the support: from the restrictions, cut again into one piece per centre
   obtain ⟨s, R, hR⟩ : ∃ s R, Manifold.IsChartPartition I s R {x | ρ x ≠ 0} := by
-    rcases hB with hB | ⟨⟨s, R⟩, hR, -⟩
+    rcases hB.imp (fun h i ↦ (Manifold.densityIntegrable_iff_exists_isChartPartition I).1 (h i))
+      (Manifold.densityIntegrable_iff_exists_isChartPartition I).1 with hB | ⟨⟨s, R⟩, hR, -⟩
     swap
     · exact ⟨s, R, hR⟩
     obtain ⟨R, hR, -⟩ := Manifold.exists_isChartPartition I

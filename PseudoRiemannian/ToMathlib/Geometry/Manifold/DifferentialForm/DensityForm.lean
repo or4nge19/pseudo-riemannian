@@ -154,7 +154,7 @@ theorem Manifold.chartDensity_extChartAt
     (hy : y ∈ (extChartAt I x).source) :
     Manifold.chartDensity I ρ x (extChartAt I x y) =
       |(tangentCoordChange I x y y).det| • ρ y 𝐞 := by
-  rw [Manifold.chartDensity, (extChartAt I x).left_inv hy]
+  rw [Manifold.chartDensity, Manifold.chartValue, (extChartAt I x).left_inv hy]
   exact (ρ y).map_comp_continuousLinearMap _ 𝐞
 
 /-- Carried along the charts from `x`, the twisted top form of `ρ` reads in the chart at `x` as

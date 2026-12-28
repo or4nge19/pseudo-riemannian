@@ -605,7 +605,7 @@ theorem not_densityIntegrable_ηd : ¬ Manifold.DensityIntegrable 𝓘(ℝ, ℝ)
         (fun x ↦ ηd x (ĩ y ξ₀)) y) 0 =
         fun _ ↦ -|finBasisOfFinrankEq ℝ ℝ (Fact.out : finrank ℝ ℝ = 1) 0| := by
     funext y
-    unfold Manifold.chartDensity
+    unfold Manifold.chartDensity Manifold.chartValue
     exact (density_ηd _ _).trans (congrArg (fun t ↦ -|t|) (tcc_model 0 _ _))
   simp only [hcd, extChartAt_model_space_eq_id, PartialEquiv.refl_target, PartialEquiv.refl_symm,
     PartialEquiv.refl_coe, preimage_univ, inter_univ, integrableOn_univ] at h1

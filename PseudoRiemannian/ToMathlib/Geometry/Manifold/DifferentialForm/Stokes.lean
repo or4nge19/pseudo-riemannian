@@ -797,7 +797,7 @@ theorem DifferentialForm.densityIntegral_ite_extDeriv_modelSpace {P K : Set E} (
       isOpen_interior.measurableSet]
   simp only [extChartAt_model_space_eq_id, PartialEquiv.refl_target, Measure.restrict_univ]
   refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
-  unfold Manifold.chartDensity
+  unfold Manifold.chartDensity Manifold.chartValue
   by_cases hy : y ∈ interior P
   · simp [chartAt_self_eq, hy, hρdef]
     exact (DifferentialForm.orientedDensity_apply _ _ _ _ _).trans
@@ -831,7 +831,7 @@ theorem Manifold.densityIntegral_discrete_prod_eq_sum
       ∑ j, ∫ w, G j w ∂(finBasisOfFinrankEq ℝ ((Fin 0 → ℝ) × E₀) (Fact.out : _ = k)).addHaar := by
   have hcd : ∀ j w, Manifold.chartDensity (𝓘(ℝ, Fin 0 → ℝ).prod 𝓘(ℝ, E₀)) ρ ((j, 0) : D × E₀) w =
       G j w := fun j w ↦ by
-    unfold Manifold.chartDensity
+    unfold Manifold.chartDensity Manifold.chartValue
     rw [extChartAt_discrete_prod_symm, ← hG j w]
     exact congrArg _ (funext fun i ↦ tangentCoordChange_discrete_prod j w.2 _)
   have hpre := extChartAt_discrete_prod_target_inter_preimage (𝕜 := ℝ) (F₀ := Fin 0 → ℝ)
@@ -1324,7 +1324,7 @@ theorem DifferentialForm.densityIntegral_ite_image_extDeriv_eq_setIntegral_inter
   have h2 : ∫ y, Manifold.chartDensity 𝓘(ℝ, E) ρd 0 y ∂μ = ∫ y in h '' Kp, g y ∂μ := by
     rw [← integral_indicator hKpi.isClosed.measurableSet]
     refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
-    unfold Manifold.chartDensity
+    unfold Manifold.chartDensity Manifold.chartValue
     simp only [hρd, extChartAt_model_space_eq_id, PartialEquiv.refl_symm, PartialEquiv.refl_coe,
       id_eq]
     by_cases hy : y ∈ h '' Kp
@@ -3452,7 +3452,7 @@ theorem DifferentialForm.exists_isOpen_densityIntegral_twistedExtDeriv_eq {A : S
       setIntegral_eq_of_subset_of_forall_sdiff_eq_zero
         (s := (extChartAt I x₀).target ∩ (extChartAt I x₀).symm ⁻¹' V) hmt inter_subset_left
         fun w hw ↦ by
-          simp only [Manifold.chartDensity, hρM0 _ fun h ↦ hw.2 ⟨hw.1, hKV h⟩,
+          simp only [Manifold.chartDensity, Manifold.chartValue, hρM0 _ fun h ↦ hw.2 ⟨hw.1, hKV h⟩,
             Module.Density.zero_apply],
       Manifold.densityIntegral_eq_setIntegral 𝓘(ℝ, E) (x₀ := (0 : E))
         (by rw [extChartAt_model_space_eq_id]; exact subset_univ _)]
@@ -3469,7 +3469,7 @@ theorem DifferentialForm.exists_isOpen_densityIntegral_twistedExtDeriv_eq {A : S
     · filter_upwards [measure_eq_zero_iff_ae_notMem.1 hμ] with w hw hwV
       exact (hreg _ hwV.2 ((ModelWithCorners.isInteriorPoint_or_isBoundaryPoint (I := I)
         _).resolve_right fun hb ↦ hw ⟨hwV.1, hb⟩) _).trans (Module.Density.comap_apply _ _ _).symm
-    · unfold Manifold.chartDensity
+    · unfold Manifold.chartDensity Manifold.chartValue
       exact DFunLike.congr_fun (hρE0 _ fun h ↦ hv.2 ⟨hv.1, image_mono hKV h⟩) _
   -- the boundary side: the parametrization `ψ ∘ f` and the orientation it makes outward-first
   have hbd : (DifferentialForm.orientedDensity I₀ o₀ fun y ↦
@@ -3737,8 +3737,9 @@ theorem DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_forall_eq_zero_nh
         x₀ z bs := by
     intro θ hθ z hz
     rcases hz with ⟨p, hp, rfl⟩
-    simp only [Manifold.chartDensity, (extChartAt I x₀).left_inv (hKs hp.2)]
-    simpa only [bs, Manifold.chartDensity, (extChartAt I x₀).left_inv (hKs hp.2),
+    simp only [Manifold.chartDensity, Manifold.chartValue, (extChartAt I x₀).left_inv (hKs hp.2)]
+    simpa only [bs, Manifold.chartDensity, Manifold.chartValue,
+        (extChartAt I x₀).left_inv (hKs hp.2),
       DifferentialForm.orientedDensity_apply, ite_eq_left hp.1,
       Module.Basis.frameSign_orientation, Module.Basis.det_self, sign_one, SignType.coe_one,
       one_smul] using DifferentialForm.chartDensity_twistedExtDeriv I hθ o x₀ bs.orientation
@@ -3763,7 +3764,7 @@ theorem DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_forall_eq_zero_nh
       (Eventually.of_forall (hχb m))
   have hR0 : ∀ z ∈ extChartAt I x₀ '' (A ∩ frontier K), Manifold.chartDensity I ρ x₀ z = 0 := by
     rintro z ⟨p, hp, rfl⟩
-    rw [Manifold.chartDensity, (extChartAt I x₀).left_inv (hKs (hFs hp).2)]
+    rw [Manifold.chartDensity, Manifold.chartValue, (extChartAt I x₀).left_inv (hKs (hFs hp).2)]
     simp only [ρ, DifferentialForm.orientedDensity_apply, ite_eq_left hp.1]
     rw [DifferentialForm.twistedExtDeriv_eq_zero_of_notMem_interior I hK hηK
       (DifferentialForm.contMDiffAt_ite_det_of_odd I hodd (hη p (hFs hp)).choose_spec (o p))
@@ -3829,7 +3830,7 @@ theorem DifferentialForm.densityIntegral_twistedExtDeriv_eq_of_forall_eq_zero_nh
     refine (Manifold.densityIntegral_eq_setIntegral I
       (fun p hp ↦ hKs (by_contra fun hpK ↦ hp (hzero θ hθ p fun h ↦ hpK h.2)))).trans ?_
     refine setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hTm hSt fun z hz ↦ ?_
-    simp only [Manifold.chartDensity, hzero θ hθ _ (fun hp ↦ hz.2
+    simp only [Manifold.chartDensity, Manifold.chartValue, hzero θ hθ _ (fun hp ↦ hz.2
       ⟨(extChartAt I x₀).symm z, hp, (extChartAt I x₀).right_inv hz.1⟩),
       Module.Density.zero_apply]
   exact (hread η hηK).trans (tendsto_nhds_unique hRlim (hBlim.congr fun m ↦
@@ -4279,7 +4280,7 @@ theorem DifferentialForm.densityIntegrable_pullback_and_eq_of_subset_extChartAt_
         if x ∈ A then DifferentialForm.twistedExtDeriv I η x (oc x) else 0) x₀ y‖ ≤
         (∑ i, ‖bs i‖ * max (R i) 0) * ‖fderiv ℝ (χ m) y‖ := by
     intro m y hy
-    simp only [Manifold.chartDensity]
+    simp only [Manifold.chartDensity, Manifold.chartValue]
     generalize hq : (extChartAt I x₀).symm y = p
     obtain ⟨hp, rfl⟩ : p ∈ (extChartAt I x₀).source ∧ extChartAt I x₀ p = y :=
       hq ▸ ⟨(extChartAt I x₀).map_target hy, (extChartAt I x₀).right_inv hy⟩

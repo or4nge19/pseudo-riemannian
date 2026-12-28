@@ -194,7 +194,7 @@ theorem Manifold.chartDensity_volumeDensity_eq [IsManifold I 1 M] [FiniteDimensi
           ⟨(extChartAt I x).symm z, g ((extChartAt I x).symm z)⟩).2
             (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n) i)
             (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n) j)).det| := by
-  simp only [Manifold.chartDensity, Manifold.volumeDensity_apply,
+  simp only [Manifold.chartDensity, Manifold.chartValue, Manifold.volumeDensity_apply,
     TangentBundle.bilin_trivializationAt_apply
       (extChartAt_source I x ▸ (extChartAt I x).map_target hz)]
   rfl

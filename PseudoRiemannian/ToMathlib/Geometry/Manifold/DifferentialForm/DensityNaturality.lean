@@ -164,7 +164,7 @@ theorem Manifold.densityIntegrable_and_densityIntegral_comp_partialDiffeomorph {
       Manifold.densityIntegral I (fun x ↦
           if x ∈ Φ.source then (ρ (Φ x)).comap (mfderiv I J Φ x).toLinearMap else 0) =
         Manifold.densityIntegral J (fun y ↦ if y ∈ Φ.target then ρ y else 0) := by
-  obtain ⟨⟨t, P⟩, hP, -⟩ := id hi
+  obtain ⟨⟨t, P⟩, hP, -⟩ := (Manifold.densityIntegrable_iff_exists_isChartPartition J).1 hi
   dsimp only at hP
   obtain ⟨s, hs, -, hsc⟩ := ((hP.1.isLindelof_biUnion fun y _ ↦ Manifold.isLindelof_of_subset J
     (Manifold.isLindelof_extChartAt_source J y)

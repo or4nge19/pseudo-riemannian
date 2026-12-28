@@ -79,7 +79,7 @@ theorem chartDensity_volumeDensity_pseudoInnerSL (hz : z ∈ (extChartAt I x₀)
         (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n) j)).det| := by
   have hy : (extChartAt I x₀).symm z ∈ (chartAt H x₀).source := by
     simpa using (extChartAt I x₀).map_target hz
-  simp only [Manifold.chartDensity, Manifold.volumeDensity_apply,
+  simp only [Manifold.chartDensity, Manifold.chartValue, Manifold.volumeDensity_apply,
     metricInChart_apply_of_mem_target hz,
     TangentBundle.symmL_trivializationAt_eq_core hy]
   congr 3

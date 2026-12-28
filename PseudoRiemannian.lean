@@ -278,6 +278,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Paramet
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IntegralCurve.Variation
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.InverseFunctionTheorem
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.Basic
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.ChartReading
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.DiscreteProd
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.ExtChartAt
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.InteriorBoundary
@@ -293,6 +294,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.SpecificFunct
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Tangent
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.VectorValued
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Measure.Density
+public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Measure.Volume
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.Metrizable
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PartitionOfUnity
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.PseudoRiemannian.ActionPrinciple

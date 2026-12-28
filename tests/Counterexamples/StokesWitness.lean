@@ -267,7 +267,7 @@ theorem lhs_ne_zero : Manifold.densityIntegral 𝓘(ℝ, ℝ)
         (fun x ↦ η x (ĩ y ξ₀)) y) 0 = (Icc (0 : ℝ) 1).indicator (fun _ ↦
           -|finBasisOfFinrankEq ℝ ℝ (Fact.out : finrank ℝ ℝ = 1) 0|) := by
     funext y
-    unfold Manifold.chartDensity
+    unfold Manifold.chartDensity Manifold.chartValue
     refine (density_f _ _).trans ?_
     simp only [extChartAt_model_space_eq_id, PartialEquiv.refl_symm, PartialEquiv.refl_coe, id_eq]
     exact congrArg (fun c : ℝ ↦ (Icc (0 : ℝ) 1).indicator (fun _ ↦ -|c|) y) (tcc_model 0 y _)
@@ -327,7 +327,8 @@ theorem rhs_eq_zero : Manifold.densityIntegral I₁
       measure_mono_null (inter_subset_inter_right _ (preimage_mono fun _ hy ↦
         not_not.1 fun h ↦ hy.1 (density_f₁_eq_zero h))) (null_f₁ y₀)⟩
   rw [Manifold.densityIntegral_eq_tsum I₁
-    ⟨(∅, fun _ ↦ ∅), hP, fun _ ↦ ⟨fun _ h ↦ h.elim, summable_empty⟩⟩ hP]
+    ((Manifold.densityIntegrable_iff_exists_isChartPartition I₁).2
+      ⟨(∅, fun _ ↦ ∅), hP, fun _ ↦ ⟨fun _ h ↦ h.elim, summable_empty⟩⟩) hP]
   simp
 
 theorem contMDiff_f₁ : ContMDiff I₁ 𝓘(ℝ, Fin 2 → ℝ) 1 f₁ := by
@@ -550,7 +551,7 @@ theorem lhs_fL_ne_zero : Manifold.densityIntegral 𝓘(ℝ, ℝ)
       (fun _ ↦ ξ₀) (DifferentialForm.pullback 𝓘(ℝ, ℝ) 𝓘(ℝ, Fin 2 → ℝ) fL σ)) 0 =
       fun y ↦ φ y * |finBasisOfFinrankEq ℝ ℝ (Fact.out : finrank ℝ ℝ = 1) 0| := by
     funext y
-    unfold Manifold.chartDensity
+    unfold Manifold.chartDensity Manifold.chartValue
     refine (density_fL _ _).trans ?_
     simp only [extChartAt_model_space_eq_id, PartialEquiv.refl_symm, PartialEquiv.refl_coe, id_eq]
     exact congrArg (fun c : ℝ ↦ φ y * |c|) (tcc_model 0 y _)
@@ -623,7 +624,8 @@ theorem rhs_fsq_eq_zero : Manifold.densityIntegral I₁ (DifferentialForm.orient
       measure_mono_null (inter_subset_inter_right _ (preimage_mono fun _ hy ↦
         not_not.1 fun h ↦ hy.1 (h0 _ h))) (null_fsq y₀)⟩
   rw [Manifold.densityIntegral_eq_tsum I₁
-    ⟨(∅, fun _ ↦ ∅), hP, fun _ ↦ ⟨fun _ h ↦ h.elim, summable_empty⟩⟩ hP]
+    ((Manifold.densityIntegrable_iff_exists_isChartPartition I₁).2
+      ⟨(∅, fun _ ↦ ∅), hP, fun _ ↦ ⟨fun _ h ↦ h.elim, summable_empty⟩⟩) hP]
   simp
 
 attribute [local instance] ChartedSpace.ofDiscreteTopology in
