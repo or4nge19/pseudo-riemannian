@@ -41,9 +41,9 @@ noncomputable def Matches.homeo (h : Matches f σ τ) (hp : p ∈ f.source) :
   left_inv q := Subtype.ext (f.left_inv q.2.1)
   right_inv q := Subtype.ext (f.right_inv q.2.1)
   continuous_toFun := Continuous.subtype_mk
-    (f.continuousOn.comp_continuous continuous_subtypeVal fun q => q.2.1) _
+    (f.continuousOn.comp_continuous continuous_induced_dom fun q => q.2.1) _
   continuous_invFun := Continuous.subtype_mk
-    (f.continuousOn_symm.comp_continuous continuous_subtypeVal fun q => q.2.1) _
+    (f.continuousOn_symm.comp_continuous continuous_induced_dom fun q => q.2.1) _
 
 omit [NormedSpace ℝ W] in
 theorem Matches.generic (h : Matches f σ τ) (C' : Cones k τ f.target) (hp : p ∈ f.source) :

@@ -110,7 +110,7 @@ theorem generic_normal {U : Set W} {σ : W → W → ℝ} {p : W} (hn : 3 ≤ fi
   intro P hP
   have c : Continuous fun q : Cone σ U p => normal σ p q :=
     continuous_iff_continuousAt.mpr fun q =>
-      (hc _ q.2.1).continuousAt.comp (continuous_subtypeVal.continuousAt)
+      (hc _ q.2.1).continuousAt.comp (continuous_induced_dom.continuousAt)
   refine ⟨(P.isClosed_of_finiteDimensional.preimage c).isOpen_compl, ?_⟩
   obtain ⟨w, hw, he⟩ := exists_annihilated hP
   intro q
