@@ -17,16 +17,18 @@ import all Mathlib.Geometry.Manifold.LocalDiffeomorph
 A partial diffeomorphism `Φ : M ⇀ N` (Mathlib's `PartialDiffeomorph`, of any class `m ≠ 0`)
 carries the integral of a density `ρ` on `N` over `Φ.target` to the integral of its pullback
 `x ↦ (ρ (Φ x)).comap (dΦ x)` over `Φ.source`: in local form and for integrals, the invariance
-under diffeomorphisms of the measure defined by a twisted form (Bourbaki, *Variétés* 10.4); no
-measure on the manifold is built. Bourbaki defines that measure on a Hausdorff manifold (10.4.3);
-here no separation, countability or orientation is assumed.
+under diffeomorphisms of the measure defined by a twisted form (Bourbaki, *Variétés* 10.4), whose
+measure-level form is `Manifold.map_restrict_densityMeasure`. Bourbaki defines that measure on a
+Hausdorff manifold (10.4.3); here no separation, countability or orientation is assumed.
 
 ## Main statements
 
 * `Manifold.densityIntegrable_comp_partialDiffeomorph_iff`,
   `Manifold.densityIntegral_comp_partialDiffeomorph`: integrability and the integral are preserved;
   `Manifold.densityIntegral_comp_partialDiffeomorph_of_subset` for a density supported in
-  `Φ.target`, and `Manifold.densityIntegral_comp_diffeomorph_of_ne_zero` for a diffeomorphism.
+  `Φ.target`, and `Manifold.densityIntegral_comp_diffeomorph_of_ne_zero` for a diffeomorphism;
+  `Manifold.densityIntegral_comp_diffeomorph`, `Manifold.densityIntegrable_comp_diffeomorph_iff`
+  at class `C^1`.
 * `Manifold.densityIntegral_volumeDensity_comp_partialDiffeomorph`: isometries preserve the volume
   integral, in any signature.
 * `Manifold.densityIntegral_abs_image_eq`, `Manifold.densityIntegral_abs_image_eq_of_diffeomorph`:
@@ -330,6 +332,28 @@ theorem Manifold.densityIntegral_comp_diffeomorph_of_ne_zero {m : ℕ∞ω} (hm 
       fun y _ ↦ mem_univ y)
   exact (ite_eq_left (mem_univ x)).symm
 
+
+variable (I) in
+/-- Every `C^1` diffeomorphism preserves the integrability of a density; no orientation is
+asked. -/
+theorem Manifold.densityIntegrable_comp_diffeomorph_iff (Φ : Diffeomorph I J M N 1)
+    {ρ : Π y : N, Module.AbsDensity ℝ (TangentSpace J y) W (Fin n)} :
+    Manifold.DensityIntegrable I (fun x ↦ (ρ (Φ x)).comap (mfderiv I J Φ x).toLinearMap) ↔
+      Manifold.DensityIntegrable J ρ :=
+  (Iff.of_eq (congrArg (Manifold.DensityIntegrable I) (funext fun x ↦
+    (ite_eq_left (mem_univ x)).symm))).trans
+      ((Manifold.densityIntegrable_comp_partialDiffeomorph_iff one_ne_zero
+        Φ.toPartialDiffeomorph).trans (Iff.of_eq (congrArg (Manifold.DensityIntegrable J)
+          (funext fun y ↦ ite_eq_left (mem_univ y)))))
+
+variable (I) in
+/-- Every `C^1` diffeomorphism preserves the integral of a density; no orientation is asked
+(Bourbaki, *Variétés* 10.4). -/
+theorem Manifold.densityIntegral_comp_diffeomorph (Φ : Diffeomorph I J M N 1)
+    {ρ : Π y : N, Module.AbsDensity ℝ (TangentSpace J y) W (Fin n)} :
+    Manifold.densityIntegral I (fun x ↦ (ρ (Φ x)).comap (mfderiv I J Φ x).toLinearMap) =
+      Manifold.densityIntegral J ρ :=
+  Manifold.densityIntegral_comp_diffeomorph_of_ne_zero one_ne_zero Φ
 open Classical in
 /-- **Isometries preserve the volume integral**: along a partial diffeomorphism carrying `g` to
 `g'` on its source, the integral of `f ∘ Φ` against the volume density of `g` over the source is

@@ -44,6 +44,8 @@ pointwise norm and the polar decomposition for `χ = |·|`.
 * `Module.Density.ofTwisted_eq`: a twisted form gives the same density against every orientation.
 * `Module.Density.unit_eq`, `Module.Density.unit_smul_normDensity`: the direction of a density
   does not depend on the frame, and `ρ b = ρ.normDensity b • ρ.unit`.
+* `Module.Density.eq_smulRight_inv_smul`: every real density `ρ` is `μ.smulRight ((μ b)⁻¹ • ρ b)`
+  for a scalar density `μ` and any frame `b` where `μ` does not vanish.
 * `Module.Density.ofBilin_apply`: the volume density of a bilinear form is
   `b ↦ √|det (g (b i) (b j))|` (O'Neill 7.19), and it vanishes exactly for a degenerate form
   (`Module.Density.ofBilin_eq_zero_iff`).
@@ -993,6 +995,11 @@ theorem norm_unit {ρ : Module.AbsDensity ℝ V W ι} (hρ : ρ ≠ 0) : ‖ρ.u
   rw [unit, dite_eq_left (exists_apply_ne_zero hρ)]
   exact norm_smul_inv_norm (exists_apply_ne_zero hρ).choose_spec
 
+theorem norm_unit_le (ρ : Module.AbsDensity ℝ V W ι) : ‖ρ.unit‖ ≤ 1 := by
+  rcases eq_or_ne ρ 0 with rfl | h
+  · simp
+  · rw [norm_unit h]
+
 @[simp]
 theorem unit_eq_zero_iff {ρ : Module.AbsDensity ℝ V W ι} : ρ.unit = 0 ↔ ρ = 0 :=
   ⟨fun h ↦ by_contra fun hρ ↦ one_ne_zero (by rw [← norm_unit hρ, h, norm_zero]),
@@ -1047,6 +1054,34 @@ theorem unit_neg (ρ : Module.AbsDensity ℝ V W ι) : (-ρ).unit = -ρ.unit := 
   · rw [hρ, neg_zero, unit_zero, neg_zero]
   obtain ⟨b, hb⟩ := exists_apply_ne_zero hρ
   rw [unit_eq _ (by rwa [neg_apply, neg_ne_zero]), unit_eq ρ hb, neg_apply, norm_neg, smul_neg]
+
+/-- A nonnegative real density has a nonnegative direction. -/
+theorem unit_nonneg {ρ : Module.AbsDensity ℝ V ℝ ι} (hρ : ∀ b, 0 ≤ ρ b) : 0 ≤ ρ.unit := by
+  rcases eq_or_ne ρ 0 with rfl | h
+  · rw [unit_zero]
+  obtain ⟨b, hb⟩ := exists_apply_ne_zero h
+  rw [unit_eq ρ hb]
+  exact smul_nonneg (inv_nonneg.2 (norm_nonneg _)) (hρ b)
+
+/-- **A density is a vector times a nonzero scalar density**: `ρ = μ.smulRight ((μ b)⁻¹ • ρ b)`
+on any frame `b` where `μ` does not vanish. -/
+theorem eq_smulRight_inv_smul (μ : Module.AbsDensity ℝ V ℝ ι) (ρ : Module.AbsDensity ℝ V W ι)
+    {b : ι → V} (hb : μ b ≠ 0) : ρ = μ.smulRight ((μ b)⁻¹ • ρ b) := by
+  classical
+  obtain ⟨e, rfl⟩ := μ.exists_basis_coe_eq_of_apply_ne_zero hb
+  refine ext fun c ↦ ?_
+  rw [smulRight_apply, ρ.apply_eq_det_smul e c, μ.apply_eq_det_smul e c, smul_eq_mul, mul_smul,
+    smul_inv_smul₀ hb]
+
+/-- A vector times a nonzero nonnegative scalar density has the direction of the vector. -/
+theorem unit_smulRight_of_nonneg {μ : Module.AbsDensity ℝ V ℝ ι} (hμ : ∀ b, 0 ≤ μ b)
+    (h0 : μ ≠ 0) (w : W) : (μ.smulRight w).unit = ‖w‖⁻¹ • w := by
+  obtain ⟨b, hb⟩ := exists_apply_ne_zero h0
+  by_cases hw : w = 0
+  · rw [hw, smulRight_zero, unit_zero, smul_zero]
+  rw [unit_eq _ (b := b) (by rw [smulRight_apply]; exact smul_ne_zero hb hw), smulRight_apply,
+    norm_smul, Real.norm_of_nonneg (hμ b), smul_smul, mul_inv, mul_right_comm,
+    inv_mul_cancel₀ hb, one_mul]
 
 end Unit
 

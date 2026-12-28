@@ -372,7 +372,7 @@ local notation "rateFor" ψ:max G:max t:max => fun y ↦
       σ t y
 local notation "sourceFor" G:max t:max => fun y ↦ (G (f t y) ^ 2) • σ t y
 
-omit [IsLorentzian I M] in
+omit [IsLorentzian I M] [Fact (Module.finrank ℝ E₀ = k)] in
 /-- Grönwall estimate from the slice balance, allowing a nonnegative outgoing loss.
 The time integral of the forcing uses the slice measure without the lapse. -/
 theorem waveEnergy_le_of_balance
@@ -410,6 +410,7 @@ theorem waveEnergy_le_of_balance
     exact (mul_le_mul_of_nonneg_right (hbound t ht y φ (F (f t y))) (hσ t ht y w)).trans_eq
       (by ring)
 
+omit [Fact (Module.finrank ℝ E₀ = k)] in
 /-- A compact slab admits one growth constant for all balanced fields, sources,
 nonnegative outgoing losses and intermediate times. The choice of constant uses only
 the ambient geometry, the lapse, the observer and the multiplier. -/

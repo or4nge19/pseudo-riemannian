@@ -79,20 +79,23 @@ theorem Manifold.densityIntegrable_neg_iff [Module ℝ W]
     Manifold.DensityIntegrable I (-ρ) ↔ Manifold.DensityIntegrable I ρ :=
   ⟨fun h ↦ neg_neg ρ ▸ h.neg, fun h ↦ h.neg⟩
 
-/-- The integral of the negative of a density is the negative integral. -/
+omit [Fact (finrank ℝ E = n)] [FiniteDimensional ℝ E] in
+/-- The integral of the negative of a density is the negative of its integral: the same measure
+and the opposite direction. -/
 theorem Manifold.densityIntegral_neg {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)}
     :
     Manifold.densityIntegral I (-ρ) = -Manifold.densityIntegral I ρ := by
+  let : MeasurableSpace M := borel M
+  have : BorelSpace M := ⟨rfl⟩
   by_cases hi : Manifold.DensityIntegrable I ρ
-  · obtain ⟨⟨s, P⟩, hP, -⟩ := (Manifold.densityIntegrable_iff_exists_isChartPartition I).1 hi
-    rw [Manifold.densityIntegral_eq_tsum I hi.neg
-        (hP.mono I (N := ∅) (fun x hx ↦ Or.inl fun h ↦ hx (neg_eq_zero.2 h)) (fun _ ↦ by simp)),
-      Manifold.densityIntegral_eq_tsum I hi hP, ← tsum_neg]
-    exact tsum_congr fun x ↦ integral_neg _
+  · rw [Manifold.densityIntegral_eq_integral_unit hi.neg,
+      Manifold.densityIntegral_eq_integral_unit hi, Manifold.densityMeasure_neg, ← integral_neg]
+    simp only [Pi.neg_apply, Module.Density.unit_neg]
   · rw [Manifold.densityIntegral_of_not_densityIntegrable I hi,
       Manifold.densityIntegral_of_not_densityIntegrable I
         fun h ↦ hi ((Manifold.densityIntegrable_neg_iff I).1 h), neg_zero]
 
+omit [Fact (finrank ℝ E = n)] [FiniteDimensional ℝ E] in
 /-- The difference of two integrable densities is integrable, with the
 difference of the integrals. -/
 theorem Manifold.densityIntegrable_sub_and_densityIntegral_sub
@@ -106,16 +109,19 @@ theorem Manifold.densityIntegrable_sub_and_densityIntegral_sub
 
 /-! ### Order -/
 
+omit [Fact (finrank ℝ E = n)] [FiniteDimensional ℝ E] in
 /-- A nonnegative density has nonnegative integral; no integrability is asked. -/
 theorem Manifold.densityIntegral_nonneg
     {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n)}
     (hρ : ∀ x b, 0 ≤ ρ x b) : 0 ≤ Manifold.densityIntegral I ρ := by
+  let : MeasurableSpace M := borel M
+  have : BorelSpace M := ⟨rfl⟩
   by_cases hi : Manifold.DensityIntegrable I ρ
-  · obtain ⟨⟨s, P⟩, hP, -⟩ := (Manifold.densityIntegrable_iff_exists_isChartPartition I).1 hi
-    rw [Manifold.densityIntegral_eq_tsum I hi hP]
-    exact tsum_nonneg fun _ ↦ integral_nonneg fun _ ↦ hρ _ _
+  · rw [Manifold.densityIntegral_eq_integral_unit hi]
+    exact integral_nonneg fun x ↦ Module.Density.unit_nonneg (hρ x)
   · rw [Manifold.densityIntegral_of_not_densityIntegrable I hi]
 
+omit [Fact (finrank ℝ E = n)] [FiniteDimensional ℝ E] in
 /-- The density integral is monotone on integrable densities. -/
 theorem Manifold.densityIntegral_mono
     {ρ₁ ρ₂ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ (Fin n)}

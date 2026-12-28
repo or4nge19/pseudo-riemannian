@@ -74,6 +74,7 @@ public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Mathlib.MeasureTheory.Measure.Hausdorff
+public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.NumberTheory.MulChar.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Topology.Algebra.Module.Star
@@ -253,9 +254,10 @@ positive or negative according to the orientation, recovering the oriented formu
   `Manifold.volumeDensity_apply` identify this density with `Manifold.volumeDensity` for every
   field of bilinear forms. No choice of volume element enters the hypotheses.
 * `Manifold.densityIntegral I ρ` (Bourbaki 10.1–10.4) integrates a field of such densities: it is
-  the one value of the sums of its chart integrals over every countable partition of the support
-  up to chart-null sets (`Manifold.IsChartPartition`), against the Haar measure of every basis of
-  the model, and zero unless `Manifold.DensityIntegrable I ρ` holds. `Module.Density.ofTwisted`
+  the Bochner integral of its direction `Module.Density.unit` against its measure
+  `Manifold.densityMeasure I ρ`, the supremum of the chart measures `‖ρ‖ · Haar` over every chart
+  and every basis of the model, and zero unless `Manifold.DensityIntegrable I ρ` holds:
+  measurable in the charts, of finite measure. `Module.Density.ofTwisted`
   reads the odd part of a twisted top form against either orientation, giving the same density
   (10.3.3).
   `DifferentialForm.twistedExtDeriv` is the exterior derivative of a twisted form, a form-valued
@@ -735,6 +737,19 @@ def ofOrientation (o : Orientation K V ι) (φ : V [⋀^ι]→ₗ[K] W) : Module
   else 0
 
 end Ordered
+section Real
+variable {V ι : Type*} [AddCommGroup V] [Module ℝ V] [Fintype ι]
+variable {W : Type*} [SeminormedAddCommGroup W] [NormedSpace ℝ W]
+
+open Classical in
+/-- The *direction* of a density: `ρ b / ‖ρ b‖` on a frame where `ρ` does not vanish, `0` if
+`ρ = 0`. For a normed `W` (`NormedAddCommGroup`) it does not depend on the frame
+(`Module.Density.unit_eq`), and `ρ b = ρ.normDensity b • ρ.unit` (Bourbaki's polar decomposition of
+the vector measure, *Variétés* 10.4.3). -/
+def unit (ρ : Module.AbsDensity ℝ V W ι) : W :=
+  if h : ∃ b, ρ b ≠ 0 then ‖ρ h.choose‖⁻¹ • ρ h.choose else 0
+
+end Real
 end Module.Density
 end Density
 end
@@ -840,6 +855,72 @@ def DifferentialForm.pullback {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   (σ (f x)).compContinuousLinearMap (mfderiv I I' f x)
 
 end Forms
+section DensityMeasures
+
+open Bundle Set MeasureTheory Module Function
+open scoped Manifold ENNReal
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
+  {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {ι : Type*}
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- A density read in the chart at `x₀` on the chart frame of a family `b` of vectors of the
+model: at `y`, its value on the image of `b` in the tangent space at the point that `y` names. A
+coordinate reading, used in proofs. -/
+def Manifold.chartValue {W : Type*} [Zero W] [SMul ℝ W] [IsManifold I 1 M]
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι) (x₀ : M) (b : ι → E) (y : E) : W :=
+  ρ ((extChartAt I x₀).symm y) (⇑(tangentCoordChange I x₀ ((extChartAt I x₀).symm y)
+    ((extChartAt I x₀).symm y)) ∘ b)
+
+/-- The measure of a density on the domain of the chart at `x₀`: the image of `‖ρ (b)‖ₑ` times
+the Haar measure of the basis `b` on the target of the chart. It does not depend on `b`
+(`Manifold.chartMeasure_eq`). -/
+def Manifold.chartMeasure [Fintype ι] {W : Type*} [NormedAddCommGroup W] [Module ℝ W]
+    [IsManifold I 1 M] [MeasurableSpace M]
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι) (x₀ : M) (b : Basis ι ℝ E) :
+    Measure M :=
+  ((b.addHaar.restrict (extChartAt I x₀).target).withDensity
+    fun y ↦ ‖Manifold.chartValue I ρ x₀ b y‖ₑ).map (extChartAt I x₀).symm
+
+/-- **The measure of a density** (Bourbaki, *Variétés* 10.1.6): the supremum of its chart
+measures, over every chart of the atlas and every basis of the model. For a real density `ρ ≥ 0`
+it is Bourbaki's measure of `ρ`; in general that of `‖ρ‖`. -/
+def Manifold.densityMeasure [Fintype ι] {W : Type*} [NormedAddCommGroup W] [Module ℝ W]
+    [IsManifold I 1 M] [MeasurableSpace M]
+    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι) : Measure M :=
+  ⨆ (x₀ : M) (b : Basis ι ℝ E), Manifold.chartMeasure I ρ x₀ b
+
+/-- A density is *measurable in the charts* when every chart reading is almost everywhere strongly
+measurable on the target of its chart. As for `MeasureTheory.Integrable`, this belongs to
+integrability: `MeasureTheory.Measure.withDensity` takes a lower integral, so two densities of
+measure zero can have a sum of positive measure. -/
+def Manifold.ChartMeasurable [Fintype ι] {W : Type*} [NormedAddCommGroup W] [Module ℝ W]
+    [IsManifold I 1 M] (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι) : Prop :=
+  ∀ (x₀ : M) (b : Basis ι ℝ E), AEStronglyMeasurable (Manifold.chartValue I ρ x₀ b)
+    (b.addHaar.restrict (extChartAt I x₀).target)
+
+/-- A density is *integrable* if it is measurable in the charts and its measure, for the Borel
+structure of `M`, is finite (Bourbaki, *Variétés* 10.1.6). Nothing is chosen; one basis and one
+chart partition of the support decide it (`Manifold.densityIntegrable_iff_of_basis`). -/
+def Manifold.DensityIntegrable [Fintype ι] {W : Type*} [NormedAddCommGroup W] [Module ℝ W]
+    [IsManifold I 1 M] (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι) : Prop :=
+  letI : MeasurableSpace M := borel M
+  Manifold.ChartMeasurable I ρ ∧ IsFiniteMeasure (Manifold.densityMeasure I ρ)
+
+open Classical in
+/-- The *integral* of a density (Bourbaki, *Variétés* 10.4.3): its direction `Module.Density.unit`
+integrated against its measure, for the Borel structure of `M`, when it is integrable, and `0`
+otherwise. Every chart partition of the support and every basis of the model compute it
+(`Manifold.densityIntegral_eq_tsum_of_basis`). A top form enters against an orientation, as
+`DifferentialForm.orientedDensity`. -/
+def Manifold.densityIntegral [Fintype ι] {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [IsManifold I 1 M] (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι) : W :=
+  letI : MeasurableSpace M := borel M
+  if Manifold.DensityIntegrable I ρ then ∫ x, (ρ x).unit ∂Manifold.densityMeasure I ρ else 0
+
+end DensityMeasures
+
 section Densities
 open Bundle Set MeasureTheory Module Function
 open scoped Manifold
@@ -861,45 +942,12 @@ def Manifold.IsChartPartition (s : Set M) (P : M → Set M) (A : Set M) : Prop :
       (extChartAt I x₀).symm ⁻¹' (A \ ⋃ x ∈ s, P x)) = 0
 
 /-- A density read in the chart at `x₀`: at `y`, its value on the chart frame of the basis
-`Module.finBasisOfFinrankEq` of the model. A coordinate reading, used in proofs: neither
-`Manifold.DensityIntegrable` nor `Manifold.densityIntegral` refers to it. -/
+`Module.finBasisOfFinrankEq` of the model, `Manifold.chartValue` on that basis. A coordinate
+reading, used in proofs. -/
 def Manifold.chartDensity {W : Type*} [Zero W] [SMul ℝ W] [IsManifold I 1 M]
     [Fact (finrank ℝ E = n)] (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n))
     (x₀ : M) (y : E) : W :=
-  ρ ((extChartAt I x₀).symm y) (⇑(tangentCoordChange I x₀ ((extChartAt I x₀).symm y)
-    ((extChartAt I x₀).symm y)) ∘ ⇑(finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)))
-
-/-- A density is *integrable* if some chart partition of its support has pieces on which, for every
-basis `b` of the model, its values on the chart frames of `b` are integrable against `b.addHaar`,
-with summable norms (Bourbaki, *Variétés* 10.1). Nothing is chosen; when `W` is a normed space one
-basis and one partition decide it (`Manifold.densityIntegrable_iff_of_basis`). -/
-def Manifold.DensityIntegrable {W : Type*} [NormedAddCommGroup W] [Module ℝ W] [IsManifold I 1 M]
-    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) : Prop :=
-  ∃ sP : Set M × (M → Set M), Manifold.IsChartPartition I sP.1 sP.2 {x | ρ x ≠ 0} ∧
-    ∀ b : Basis (Fin n) ℝ E,
-      (∀ x ∈ sP.1, IntegrableOn (fun y ↦ ρ ((extChartAt I x).symm y)
-          (⇑(tangentCoordChange I x ((extChartAt I x).symm y) ((extChartAt I x).symm y)) ∘ ⇑b))
-        ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' sP.2 x) b.addHaar) ∧
-      Summable fun x : sP.1 ↦ ∫ y in (extChartAt I (x : M)).target ∩
-        (extChartAt I (x : M)).symm ⁻¹' sP.2 x, ‖ρ ((extChartAt I (x : M)).symm y)
-          (⇑(tangentCoordChange I (x : M) ((extChartAt I (x : M)).symm y)
-            ((extChartAt I (x : M)).symm y)) ∘ ⇑b)‖ ∂b.addHaar
-
-open Classical in
-/-- The *integral* of a density (Bourbaki, *Variétés* 10.1–10.4): for an integrable density, the
-one `w` that is the sum of its chart integrals over every chart partition of its support, against
-every basis `b` of the model; `0` otherwise. The condition asks `w` to be unique, so nothing is
-chosen; when the model has a basis indexed by `Fin n`, an integrable density meets it
-(`Manifold.densityIntegral_eq_tsum_of_basis`), and otherwise every integral is `0`. A top form
-enters against an orientation, as `DifferentialForm.orientedDensity`. -/
-def Manifold.densityIntegral [IsManifold I 1 M]
-    (ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W (Fin n)) : W :=
-  if h : Manifold.DensityIntegrable I ρ ∧ ∃! w : W, ∀ (s : Set M) (P : M → Set M),
-      Manifold.IsChartPartition I s P {x | ρ x ≠ 0} → ∀ b : Basis (Fin n) ℝ E,
-        w = ∑' x : s, ∫ y in (extChartAt I (x : M)).target ∩ (extChartAt I (x : M)).symm ⁻¹' P x,
-          ρ ((extChartAt I (x : M)).symm y) (⇑(tangentCoordChange I (x : M)
-            ((extChartAt I (x : M)).symm y) ((extChartAt I (x : M)).symm y)) ∘ ⇑b) ∂b.addHaar
-  then h.2.exists.choose else 0
+  Manifold.chartValue I ρ x₀ (finBasisOfFinrankEq ℝ E (Fact.out : finrank ℝ E = n)) y
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- The *exterior derivative of a twisted form*, a function odd in the orientation of the model

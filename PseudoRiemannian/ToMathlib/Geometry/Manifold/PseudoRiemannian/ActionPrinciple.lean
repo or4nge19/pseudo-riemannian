@@ -82,6 +82,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [∀ x : M, PseudoInnerProductSpace ℝ (TangentSpace I x)]
   {k : ℕ} [Fact (finrank ℝ E = k + 1)]
 
+omit [Fact (finrank ℝ E = k + 1)] in
 /-- Every field of bilinear forms is the stress tensor of a matter action: the linear action
 `S_m(G) = ½ ∫ ⟨G - g, T⟩_g dvol_g` has first variation `½ ∫ ⟨h, T⟩_g dvol_g` along `g + s h`, for
 every `T` and every `h`; it is `s` times that integral. So the matter hypothesis of

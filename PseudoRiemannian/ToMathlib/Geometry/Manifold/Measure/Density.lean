@@ -10,6 +10,7 @@ public import PseudoRiemannian.ToMathlib.Geometry.Manifold.DifferentialForm.Defs
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.IsManifold.ChartReading
 public import PseudoRiemannian.ToMathlib.LinearAlgebra.Density.Basic
 public import PseudoRiemannian.ToMathlib.Geometry.Manifold.MFDeriv.Inclusion
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensityVec
 -- `Diffeomorph.toPartialDiffeomorph` (`univ` source and target) has no exposed body or API
 import all Mathlib.Geometry.Manifold.LocalDiffeomorph
 
@@ -44,6 +45,16 @@ file proves what pins them down and moves them across charts and maps.
   `Manifold.densityIntegral_eq_tsum_chartValue`: integrability is measurability in the charts and
   a finite measure; the integral is the integral of the direction, and every chart partition of
   the support and every basis of the model compute it.
+* `Manifold.densityMeasure_smulRight`, `Manifold.densityIntegrable_smulRight_iff`,
+  `Manifold.densityIntegral_smulRight`: for a real density `σ` measurable in the charts, the
+  measure of `f • σ` is `‖f‖ₑ` times the measure of `σ`, `f • σ` is integrable exactly when `f` is
+  integrable for that measure, and for `σ ≥ 0` the integral of `f • σ` is `∫ f`; for `σ` of finite
+  measure no measurability of `f` is asked
+  (`Manifold.densityIntegral_smulRight_of_isFiniteMeasure`).
+  `Manifold.exists_eq_smulRight` writes every density vanishing where `σ` does as `f • σ`.
+* `Manifold.withDensityᵥ_unit_univ`, `Manifold.variation_withDensityᵥ_unit`: the vector measure
+  of an integrable density (10.4.3), its direction with density with respect to its measure, has
+  mass the integral and total variation the measure.
 
 ## Implementation notes
 
@@ -155,6 +166,44 @@ theorem exists_countable_ae_mem_biUnion_of_iSup {μ : ι → Measure α} {S : ι
 
 end MeasureTheory.Measure
 
+namespace MeasureTheory
+
+variable {α : Type*} {_ : MeasurableSpace α}
+
+/-- `MeasureTheory.Measure.withDensity` is monotone in the measure. -/
+theorem withDensity_mono_measure {μ ν : Measure α} (h : μ ≤ ν) (f : α → ℝ≥0∞) :
+    μ.withDensity f ≤ ν.withDensity f :=
+  Measure.le_iff.2 fun s hs ↦ by
+    rw [withDensity_apply _ hs, withDensity_apply _ hs]
+    exact lintegral_mono' (Measure.restrict_mono subset_rfl h) le_rfl
+
+/-- `MeasureTheory.aestronglyMeasurable_withDensity_iff` for the norm of a real function of any
+sign, almost everywhere strongly measurable. -/
+theorem aestronglyMeasurable_withDensity_eNorm_iff {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {μ : Measure α} {s : α → ℝ} (hs : AEStronglyMeasurable s μ) {g : α → F} :
+    AEStronglyMeasurable g (μ.withDensity fun x ↦ ‖s x‖ₑ) ↔
+      AEStronglyMeasurable (fun x ↦ s x • g x) μ := by
+  have ht := hs.stronglyMeasurable_mk.measurable
+  have hw : μ.withDensity (fun x ↦ ‖s x‖ₑ) = μ.withDensity fun x ↦ ‖hs.mk s x‖ₑ :=
+    withDensity_congr_ae (hs.ae_eq_mk.mono fun x hx ↦ by simp only [hx])
+  rw [hw]
+  refine (aestronglyMeasurable_withDensity_iff ht.nnNorm).trans ⟨fun h ↦
+    ((ht.mul ht.norm.inv).aestronglyMeasurable.smul h).congr ?_, fun h ↦ ?_⟩
+  · filter_upwards [hs.ae_eq_mk] with x hx
+    by_cases h0 : hs.mk s x = 0
+    · simp [hx, h0]
+    · simp only [Pi.smul_apply', Pi.mul_apply, Pi.inv_apply]
+      rw [smul_smul, coe_nnNorm, mul_assoc, inv_mul_cancel₀ (norm_ne_zero_iff.2 h0), mul_one, hx]
+  have h' : AEStronglyMeasurable (fun x ↦ hs.mk s x • g x) μ :=
+    h.congr (hs.ae_eq_mk.mono fun x hx ↦ by simp only [hx])
+  refine ((ht.norm.mul ht.inv).aestronglyMeasurable.smul h').congr (ae_of_all _ fun x ↦ ?_)
+  by_cases h0 : hs.mk s x = 0
+  · simp [h0]
+  · simp only [Pi.smul_apply', Pi.mul_apply, Pi.inv_apply]
+    rw [smul_smul, mul_assoc, inv_mul_cancel₀ h0, mul_one, coe_nnNorm]
+
+end MeasureTheory
+
 /-- A function continuous on a measurable set `s` pulls a measurable set back to a measurable
 part of `s`. -/
 theorem ContinuousOn.measurableSet_inter_preimage {β γ : Type*} [TopologicalSpace β]
@@ -197,14 +246,13 @@ theorem measurableSet_of_subset_source [MeasurableSpace M] [BorelSpace M] {x : M
   exact (continuousOn_extChartAt x).measurableSet_inter_preimage
     (isOpen_extChartAt_source x).measurableSet hm
 
-/-- A function on `M` whose reading in the chart at `x` is almost everywhere strongly measurable,
-for a measure carried by the target, is almost everywhere strongly measurable for the image of
-that measure. -/
-theorem aestronglyMeasurable_map_extChartAt_symm [MeasurableSpace M] [BorelSpace M]
-    {F : Type*} [TopologicalSpace F] {x : M} {μ : Measure E}
-    (hμ : ∀ᵐ y ∂μ, y ∈ (extChartAt I x).target) {f : M → F}
-    (hf : AEStronglyMeasurable (f ∘ (extChartAt I x).symm) μ) :
-    AEStronglyMeasurable f (μ.map (extChartAt I x).symm) := by
+/-- The inverse of a chart carries a measure on its target to a measure on the chart domain, for
+which the chart is almost everywhere measurable and brings it back. -/
+theorem map_map_extChartAt_symm [MeasurableSpace M] [BorelSpace M] {x : M} {μ : Measure E}
+    (hμ : ∀ᵐ y ∂μ, y ∈ (extChartAt I x).target) :
+    (∀ᵐ p ∂μ.map (extChartAt I x).symm, p ∈ (extChartAt I x).source) ∧
+      AEMeasurable (extChartAt I x) (μ.map (extChartAt I x).symm) ∧
+        (μ.map (extChartAt I x).symm).map (extChartAt I x) = μ := by
   have hsymm : AEMeasurable (extChartAt I x).symm μ := by
     rw [← Measure.restrict_eq_self_of_ae_mem hμ]
     exact (continuousOn_extChartAt_symm x).aemeasurable (measurableSet_extChartAt_target I x)
@@ -214,15 +262,35 @@ theorem aestronglyMeasurable_map_extChartAt_symm [MeasurableSpace M] [BorelSpace
   have hext : AEMeasurable (extChartAt I x) (μ.map (extChartAt I x).symm) := by
     rw [← Measure.restrict_eq_self_of_ae_mem hsrc]
     exact (continuousOn_extChartAt x).aemeasurable (isOpen_extChartAt_source x).measurableSet
-  have hid : (extChartAt I x ∘ (extChartAt I x).symm) =ᵐ[μ] id :=
-    hμ.mono fun _ hy ↦ (extChartAt I x).right_inv hy
+  refine ⟨hsrc, hext, ?_⟩
+  rw [AEMeasurable.map_map_of_aemeasurable hext hsymm, Measure.map_congr
+    (f := extChartAt I x ∘ (extChartAt I x).symm) (g := id)
+    (hμ.mono fun _ hy ↦ (extChartAt I x).right_inv hy), Measure.map_id]
+
+/-- A function on `M` whose reading in the chart at `x` is almost everywhere strongly measurable,
+for a measure carried by the target, is almost everywhere strongly measurable for the image of
+that measure. -/
+theorem aestronglyMeasurable_map_extChartAt_symm [MeasurableSpace M] [BorelSpace M]
+    {F : Type*} [TopologicalSpace F] {x : M} {μ : Measure E}
+    (hμ : ∀ᵐ y ∂μ, y ∈ (extChartAt I x).target) {f : M → F}
+    (hf : AEStronglyMeasurable (f ∘ (extChartAt I x).symm) μ) :
+    AEStronglyMeasurable f (μ.map (extChartAt I x).symm) := by
+  obtain ⟨hsrc, hext, hmap⟩ := map_map_extChartAt_symm I hμ
   have hf' : AEStronglyMeasurable (f ∘ (extChartAt I x).symm)
       ((μ.map (extChartAt I x).symm).map (extChartAt I x)) := by
-    rw [AEMeasurable.map_map_of_aemeasurable hext hsymm, Measure.map_congr hid, Measure.map_id]
-    exact hf
+    rwa [hmap]
   refine (hf'.comp_aemeasurable hext).congr ?_
   filter_upwards [hsrc] with p hp
   rw [comp_apply, comp_apply, (extChartAt I x).left_inv hp]
+
+/-- A property of the points named by the chart at `x`, almost everywhere for a measure carried by
+the target, holds almost everywhere for the image of that measure. -/
+theorem ae_map_extChartAt_symm [MeasurableSpace M] [BorelSpace M] {x : M} {μ : Measure E}
+    (hμ : ∀ᵐ y ∂μ, y ∈ (extChartAt I x).target) {p : M → Prop}
+    (h : ∀ᵐ y ∂μ, p ((extChartAt I x).symm y)) : ∀ᵐ z ∂μ.map (extChartAt I x).symm, p z := by
+  obtain ⟨hsrc, hext, hmap⟩ := map_map_extChartAt_symm I hμ
+  filter_upwards [hsrc, ae_of_ae_map hext (by rwa [hmap])] with z hz hp
+  rwa [(extChartAt I x).left_inv hz] at hp
 
 variable [IsManifold I 1 M] {ι : Type*} [Fintype ι] {W : Type*} [NormedAddCommGroup W]
 
@@ -1012,6 +1080,36 @@ theorem exists_countable_ae_mem_biUnion_source
   obtain ⟨p, hp, hxp⟩ := mem_iUnion₂.1 hx
   exact mem_iUnion₂.2 ⟨p.1, mem_image_of_mem _ hp, hxp⟩
 
+
+/-- On a density of finite measure, a property almost everywhere for every chart measure holds
+almost everywhere. -/
+theorem ae_densityMeasure_of_forall {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι}
+    [IsFiniteMeasure (densityMeasure I ρ)] {p : M → Prop}
+    (h : ∀ x₀ b, ∀ᵐ z ∂chartMeasure I ρ x₀ b, p z) : ∀ᵐ z ∂densityMeasure I ρ, p z := by
+  rcases isEmpty_or_nonempty (Basis ι ℝ E) with hb | ⟨⟨b⟩⟩
+  · simp [densityMeasure_of_isEmpty_basis]
+  obtain ⟨t, ht, hae⟩ := exists_countable_ae_mem_biUnion_source (I := I) (ρ := ρ)
+  rw [← Measure.restrict_eq_self_of_ae_mem hae, ae_restrict_biUnion_iff _ ht]
+  exact fun x _ ↦ restrict_densityMeasure (ρ := ρ) x b ▸ h x b
+
+
+/-- On a density of finite measure, a function almost everywhere strongly measurable for every
+chart measure is almost everywhere strongly measurable. -/
+theorem aestronglyMeasurable_densityMeasure_of_forall
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι}
+    [IsFiniteMeasure (densityMeasure I ρ)] {F : Type*} [TopologicalSpace F]
+    [TopologicalSpace.PseudoMetrizableSpace F] {g : M → F}
+    (h : ∀ x₀ b, AEStronglyMeasurable g (chartMeasure I ρ x₀ b)) :
+    AEStronglyMeasurable g (densityMeasure I ρ) := by
+  rcases isEmpty_or_nonempty (Basis ι ℝ E) with hb | ⟨⟨b⟩⟩
+  · rw [densityMeasure_of_isEmpty_basis]
+    exact aestronglyMeasurable_zero_measure g
+  obtain ⟨t, ht, hae⟩ := exists_countable_ae_mem_biUnion_source (I := I) (ρ := ρ)
+  have : Countable t := ht.to_subtype
+  rw [← Measure.restrict_eq_self_of_ae_mem hae, biUnion_eq_iUnion,
+    aestronglyMeasurable_iUnion_iff]
+  exact fun x ↦ restrict_densityMeasure (ρ := ρ) (x : M) b ▸ h x b
+
 omit [MeasurableSpace E] [BorelSpace E] [MeasurableSpace M] [BorelSpace M] in
 /-- On the target of a chart, the direction of a density is its normalized reading on the chart
 frame of any basis. -/
@@ -1052,6 +1150,36 @@ theorem restrict_densityMeasure_of_subset
     restrict_withDensity', Measure.restrict_restrict' (measurableSet_extChartAt_target I x),
     inter_comm ((extChartAt I x).symm ⁻¹' A)]
 
+/-- A density measurable in the charts with finite measure has integrable readings on the target of
+every chart, on the frames of every basis. -/
+theorem integrableOn_chartValue_target {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι}
+    (hm : ChartMeasurable I ρ) [IsFiniteMeasure (densityMeasure I ρ)] (x : M) (b : Basis ι ℝ E) :
+    IntegrableOn (chartValue I ρ x b) (extChartAt I x).target b.addHaar := by
+  refine ⟨hm x b, hasFiniteIntegral_iff_eNorm.2 ?_⟩
+  have h := chartMeasure_apply (ρ := ρ) x b MeasurableSet.univ
+  rw [preimage_univ, inter_univ] at h
+  rw [← h]
+  exact (Measure.le_iff'.1 (chartMeasure_le_densityMeasure x b) univ).trans_lt (measure_lt_top _ _)
+
+/-- For a density measurable in the charts with finite measure, the norms of its readings over the
+pieces of every chart partition of its support have summable integrals, on the frames of every
+basis. -/
+theorem summable_setIntegral_norm_chartValue [FiniteDimensional ℝ E]
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι} (hm : ChartMeasurable I ρ)
+    [IsFiniteMeasure (densityMeasure I ρ)] {s : Set M} {P : M → Set M}
+    (hP : IsChartPartition I s P {x | ρ x ≠ 0}) (b : Basis ι ℝ E) :
+    Summable fun x : s ↦ ∫ y in (extChartAt I (x : M)).target ∩
+      (extChartAt I (x : M)).symm ⁻¹' P x, ‖chartValue I ρ x b y‖ ∂b.addHaar := by
+  have hPm : ∀ x ∈ s, MeasurableSet (P x) := fun x hx ↦
+    measurableSet_of_subset_source I (hP.2.2.1 x hx) (hP.2.1 x hx)
+  have hsum : ∑' x : s, densityMeasure I ρ (P x) ≠ ∞ := by
+    rw [← measure_biUnion hP.1 hP.2.2.2.1 hPm]
+    exact measure_ne_top _ _
+  refine (ENNReal.summable_toReal hsum).congr fun x ↦ ?_
+  rw [densityMeasure_apply_of_subset b (hPm x x.2) (hP.2.2.1 x x.2)]
+  exact (integral_norm_eq_lintegral_eNorm ((hm x b).mono_measure
+    (Measure.restrict_mono inter_subset_left le_rfl))).symm
+
 /-- The direction of a density measurable in the charts is almost everywhere strongly measurable
 for its measure on every measurable part of a chart domain. -/
 theorem aestronglyMeasurable_unit {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι}
@@ -1071,6 +1199,17 @@ theorem aestronglyMeasurable_unit {ρ : Π x : M, Module.AbsDensity ℝ (Tangent
   refine (hcv.norm.aemeasurable.inv.aestronglyMeasurable.smul hcv).congr ?_
   filter_upwards [hμ] with y hy
   exact (unit_extChartAt_symm hy b).symm
+
+
+/-- The direction of a density measurable in the charts with finite measure is integrable for its
+measure. -/
+theorem integrable_unit {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι}
+    (hm : ChartMeasurable I ρ) [IsFiniteMeasure (densityMeasure I ρ)] :
+    Integrable (fun x ↦ (ρ x).unit) (densityMeasure I ρ) :=
+  Integrable.of_bound (aestronglyMeasurable_densityMeasure_of_forall fun x b ↦
+    restrict_densityMeasure (ρ := ρ) x b ▸ aestronglyMeasurable_unit hm b
+      (isOpen_extChartAt_source x).measurableSet subset_rfl) 1
+    (ae_of_all _ fun x ↦ (ρ x).norm_unit_le)
 
 /-- The density measure of the pieces of a chart partition of the support carries it. -/
 theorem IsChartPartition.densityMeasure_compl_eq_zero [FiniteDimensional ℝ E]
@@ -1107,18 +1246,10 @@ theorem integral_unit_eq_tsum [FiniteDimensional ℝ E]
   have hae : ∀ᵐ x ∂densityMeasure I ρ, x ∈ ⋃ x : s, P x := by
     rw [← biUnion_eq_iUnion s fun x _ ↦ P x]
     exact mem_ae_iff.2 hP.densityMeasure_compl_eq_zero
-  have hunit : AEStronglyMeasurable (fun x ↦ (ρ x).unit) (densityMeasure I ρ) := by
-    rw [← Measure.restrict_eq_self_of_ae_mem hae, aestronglyMeasurable_iUnion_iff]
-    exact fun x ↦ aestronglyMeasurable_unit hm b (hPm x x.2) (hP.2.2.1 x x.2)
-  have hint : Integrable (fun x ↦ (ρ x).unit) (densityMeasure I ρ) :=
-    Integrable.of_bound hunit 1 (Filter.Eventually.of_forall fun x ↦ by
-      rcases eq_or_ne (ρ x) 0 with h | h
-      · rw [h, Module.Density.unit_zero, norm_zero]
-        exact zero_le_one
-      · rw [Module.Density.norm_unit h])
   rw [← Measure.restrict_eq_self_of_ae_mem hae, integral_iUnion (ι := s) (s := fun x : s ↦ P x)
     (fun x ↦ hPm x x.2)
-    (fun x y hxy ↦ hP.2.2.2.1 x.2 y.2 fun h ↦ hxy (Subtype.ext h)) hint.integrableOn]
+    (fun x y hxy ↦ hP.2.2.2.1 x.2 y.2 fun h ↦ hxy (Subtype.ext h))
+    (integrable_unit hm).integrableOn]
   refine tsum_congr fun x ↦ ?_
   have hS := measurableSet_extChartAt_target_inter_preimage_of_measurableSet I (x : M)
     (hPm x x.2)
@@ -1159,5 +1290,263 @@ theorem densityIntegral_eq_tsum_chartValue [FiniteDimensional ℝ E]
   rw [densityIntegral_eq_integral_unit hi, integral_unit_eq_tsum hm hP b]
 
 end Comparison
+
+section SMulRight
+
+variable [MeasurableSpace M] [BorelSpace M] [NormedSpace ℝ W]
+  {σ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) ℝ ι} {f : M → W}
+
+omit [MeasurableSpace M] [BorelSpace M] in
+/-- The pointwise norm of a density measurable in the charts is measurable in the charts. -/
+theorem ChartMeasurable.normDensity {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι}
+    (hρ : ChartMeasurable I ρ) : ChartMeasurable I fun x ↦ (ρ x).normDensity :=
+  fun x₀ b ↦ (hρ x₀ b).norm
+
+omit [BorelSpace M] in
+/-- A density and its pointwise norm have the same measure. -/
+@[simp]
+theorem densityMeasure_normDensity {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι} :
+    densityMeasure I (fun x ↦ (ρ x).normDensity) = densityMeasure I ρ := by
+  simp only [densityMeasure, chartMeasure, chartValue, Module.Density.normDensity_apply,
+    eNorm_norm]
+
+/-- The measure of a sum of densities is at most the sum of their measures, if one of them is
+measurable in the charts. -/
+theorem densityMeasure_add_le {ρ₁ ρ₂ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι}
+    (h₁ : ChartMeasurable I ρ₁) :
+    densityMeasure I (ρ₁ + ρ₂) ≤ densityMeasure I ρ₁ + densityMeasure I ρ₂ := by
+  refine densityMeasure_le_iff.2 fun x₀ b ↦ Measure.le_iff.2 fun A hA ↦ ?_
+  have hadd : ∀ y, chartValue I (ρ₁ + ρ₂) x₀ b y =
+      chartValue I ρ₁ x₀ b y + chartValue I ρ₂ x₀ b y := fun _ ↦ rfl
+  rw [add_apply, chartMeasure_apply x₀ b hA]
+  calc ∫⁻ y in (extChartAt I x₀).target ∩ (extChartAt I x₀).symm ⁻¹' A,
+        ‖chartValue I (ρ₁ + ρ₂) x₀ b y‖ₑ ∂b.addHaar
+      ≤ ∫⁻ y in (extChartAt I x₀).target ∩ (extChartAt I x₀).symm ⁻¹' A,
+        ‖chartValue I ρ₁ x₀ b y‖ₑ + ‖chartValue I ρ₂ x₀ b y‖ₑ ∂b.addHaar :=
+        lintegral_mono fun y ↦ by
+          rw [hadd]
+          exact eNorm_add_le _ _
+    _ = chartMeasure I ρ₁ x₀ b A + chartMeasure I ρ₂ x₀ b A := by
+        rw [lintegral_add_left' ((h₁ x₀ b).eNorm.mono_measure
+          (Measure.restrict_mono inter_subset_left le_rfl)), chartMeasure_apply x₀ b hA,
+          chartMeasure_apply x₀ b hA]
+    _ ≤ _ := add_le_add (Measure.le_iff'.1 (chartMeasure_le_densityMeasure x₀ b) A)
+        (Measure.le_iff'.1 (chartMeasure_le_densityMeasure x₀ b) A)
+
+/-- **A density of finite measure lives where it does not vanish**, if it is measurable in the
+charts. -/
+theorem ae_densityMeasure_ne_zero {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι}
+    (hm : ChartMeasurable I ρ) [IsFiniteMeasure (densityMeasure I ρ)] :
+    ∀ᵐ x ∂densityMeasure I ρ, ρ x ≠ 0 :=
+  ae_densityMeasure_of_forall fun x b ↦ ae_map_extChartAt_symm I
+    ((withDensity_absolutelyContinuous _ _).ae_le
+      (ae_restrict_mem (measurableSet_extChartAt_target I x)))
+    ((ae_withDensity_iff' (hm x b).eNorm).2 (ae_of_all _ fun y hy h0 ↦ hy (by
+      rw [chartValue, h0, Module.Density.zero_apply, eNorm_zero])))
+
+/-- A set Haar-null in every chart is null for a density of finite measure. -/
+theorem ae_densityMeasure_notMem [FiniteDimensional ℝ E]
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι}
+    [IsFiniteMeasure (densityMeasure I ρ)] {N : Set M}
+    (hN : ∀ x₀, Measure.addHaar ((extChartAt I x₀).target ∩ (extChartAt I x₀).symm ⁻¹' N) = 0) :
+    ∀ᵐ x ∂densityMeasure I ρ, x ∉ N :=
+  ae_densityMeasure_of_forall fun x₀ b ↦ ae_map_extChartAt_symm I
+    ((withDensity_absolutelyContinuous _ _).ae_le
+      (ae_restrict_mem (measurableSet_extChartAt_target I x₀)))
+    ((withDensity_absolutelyContinuous _ _).ae_le
+      ((ae_restrict_iff' (measurableSet_extChartAt_target I x₀)).2
+        ((measure_eq_zero_iff_ae_notMem.1 (Measure.absolutelyContinuous_isAddHaarMeasure
+          b.addHaar Measure.addHaar (hN x₀))).mono fun _ hy hyT h ↦ hy ⟨hyT, h⟩)))
+
+/-- The direction of an integrable density is integrable for its measure. -/
+theorem DensityIntegrable.integrable_unit
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι} (hi : DensityIntegrable I ρ) :
+    Integrable (fun x ↦ (ρ x).unit) (densityMeasure I ρ) :=
+  have := (densityIntegrable_iff_chartMeasurable.1 hi).2
+  Manifold.integrable_unit (densityIntegrable_iff_chartMeasurable.1 hi).1
+
+/-- **The vector measure of an integrable density** (Bourbaki, *Variétés* 10.4.3), its direction
+with density with respect to its measure, has total mass the integral of the density. -/
+theorem withDensityᵥ_unit_univ {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι}
+    (hi : DensityIntegrable I ρ) :
+    (densityMeasure I ρ).withDensityᵥ (fun x ↦ (ρ x).unit) univ = densityIntegral I ρ := by
+  rw [withDensityᵥ_apply hi.integrable_unit MeasurableSet.univ, setIntegral_univ,
+    densityIntegral_eq_integral_unit hi]
+
+/-- The total variation of the vector measure of an integrable density is its measure. -/
+theorem variation_withDensityᵥ_unit [CompleteSpace W]
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι} (hi : DensityIntegrable I ρ) :
+    ((densityMeasure I ρ).withDensityᵥ fun x ↦ (ρ x).unit).variation = densityMeasure I ρ := by
+  obtain ⟨hm, hf⟩ := densityIntegrable_iff_chartMeasurable.1 hi
+  have h1 : (fun x ↦ ‖(ρ x).unit‖ₑ) =ᵐ[densityMeasure I ρ] 1 :=
+    (ae_densityMeasure_ne_zero hm).mono fun x hx ↦ by
+      dsimp only
+      rw [← ofReal_norm, Module.Density.norm_unit hx, ENNReal.ofReal_one, Pi.one_apply]
+  rw [Measure.variation_withDensityᵥ hi.integrable_unit, withDensity_congr_ae h1, withDensity_one]
+
+/-- `f • σ` is measurable in the chart at `x₀` on the frames of `b` exactly when `f` is almost
+everywhere strongly measurable for the chart measure of `σ`. -/
+theorem aestronglyMeasurable_chartValue_smulRight_iff {x₀ : M} {b : Basis ι ℝ E}
+    (hσ : AEStronglyMeasurable (chartValue I σ x₀ b)
+      (b.addHaar.restrict (extChartAt I x₀).target)) :
+    AEStronglyMeasurable (chartValue I (fun x ↦ (σ x).smulRight (f x)) x₀ b)
+        (b.addHaar.restrict (extChartAt I x₀).target) ↔
+      AEStronglyMeasurable f (chartMeasure I σ x₀ b) :=
+  (aestronglyMeasurable_withDensity_eNorm_iff hσ (g := f ∘ (extChartAt I x₀).symm)).symm.trans
+    ⟨aestronglyMeasurable_map_extChartAt_symm I ((withDensity_absolutelyContinuous _ _).ae_le
+      (ae_restrict_mem (measurableSet_extChartAt_target I x₀))),
+    fun h ↦ h.comp_aemeasurable (aemeasurable_extChartAt_symm x₀ b _)⟩
+
+/-- The chart measure of `f • σ` is `‖f‖ₑ` times the chart measure of `σ`. -/
+theorem chartMeasure_smulRight {x₀ : M} {b : Basis ι ℝ E}
+    (hσ : AEStronglyMeasurable (chartValue I σ x₀ b)
+      (b.addHaar.restrict (extChartAt I x₀).target))
+    (hf : AEMeasurable (fun x ↦ ‖f x‖ₑ) (chartMeasure I σ x₀ b)) :
+    chartMeasure I (fun x ↦ (σ x).smulRight (f x)) x₀ b =
+      (chartMeasure I σ x₀ b).withDensity fun x ↦ ‖f x‖ₑ := by
+  have : FiniteDimensional ℝ E := Module.Finite.of_basis b
+  have hφ := aemeasurable_extChartAt_symm (I := I) x₀ b fun y ↦ ‖chartValue I σ x₀ b y‖ₑ
+  ext A hA
+  have hfA := hf.restrict (s := A)
+  rw [chartMeasure, Measure.restrict_map_of_aemeasurable hφ hA] at hfA
+  rw [chartMeasure_apply x₀ b hA, withDensity_apply _ hA, chartMeasure,
+    Measure.restrict_map_of_aemeasurable hφ hA, lintegral_map' hfA hφ.restrict]
+  have hg : AEMeasurable (fun y ↦ ‖f ((extChartAt I x₀).symm y)‖ₑ) _ :=
+    hfA.comp_aemeasurable hφ.restrict
+  rw [restrict_withDensity', Measure.restrict_restrict' (measurableSet_extChartAt_target I x₀)]
+    at hg ⊢
+  rw [lintegral_withDensity_eq_lintegral_mul₀' (hσ.eNorm.mono_measure
+    (Measure.restrict_mono inter_subset_right le_rfl)) hg, inter_comm (extChartAt I x₀).target]
+  exact lintegral_congr fun y ↦ eNorm_smul _ _
+
+/-- **The measure of `f • σ` is `‖f‖ₑ` times the measure of `σ`**, for a real density `σ`
+measurable in the charts, of any sign, and `‖f‖ₑ` almost everywhere measurable for that measure.
+No separation or countability of `M` is asked. -/
+theorem densityMeasure_smulRight (hσ : ChartMeasurable I σ)
+    (hf : AEMeasurable (fun x ↦ ‖f x‖ₑ) (densityMeasure I σ)) :
+    densityMeasure I (fun x ↦ (σ x).smulRight (f x)) =
+      (densityMeasure I σ).withDensity fun x ↦ ‖f x‖ₑ := by
+  obtain ⟨g, hg, hgt, hfg⟩ : ∃ g : M → ℝ≥0∞, Measurable g ∧ (∀ x, g x ≠ ∞) ∧
+      (fun x ↦ ‖f x‖ₑ) =ᵐ[densityMeasure I σ] g :=
+    ⟨fun x ↦ (hf.mk _ x).toNNReal, hf.measurable_mk.ennreal_toNNReal.coe_nnreal_ennreal,
+      fun _ ↦ ENNReal.coe_ne_top, hf.ae_eq_mk.mono fun x hx ↦ by
+        simp only [← hx]
+        exact (ENNReal.coe_toNNReal eNorm_ne_top).symm⟩
+  have hY : MeasurableSet {x | g x ≠ 0} := (hg (measurableSet_singleton 0)).compl
+  have hgY : g * g⁻¹ = {x | g x ≠ 0}.indicator 1 ∧ g⁻¹ * g = {x | g x ≠ 0}.indicator 1 := by
+    refine ⟨funext fun x ↦ ?_, funext fun x ↦ ?_⟩ <;> by_cases hx : g x = 0 <;>
+      simp [hx, ENNReal.mul_inv_cancel, ENNReal.inv_mul_cancel, hgt x]
+  have hac := fun x₀ b ↦ Measure.absolutelyContinuous_of_le
+    (chartMeasure_le_densityMeasure (ρ := σ) x₀ b)
+  have hchart : ∀ x₀ b, chartMeasure I (fun x ↦ (σ x).smulRight (f x)) x₀ b =
+      (chartMeasure I σ x₀ b).withDensity g := fun x₀ b ↦ by
+    rw [chartMeasure_smulRight (hσ x₀ b) (hf.mono_ac (hac x₀ b)),
+      withDensity_congr_ae ((hac x₀ b).ae_eq hfg)]
+  rw [withDensity_congr_ae hfg]
+  refine le_antisymm (densityMeasure_le_iff.2 fun x₀ b ↦ (hchart x₀ b).trans_le
+    (withDensity_mono_measure (chartMeasure_le_densityMeasure x₀ b) g)) ?_
+  have hle : (densityMeasure I σ).restrict {x | g x ≠ 0} ≤
+      (densityMeasure I fun x ↦ (σ x).smulRight (f x)).withDensity g⁻¹ := by
+    have h : (densityMeasure I σ).restrict {x | g x ≠ 0} =
+        ⨆ (x₀ : M) (b : Basis ι ℝ E), (chartMeasure I σ x₀ b).restrict {x | g x ≠ 0} := by
+      simp only [densityMeasure, Measure.restrict_iSup hY]
+    refine h.trans_le (iSup₂_le fun x₀ b ↦ ?_)
+    rw [← withDensity_indicator_one hY, ← hgY.1, withDensity_mul₀ hg.aemeasurable
+      hg.inv.aemeasurable, ← hchart]
+    exact withDensity_mono_measure (chartMeasure_le_densityMeasure x₀ b) _
+  calc (densityMeasure I σ).withDensity g
+      = ((densityMeasure I σ).restrict {x | g x ≠ 0}).withDensity g := by
+        rw [← withDensity_indicator hY, (Set.indicator_eq_self (s := {x | g x ≠ 0})).2 fun _ h ↦ h]
+    _ ≤ ((densityMeasure I fun x ↦ (σ x).smulRight (f x)).withDensity g⁻¹).withDensity g :=
+        withDensity_mono_measure hle g
+    _ = (densityMeasure I fun x ↦ (σ x).smulRight (f x)).restrict {x | g x ≠ 0} := by
+        rw [← withDensity_mul₀ hg.inv.aemeasurable hg.aemeasurable, hgY.2,
+          withDensity_indicator_one hY]
+    _ ≤ _ := Measure.restrict_le_self
+
+/-- **`f • σ` is integrable exactly when `f` is integrable for the measure of `σ`**, for a real
+density `σ` measurable in the charts, of any sign, and `f` almost everywhere strongly measurable
+for that measure. -/
+theorem densityIntegrable_smulRight_iff (hσ : ChartMeasurable I σ)
+    (hf : AEStronglyMeasurable f (densityMeasure I σ)) :
+    DensityIntegrable I (fun x ↦ (σ x).smulRight (f x)) ↔ Integrable f (densityMeasure I σ) := by
+  rw [densityIntegrable_iff_chartMeasurable, densityMeasure_smulRight hσ hf.eNorm,
+    isFiniteMeasure_withDensity_iff]
+  exact ⟨fun h ↦ ⟨hf, hasFiniteIntegral_iff_eNorm.2 (lt_top_iff_ne_top.2 h.2)⟩, fun h ↦
+    ⟨fun x₀ b ↦ (aestronglyMeasurable_chartValue_smulRight_iff (hσ x₀ b)).2 (hf.mono_ac
+      (Measure.absolutelyContinuous_of_le (chartMeasure_le_densityMeasure x₀ b))),
+      (hasFiniteIntegral_iff_eNorm.1 h.hasFiniteIntegral).ne⟩⟩
+
+/-- **The integral of `f • σ` is the integral of `f` against the measure of `σ`**, for a
+nonnegative real density `σ` measurable in the charts and `f` almost everywhere strongly
+measurable for that measure (Bourbaki, *Variétés* 10.1.6). -/
+theorem densityIntegral_smulRight (hσ₀ : ∀ x b, 0 ≤ σ x b) (hσ : ChartMeasurable I σ)
+    (hf : AEStronglyMeasurable f (densityMeasure I σ)) :
+    densityIntegral I (fun x ↦ (σ x).smulRight (f x)) = ∫ x, f x ∂densityMeasure I σ := by
+  by_cases hi : Integrable f (densityMeasure I σ)
+  swap
+  · rw [integral_undef hi]
+    exact ite_eq_right ((densityIntegrable_smulRight_iff hσ hf).not.2 hi)
+  have hd := (densityIntegrable_smulRight_iff hσ hf).2 hi
+  obtain ⟨hm, hfin⟩ := densityIntegrable_iff_chartMeasurable.1 hd
+  have hne := ae_densityMeasure_ne_zero hm
+  rw [densityMeasure_smulRight hσ hf.eNorm, ae_withDensity_iff' hf.eNorm] at hne
+  rw [densityIntegral_eq_integral_unit hd, densityMeasure_smulRight hσ hf.eNorm,
+    integral_withDensity_eq_integral_toReal_smul₀ hf.eNorm (ae_of_all _ fun _ ↦ eNorm_lt_top)]
+  refine integral_congr_ae (hne.mono fun x hx ↦ ?_)
+  dsimp only
+  rw [toReal_eNorm]
+  by_cases h0 : f x = 0
+  · rw [h0, norm_zero, zero_smul]
+  have hσx : σ x ≠ 0 := fun h ↦ hx (eNorm_ne_zero.2 h0) (by rw [h, Module.Density.zero_smulRight])
+  rw [Module.Density.unit_smulRight_of_nonneg (hσ₀ x) hσx, smul_smul,
+    mul_inv_cancel₀ (norm_ne_zero_iff.2 h0), one_smul]
+
+/-- For a real density `σ` of finite measure, measurable in the charts, `f` is almost everywhere
+strongly measurable for the measure of `σ` once `f • σ` is measurable in the charts. -/
+theorem aestronglyMeasurable_of_chartMeasurable_smulRight [IsFiniteMeasure (densityMeasure I σ)]
+    (hσ : ChartMeasurable I σ) (h : ChartMeasurable I fun x ↦ (σ x).smulRight (f x)) :
+    AEStronglyMeasurable f (densityMeasure I σ) :=
+  aestronglyMeasurable_densityMeasure_of_forall fun x₀ b ↦
+    (aestronglyMeasurable_chartValue_smulRight_iff (hσ x₀ b)).1 (h x₀ b)
+
+/-- **`Manifold.densityIntegrable_smulRight_iff` with no measurability asked of `f`**, for `σ` of
+finite measure. -/
+theorem densityIntegrable_smulRight_iff_of_isFiniteMeasure
+    [IsFiniteMeasure (densityMeasure I σ)] (hσ : ChartMeasurable I σ) :
+    DensityIntegrable I (fun x ↦ (σ x).smulRight (f x)) ↔ Integrable f (densityMeasure I σ) :=
+  ⟨fun h ↦ (densityIntegrable_smulRight_iff hσ (aestronglyMeasurable_of_chartMeasurable_smulRight
+    hσ (densityIntegrable_iff_chartMeasurable.1 h).1)).1 h,
+    fun h ↦ (densityIntegrable_smulRight_iff hσ h.1).2 h⟩
+
+/-- **`Manifold.densityIntegral_smulRight` with no measurability asked of `f`**, for `σ` of finite
+measure. -/
+theorem densityIntegral_smulRight_of_isFiniteMeasure [IsFiniteMeasure (densityMeasure I σ)]
+    (hσ₀ : ∀ x b, 0 ≤ σ x b) (hσ : ChartMeasurable I σ) :
+    densityIntegral I (fun x ↦ (σ x).smulRight (f x)) = ∫ x, f x ∂densityMeasure I σ := by
+  by_cases h : DensityIntegrable I (fun x ↦ (σ x).smulRight (f x))
+  · exact densityIntegral_smulRight hσ₀ hσ ((densityIntegrable_smulRight_iff_of_isFiniteMeasure
+      hσ).1 h).1
+  · rw [integral_undef ((densityIntegrable_smulRight_iff_of_isFiniteMeasure hσ).not.1 h)]
+    exact ite_eq_right h
+
+/-- **A density vanishing where a real density `σ` does is `f • σ`**, for an `f` vanishing where
+`σ` does and, when the measure of `σ` is finite and both are measurable in the charts, almost
+everywhere strongly measurable for that measure. -/
+theorem exists_eq_smulRight [IsFiniteMeasure (densityMeasure I σ)] (hσ : ChartMeasurable I σ)
+    {ρ : Π x : M, Module.AbsDensity ℝ (TangentSpace I x) W ι} (hρ : ChartMeasurable I ρ)
+    (h : ∀ x, σ x = 0 → ρ x = 0) :
+    ∃ f : M → W, AEStronglyMeasurable f (densityMeasure I σ) ∧ (∀ x, σ x = 0 → f x = 0) ∧
+      ρ = fun x ↦ (σ x).smulRight (f x) := by
+  have key : ∀ x, ∃ w : W, (σ x = 0 → w = 0) ∧ ρ x = (σ x).smulRight w := fun x ↦ by
+    by_cases hx : σ x = 0
+    · exact ⟨0, fun _ ↦ rfl, by rw [h x hx, Module.Density.smulRight_zero]⟩
+    obtain ⟨b, hb⟩ := Module.Density.exists_apply_ne_zero hx
+    exact ⟨_, fun h ↦ absurd h hx, Module.Density.eq_smulRight_inv_smul (σ x) (ρ x) hb⟩
+  choose f hf0 hf using key
+  have hρf : ρ = fun x ↦ (σ x).smulRight (f x) := funext hf
+  exact ⟨f, aestronglyMeasurable_of_chartMeasurable_smulRight hσ (hρf ▸ hρ), hf0, hρf⟩
+
+end SMulRight
 
 end Manifold
