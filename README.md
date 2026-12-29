@@ -66,6 +66,13 @@ levels. The [square-root plane](tests/Counterexamples/TimeFunction.lean) separat
 conditions. Every inextendible timelike curve sees all values of `t + arctan x`, while
 the inextendible causal line at `t = 0` misses `π / 2`.
 
+The **Hawking–King–McCarthy–Malament theorem** (`PseudoRiemannian.TimeOrientation.hkmm`): a
+bijection of two smooth strongly causal Lorentzian manifolds of equal dimension at least three
+that preserves and reflects chronology is a smooth conformal diffeomorphism. No continuity is
+assumed. It also preserves the timecones (`PseudoRiemannian.TimeOrientation.hkmm_timecone`).
+The proof reads coordinates from intersections of light cones near a point, so it does not
+use null geodesics as curves. Malament's extension to distinguishing spacetimes is not included.
+
 For locally Lipschitz curves on any real interval in an extended metric space, any almost
 everywhere metric derivative integrates to the variation
 (`LocallyLipschitzOn.eVariationOn_eq_lintegral_of_tendsto_edist_div`).
@@ -232,7 +239,7 @@ scripts/check_comparator.sh
 | `PseudoRiemannian/ToMathlib/Geometry/Manifold/PseudoRiemannian/` | Metrics, curvature in charts, isometries, submanifolds, warped products, Einstein tensor, variational formulas, the Gauss lemma, causal plainness, energy conditions; the Hodge star of a `C^n` metric, twisted and oriented, the metric volume form, Gauss's law with no orientation, and `F ∧ ⋆G = ⟪F, G⟫ vol` on sections with the energy density as a density |
 | `PseudoRiemannian/ToMathlib/Geometry/Manifold/VectorBundle/` | Covariant derivatives, Levi-Civita, curvature, pullbacks, parallel transport, geodesics and the exponential map; sections as a module over the functions, invertible bundle morphisms as isomorphisms of sections; pairings of bundles and the exterior product in bundles of alternating maps; the Hodge star of a bundle metric as a `C^n` section, values in any vector bundle; the `C^n` metric pairing of bundle-valued forms along a pairing |
 | `PseudoRiemannian/ToMathlib/Geometry/Manifold/DifferentialForm/` | Differential forms, with values in a normed space or in a vector bundle (`DifferentialForm.Valued`, the exterior product through a pairing); densities and their integrals, Stokes |
-| `PseudoRiemannian/ToMathlib/Geometry/Manifold/Causality/` | Cone structures, causal and timelike curves, the relations `J`, `I`, `E` and the causal order; strong causality, the limit-curve theorems, the causal ladder, global hyperbolicity, Cauchy hypersurfaces, the projection onto them along a timelike flow and Penrose's compactness step |
+| `PseudoRiemannian/ToMathlib/Geometry/Manifold/Causality/` | Cone structures, causal and timelike curves, the relations `J`, `I`, `E` and the causal order; strong causality, the limit-curve theorems, the causal ladder, global hyperbolicity, Cauchy hypersurfaces, the projection onto them along a timelike flow and Penrose's compactness step; chronological isomorphisms are conformal (`ChronologicalIso/`) |
 | `PseudoRiemannian/ToMathlib/Analysis/InnerProductSpace/Pseudo*` | Indefinite inner products; the metric volume form of an orientation, the Hodge star and the metric pairing of forms with values in any real topological vector space, every signature: `⋆⋆`, `α ∧ ⋆β = ⟪α, β⟫ vol`, naturality, two metrics, conformal invariance in the middle degree, smoothness in the metric |
 | `PseudoRiemannian/FLRW/` | Closed Friedmann–Lemaître–Robertson–Walker data and causal structure |
 | `PseudoRiemannian/DeSitterSpace.lean` | Four-dimensional de Sitter space |
@@ -370,6 +377,10 @@ File headers and [NOTICE](NOTICE) record the upstream contributions.
 
 - Barrett O'Neill, *Semi-Riemannian Geometry With Applications to Relativity*, Academic Press
   (1983). The main reference for the geometry; module docs cite it by number.
+- S. W. Hawking, A. R. King and P. J. McCarthy, *A new topology for curved space–time which
+  incorporates the causal, differential, and conformal structures*, J. Math. Phys. 17 (1976).
+- David B. Malament, *The class of continuous timelike curves determines the topology of
+  spacetime*, J. Math. Phys. 18 (1977).
 - Serge Lang, *Differential and Riemannian Manifolds*, Springer GTM 160 (1995). Theorem 7.1 of
   Chapter VII constructs the canonical spray from the kinetic energy; Theorem 4.2 of Chapter VIII
   identifies it with the spray of the metric connection.
